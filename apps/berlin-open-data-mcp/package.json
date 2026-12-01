@@ -1,5 +1,5 @@
 {
-  "name": "berlin-opendata-mcp-server",
+  "name": "@technologiestiftung/berlin-opendata-mcp-server",
   "version": "1.0.0",
   "description": "MCP server for natural language discovery of Berlin open data",
   "main": "dist/index.js",

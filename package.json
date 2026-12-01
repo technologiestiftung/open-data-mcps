@@ -1,5 +1,5 @@
 {
-  "name": "berlin-soda",
+  "name": "@technologiestiftung/berlin-soda",
   "version": "1.0.0",
   "description": "Berlin Simple Open Data (Soda)",
   "private": true,
