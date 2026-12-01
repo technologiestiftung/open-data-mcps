@@ -115,6 +115,35 @@ gh actions-lock
 gh actions-lock --verify
 ```
 
+### Releases
+
+After the blocking CI checks pass on `main`, semantic-release calculates one
+repository-wide version from Conventional Commits: `fix:` produces a patch,
+`feat:` a minor, and `!` or a `BREAKING CHANGE` footer a major release. Commits
+such as `chore:` and `docs:` do not trigger a release on their own.
+
+The release commit updates only the root `package.json` version and is tagged
+`vX.Y.Z`; release notes are published on GitHub. Nothing is published to npm.
+The workflow uses `GITHUB_TOKEN` with `contents: write` only for the release job;
+issue comments and labels are disabled. The token must be allowed to push the
+version commit to `main`. No branch-protection bypass is configured.
+
+The release job passes its tag and commit directly to image publishing in the
+same workflow. This does not depend on bot-created tags triggering another run.
+Images are built from the release commit and receive its full SHA tag and OCI
+revision label. Runs for the same ref are serialized without automatic
+cancellation so a version commit/tag is not interrupted by a later push.
+Stale full-workflow reruns fail instead of moving image aliases backwards. To
+retry registry publication after a release succeeds, rerun the failed publishing
+jobs rather than the whole workflow.
+
+Local release verification uses real Git and npm version preparation in a
+temporary bare repository, without publishing to GitHub or npm:
+
+```bash
+mise exec -- pnpm run test:release
+```
+
 ### Containers
 
 CI builds both images for Linux AMD64. Pull requests never publish images. After
@@ -127,10 +156,12 @@ or Git tags publish to:
 
 The namespace follows the repository owner, so forks and the upstream repository
 publish to their own GHCR packages. Main pushes publish `main`, `latest`, and
-`sha-<full-commit>` tags. Git tags publish their Docker-normalized name and
+`sha-<full-commit>` tags, plus `vX.Y.Z` when a semantic release is created.
+Git tags publish their Docker-normalized name and
 `sha-<full-commit>` without moving `latest`. Git tags named `main`, `latest`, or
 starting with `sha-` are reserved and rejected. Publishing reuses the successful
-builds' GitHub Actions caches and authenticates with `GITHUB_TOKEN`; no registry
+builds' GitHub Actions caches and authenticates with `GITHUB_TOKEN`; release
+failures block main-branch publishing. No registry
 credentials are supplied to pull-request builds.
 
 Build each service with the repository root as the Docker build context:
