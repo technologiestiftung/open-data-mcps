@@ -17,6 +17,30 @@
     "start:bod-mcp": "pnpm --filter berlin-opendata-mcp-server run start:http",
     "start:datawrapper": "pnpm --filter datawrapper-mcp run start:http"
   },
-  "keywords": ["mcp", "berlin", "open-data", "soda"],
+  "prettier": {
+    "tabWidth": 2,
+    "semi": true,
+    "singleQuote": false,
+    "useTabs": false,
+    "printWidth": 80,
+    "proseWrap": "preserve",
+    "overrides": [
+      {
+        "files": [
+          "*.yml",
+          "*.yaml"
+        ],
+        "options": {
+          "useTabs": false
+        }
+      }
+    ]
+  },
+  "keywords": [
+    "mcp",
+    "berlin",
+    "open-data",
+    "soda"
+  ],
   "license": "MIT"
 }
