@@ -1,7 +1,7 @@
 # ABOUTME: Dockerfile for Berlin Open Data MCP standalone HTTP server
 # ABOUTME: Includes Chrome dependencies for Puppeteer-based data fetching
 
-FROM node:22-bookworm-slim
+FROM node:26.14.0-bookworm-slim
 
 # Install Chrome dependencies for Puppeteer
 RUN apt-get update && apt-get install -y \
@@ -39,21 +39,23 @@ RUN apt-get update && apt-get install -y \
     libxss1 \
     libxtst6 \
     lsb-release \
+    unzip \
     wget \
     xdg-utils \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
-COPY package*.json ./
-RUN npm install
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+COPY apps/berlin-open-data-mcp/package.json ./apps/berlin-open-data-mcp/
+RUN npm install --global --allow-scripts=pnpm "$(node -p "require('./package.json').packageManager")" \
+    && pnpm install --frozen-lockfile
 
-RUN npx puppeteer browsers install chrome
-
-COPY . .
-RUN npm run build
+COPY apps/berlin-open-data-mcp ./apps/berlin-open-data-mcp
+WORKDIR /app/apps/berlin-open-data-mcp
+RUN pnpm run build
 
 EXPOSE 8080
 
 ENV PORT=8080
-CMD ["npm", "run", "start:http"]
+CMD ["node", "dist/http-server.js"]

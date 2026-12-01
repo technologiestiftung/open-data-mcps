@@ -1,0 +1,9 @@
+# ABOUTME: Defines the independently runnable MCP applications.
+# ABOUTME: Allows the dependency build scripts needed for browser automation and tests.
+
+packages:
+  - "apps/*"
+
+allowBuilds:
+  esbuild: true
+  puppeteer: true

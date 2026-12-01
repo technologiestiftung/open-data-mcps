@@ -11,7 +11,7 @@
     "watch": "tsc --watch",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:map": "npm run build && node dist/tests/test-map-creation.js",
+    "test:map": "pnpm run build && node dist/tests/test-map-creation.js",
     "start:http": "node dist/http-server.js"
   },
   "keywords": [],

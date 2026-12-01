@@ -5,7 +5,7 @@
   "main": "dist/index.js",
   "type": "module",
   "scripts": {
-    "build": "npx puppeteer browsers install chrome && tsc",
+    "build": "pnpm exec puppeteer browsers install chrome && tsc",
     "start": "node dist/index.js",
     "start:http": "node dist/http-server.js",
     "dev": "tsx src/index.ts",
@@ -21,12 +21,11 @@
     "@types/geojson": "^7946.0.16",
     "@xmldom/xmldom": "^0.8.11",
     "axios": "^1.12.2",
-    "dotenv": "^17.2.3",
     "express": "^4.21.2",
     "node-fetch": "^3.3.2",
     "papaparse": "^5.5.3",
     "proj4": "^2.20.2",
-    "puppeteer": "^24.26.1",
+    "puppeteer": "25.19.0",
     "xlsx": "^0.18.5",
     "zod": "^4.3.6"
   },

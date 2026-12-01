@@ -30,21 +30,27 @@ MCP server for creating and managing data visualizations using the Datawrapper A
 
 ### Prerequisites
 
-- Node.js 18+
+- [mise](https://mise.jdx.dev/getting-started.html) for the pinned Node.js and pnpm versions
 
 ### Installation
 
+Follow the [workspace setup](../../README.md#local-development), then run from
+the repository root:
+
 ```bash
-npm install
-npm run build
+mise exec -- pnpm install --frozen-lockfile
+mise exec -- pnpm run build:datawrapper
 ```
 
 ### Running the Server
 
-**HTTP mode only** (for remote access via Claude/ChatGPT/etc.):
+**HTTP mode only** (for remote access via Claude/ChatGPT/etc.), from the repository root:
 ```bash
-npm run start:http
+mise exec -- pnpm run start:datawrapper
 ```
+
+Mise loads the root `.env`. Production runtimes must supply environment variables
+directly; the server does not load environment files.
 
 The HTTP server exposes:
 - `/mcp` - MCP endpoint (Streamable HTTP transport)
@@ -367,17 +373,17 @@ The tool looks the chart up first, so the response names the deleted chart, and 
 ## Testing
 
 ```bash
-# Run unit tests
-npm test
+# Run unit tests from apps/datawrapper-mcp
+mise exec -- pnpm test
 
 # Run live API tests (creates actual charts in Datawrapper)
-npm run build && node dist/tests/test-chart-types.js
+mise exec -- pnpm run build && mise exec -- node dist/tests/test-chart-types.js
 ```
 
 ## Project Structure
 
 ```
-datawrapper-mcp/
+apps/datawrapper-mcp/
 ├── src/
 │   ├── index.ts              # MCP server and tool handlers
 │   ├── http-server.ts        # HTTP server for remote access

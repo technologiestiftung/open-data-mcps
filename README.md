@@ -6,7 +6,7 @@ A collection of MCP (Model Context Protocol) servers and tools for working with 
 
 This repository contains multiple components:
 
-### `/berlin-open-data-mcp`
+### `/apps/berlin-open-data-mcp`
 
 MCP server for natural language discovery and fetching of Berlin's open datasets. Connects to the Berlin Open Data Portal (daten.berlin.de) and enables:
 - Natural language dataset search with smart query expansion
@@ -16,9 +16,9 @@ MCP server for natural language discovery and fetching of Berlin's open datasets
 - ZIP archive detection (provides direct download URLs)
 - Browser automation for JavaScript-rendered downloads
 
-See [berlin-open-data-mcp/README.md](berlin-open-data-mcp/README.md) for details.
+See [apps/berlin-open-data-mcp/README.md](apps/berlin-open-data-mcp/README.md) for details.
 
-### `/datawrapper-mcp`
+### `/apps/datawrapper-mcp`
 
 MCP server for creating data visualizations using the Datawrapper API. Enables automatic chart creation from Berlin open data through conversational AI:
 - Bar charts (vertical/horizontal)
@@ -27,7 +27,51 @@ MCP server for creating data visualizations using the Datawrapper API. Enables a
 - Smart defaults for titles, labels, and axes
 - Provenance tracking with source dataset links
 
-See [datawrapper-mcp/README.md](datawrapper-mcp/README.md) for setup and API token configuration.
+See [apps/datawrapper-mcp/README.md](apps/datawrapper-mcp/README.md) for setup and API token configuration.
+
+## Local development
+
+Install [mise](https://mise.jdx.dev/getting-started.html), then run from the repository root:
+
+```bash
+mise trust
+mise install
+cp .env.example .env
+mise exec -- pnpm install --frozen-lockfile
+mise exec -- pnpm run build
+mise exec -- pnpm test
+```
+
+`mise.toml` pins Node.js and pnpm and loads the root `.env` for both applications,
+including commands run from their subdirectories. Applications read variables
+from the environment; they do not load `.env` files. With mise activated in your
+shell, you can run `pnpm` directly instead of prefixing commands with `mise exec --`.
+Production deployments must supply environment variables through their runtime.
+
+Start the HTTP servers in separate terminals:
+
+```bash
+mise exec -- pnpm run start:bod-mcp
+mise exec -- env PORT=3001 pnpm run start:datawrapper
+```
+
+Both servers default to port 3000. Use `PORT` to avoid conflicts; see
+[.env.example](.env.example) for optional configuration. Datawrapper API keys
+are supplied per tool call, not as server configuration.
+
+### Containers
+
+Build each service with the repository root as the Docker build context:
+
+```bash
+docker build --platform linux/amd64 -f apps/berlin-open-data-mcp/Dockerfile -t berlin-open-data-mcp .
+docker build -f apps/datawrapper-mcp/Dockerfile -t datawrapper-mcp .
+```
+
+The Berlin image targets Linux AMD64 for Chrome for Testing. Each container
+listens on port 8080. Supply environment variables with your
+hosting platform or `docker run --env-file .env`; environment files are excluded
+from the build context.
 
 ## Using the MCP Servers
 

@@ -22,20 +22,19 @@ A Model Context Protocol (MCP) server for natural language discovery of Berlin's
 
 ## Installation
 
-```bash
-npm install
-npm run build
-```
-
-### Optional: Browser Automation Support
-
-To enable fetching of datasets from statistik-berlin-brandenburg.de (182 datasets, ~7% of portal), install Puppeteer:
+Follow the [workspace setup](../../README.md#local-development) to install the
+Node.js and pnpm versions pinned by mise. From the repository root:
 
 ```bash
-npm install puppeteer
+mise exec -- pnpm install --frozen-lockfile
+mise exec -- pnpm run build:bod-mcp
 ```
 
-This adds ~300MB of dependencies (Chromium) but unlocks access to demographic and statistical datasets that require JavaScript to download.
+### Browser Automation Support
+
+Puppeteer is included as a dependency, and the build installs Chrome for fetching
+JavaScript-rendered downloads from statistik-berlin-brandenburg.de. The browser
+adds approximately 300 MB of downloads.
 
 ## Usage
 
@@ -121,14 +120,18 @@ The server supports server-side aggregations to enable analysis of large dataset
 
 ### Running the Server
 
+Run these commands from `apps/berlin-open-data-mcp`. Mise loads the repository's
+root `.env`; production runtimes must supply environment variables directly.
+Set `PORT` to override the default HTTP port of 3000.
+
 **Stdio mode** (for Claude Desktop integration):
 ```bash
-npm start
+mise exec -- pnpm start
 ```
 
 **HTTP mode** (for remote access):
 ```bash
-npm run start:http
+mise exec -- pnpm run start:http
 ```
 
 The HTTP server exposes:
@@ -235,8 +238,8 @@ The server works with any MCP-compatible client, but client behaviors vary:
 ## Development
 
 ```bash
-npm run dev  # Development mode with tsx
-npm run build  # Production build
+mise exec -- pnpm run dev  # Development mode with tsx
+mise exec -- pnpm run build  # Production build
 ```
 
 ## Maintenance
@@ -253,8 +256,8 @@ The server uses a pre-generated vocabulary mapping to expand search queries. Thi
 **How to regenerate:**
 
 ```bash
-npm run generate-expansions  # Analyzes all portal datasets, generates src/generated-expansions.ts
-npm run build                 # Rebuild with new expansions
+mise exec -- pnpm run generate-expansions  # Analyzes all portal datasets, generates src/generated-expansions.ts
+mise exec -- pnpm run build                 # Rebuild with generated expansions
 ```
 
 The script fetches all ~2,600 datasets from the portal and analyzes word co-occurrences to build the expansion mappings. This takes a few minutes to complete.

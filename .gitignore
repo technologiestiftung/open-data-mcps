@@ -1,0 +1,8 @@
+# ABOUTME: Excludes local dependencies and generated build output.
+# ABOUTME: Keeps environment configuration and local logs out of version control.
+
+node_modules/
+dist/
+.env
+*.log
+.DS_Store
