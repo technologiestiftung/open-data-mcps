@@ -1,7 +1,6 @@
 // ABOUTME: API client for Berlin Open Data Portal CKAN API
 // ABOUTME: Provides methods for searching, listing, and retrieving dataset metadata
 
-import fetch from 'node-fetch';
 import type {
   BerlinDataset,
   SearchResult,

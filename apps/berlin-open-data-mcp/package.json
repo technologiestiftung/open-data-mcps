@@ -22,7 +22,6 @@
     "@xmldom/xmldom": "^0.8.11",
     "axios": "^1.12.2",
     "express": "^4.21.2",
-    "node-fetch": "^3.3.2",
     "papaparse": "^5.5.3",
     "proj4": "^2.20.2",
     "puppeteer": "25.19.0",

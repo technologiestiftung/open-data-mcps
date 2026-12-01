@@ -1,5 +1,7 @@
-import { describe, it, expect } from 'vitest';
+import { afterAll, beforeAll, describe, it, expect } from 'vitest';
+import { createServer } from 'node:http';
 import { DataFetcher } from '../data-fetcher.ts';
+import { USER_AGENT } from '../user-agent.ts';
 import * as XLSX from 'xlsx';
 
 // Helper functions to create test buffers
@@ -119,4 +121,63 @@ describe('DataFetcher.parseExcel', () => {
     expect(result.error).toBeDefined();
     expect(result.rows).toHaveLength(0);
   });
+});
+
+describe('DataFetcher.fetchResource', () => {
+  let baseUrl: string;
+  let userAgent: string | undefined;
+  const server = createServer((request, response) => {
+    userAgent = request.headers['user-agent'];
+    if (request.url === '/data.xlsx') {
+      response.setHeader(
+        'content-type',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      );
+      response.end(createValidXlsxBuffer());
+    } else {
+      response.setHeader('content-type', 'text/csv');
+      response.end('Name,Age\nAlice,30\nBob,25\n');
+    }
+  });
+
+  beforeAll(async () => {
+    await new Promise<void>((resolve) =>
+      server.listen(0, '127.0.0.1', resolve),
+    );
+    const address = server.address();
+    if (!address || typeof address === 'string') {
+      throw new Error('HTTP test server did not bind to a TCP port');
+    }
+    baseUrl = `http://127.0.0.1:${address.port}`;
+  });
+
+  afterAll(async () => {
+    await new Promise<void>((resolve, reject) => {
+      server.close((error) => (error ? reject(error) : resolve()));
+    });
+  });
+
+  it.each([
+    { extension: 'csv', format: 'CSV', ages: ['30', '25'] },
+    { extension: 'xlsx', format: 'XLSX', ages: [30, 25] },
+  ])(
+    'downloads and parses $format over HTTP',
+    async ({ extension, format, ages }) => {
+      const fetcher = new DataFetcher({ useBrowserAutomation: false });
+      const result = await fetcher.fetchResource(
+        `${baseUrl}/data.${extension}`,
+        extension,
+      );
+
+      expect(result.error).toBeUndefined();
+      expect(result.format).toBe(format);
+      expect(result.columns).toEqual(['Name', 'Age']);
+      expect(result.totalRows).toBe(2);
+      expect(result.rows).toEqual([
+        { Name: 'Alice', Age: ages[0] },
+        { Name: 'Bob', Age: ages[1] },
+      ]);
+      expect(userAgent).toBe(USER_AGENT);
+    },
+  );
 });

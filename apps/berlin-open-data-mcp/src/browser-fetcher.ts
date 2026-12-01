@@ -103,7 +103,6 @@ export class BrowserFetcher {
       if (downloadUrl) {
         try {
           console.error('[Browser] Downloading CSV from captured URL...');
-          const fetch = (await import('node-fetch')).default;
           const response = await fetch(downloadUrl);
 
           if (!response.ok) {

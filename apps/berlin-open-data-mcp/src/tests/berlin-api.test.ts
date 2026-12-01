@@ -1,4 +1,3 @@
-import fetch, { Response } from 'node-fetch';
 import { describe, expect, it, vi } from 'vitest';
 import { BerlinOpenDataAPI } from '../berlin-api.ts';
 

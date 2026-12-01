@@ -1,7 +1,6 @@
 // ABOUTME: Downloads and parses dataset resources from URLs
 // ABOUTME: Handles CSV, JSON, Excel (XLS/XLSX), GeoJSON, KML, and WFS formats
 
-import fetch from 'node-fetch';
 import Papa from 'papaparse';
 import * as XLSX from 'xlsx';
 import { BrowserFetcher } from './browser-fetcher.ts';
