@@ -59,6 +59,30 @@ Both servers default to port 3000. Use `PORT` to avoid conflicts; see
 [.env.example](.env.example) for optional configuration. Datawrapper API keys
 are supplied per tool call, not as server configuration.
 
+### Continuous integration
+
+Pull requests and pushes to `main` run the application builds and regular tests.
+The live Berlin API tests run in a separate, non-blocking job because they depend
+on the portal's availability and firewall. No Datawrapper credentials are needed,
+and the tests do not create live charts.
+
+Run the regular tests locally with `mise exec -- pnpm test`, or run the live tests
+explicitly:
+
+```bash
+mise exec -- pnpm --filter berlin-opendata-mcp-server run test:integration
+```
+
+CI installs the pinned tools through the mise action. Workflow action dependencies
+are locked in `.github/workflows/actions.lock`, and a separate blocking job checks
+the lockfile with `gh actions-lock --verify`. After changing action references,
+regenerate it with the [GitHub CLI extension](https://github.com/github/gh-actions-lock):
+
+```bash
+gh actions-lock
+gh actions-lock --verify
+```
+
 ### Containers
 
 Build each service with the repository root as the Docker build context:
