@@ -29,26 +29,6 @@ MCP server for creating data visualizations using the Datawrapper API. Enables a
 
 See [datawrapper-mcp/README.md](datawrapper-mcp/README.md) for setup and API token configuration.
 
-### `/masterportal-mcp`
-
-MCP server for generating ready-to-host [Masterportal](https://www.masterportal.org/) geodata portals. Creates complete zip packages from GeoJSON or WFS data:
-- Multi-layer support with configurable styling
-- Map configuration (title, center, zoom, basemap)
-- Complete Masterportal v3 runtime bundled
-- Download as zip, extract to any web server
-
-See [masterportal-mcp/README.md](masterportal-mcp/README.md) for details.
-
-### `/interface-prototype`
-
-Web-based chat interface for exploring Berlin open data through natural language. Integrates the Berlin Open Data MCP server with a Mistral-based chat interface to enable:
-- Conversational dataset search and discovery
-- Data fetching and preview
-- Accurate data analysis via sandboxed JavaScript code execution
-- Real-time streaming responses via WebSocket
-
-See [interface-prototype/README.md](interface-prototype/README.md) for setup and usage.
-
 ## Using the MCP Servers
 
 The MCP servers are deployed independently and can be used in multiple ways:
@@ -59,8 +39,6 @@ The MCP servers are deployed independently and can be used in multiple ways:
 |---------|-----|-------------|
 | Berlin Open Data MCP | https://berlin-open-data-mcp.onrender.com/mcp| Dataset search and fetching |
 | Datawrapper MCP | https://datawrapper-mcp.onrender.com/mcp | Chart creation |
-| Masterportal MCP | not planned | Geodata portal generation |
-| Chat Interface | not planned | Web UI combining all MCPs |
 
 ## Getting started — Set up
 
