@@ -4,6 +4,8 @@
 packages:
   - 'apps/*'
 
+saveExact: true
+
 allowBuilds:
   esbuild: true
   puppeteer: true
