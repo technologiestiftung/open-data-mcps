@@ -342,7 +342,7 @@ export class WFSClient {
       const contentType = response.headers['content-type'] || '';
 
       // Some services (e.g. energieatlas.berlin.de) report errors as HTTP 200 with an XML exception report
-      if (!contentType.includes('json')) {
+      if (typeof contentType !== 'string' || !contentType.includes('json')) {
         throw new WFSServiceError(
           `GetFeature returned ${contentType || 'unknown content type'} instead of JSON${exceptionSuffix(response.data)}`,
         );

@@ -7,5 +7,4 @@ packages:
 saveExact: true
 
 allowBuilds:
-  esbuild: true
   puppeteer: true

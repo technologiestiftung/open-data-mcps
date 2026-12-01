@@ -60,6 +60,10 @@ Relative TypeScript imports use `.ts` extensions. Development commands execute
 TypeScript directly with Node.js, while builds rewrite those imports to `.js`
 for the compiled output.
 
+SheetJS is installed from a versioned upstream CDN tarball, with its checksum
+recorded in the lockfile. Clean installs therefore depend on CDN availability;
+[#10](https://github.com/ff6347/open-data-mcps/issues/10) tracks evaluating vendoring.
+
 Start the HTTP servers in separate terminals:
 
 ```bash
