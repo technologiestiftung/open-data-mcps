@@ -8,9 +8,9 @@
     "build": "pnpm exec puppeteer browsers install chrome && tsc",
     "start": "node dist/index.js",
     "start:http": "node dist/http-server.js",
-    "dev": "tsx src/index.ts",
-    "dev:http": "tsx src/http-server.ts",
-    "dev:browser": "tsx src/browser-fetcher.ts",
+    "dev": "node src/index.ts",
+    "dev:http": "node src/http-server.ts",
+    "dev:browser": "node src/browser-fetcher.ts",
     "test": "vitest run --reporter=verbose src/tests/ --exclude='**/search.integration.test.ts'",
     "test:watch": "vitest src/tests/ --exclude='**/search.integration.test.ts'",
     "test:integration": "vitest run --reporter=verbose src/tests/search.integration.test.ts"
@@ -31,12 +31,11 @@
   },
   "devDependencies": {
     "@types/express": "^5.0.0",
-    "@types/node": "^20.0.0",
+    "@types/node": "26.6.11",
     "@types/papaparse": "^5.3.16",
     "@types/proj4": "^2.5.6",
     "@types/puppeteer": "^5.4.7",
-    "tsx": "^4.0.0",
-    "typescript": "^5.0.0",
+    "typescript": "7.0.2",
     "vitest": "^4.0.18"
   }
 }

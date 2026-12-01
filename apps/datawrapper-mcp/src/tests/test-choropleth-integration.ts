@@ -1,9 +1,9 @@
 // ABOUTME: Integration test for choropleth map creation via Datawrapper API
 // ABOUTME: Run with: npm run build && node dist/tests/test-choropleth-integration.js
 
-import { DatawrapperClient } from '../datawrapper-client.js';
-import { ChartBuilder } from '../chart-builder.js';
-import { BasemapMatcher } from '../basemap-matcher.js';
+import { DatawrapperClient } from '../datawrapper-client.ts';
+import { ChartBuilder } from '../chart-builder.ts';
+import { BasemapMatcher } from '../basemap-matcher.ts';
 
 const API_TOKEN = process.env.DATAWRAPPER_API_TOKEN;
 if (!API_TOKEN) {

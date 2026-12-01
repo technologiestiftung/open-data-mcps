@@ -6,12 +6,12 @@ import * as os from 'os';
 import * as path from 'path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { DatawrapperMCPServer } from '../index.js';
-import { DatawrapperClient } from '../datawrapper-client.js';
-import { ChartBuilder } from '../chart-builder.js';
-import { ChartLogger } from '../chart-logger.js';
-import { buildSymbolColumnSettings, parseDelimited } from '../style-options.js';
-import { DatawrapperChart, GeoJSON } from '../types.js';
+import { DatawrapperMCPServer } from '../index.ts';
+import { DatawrapperClient } from '../datawrapper-client.ts';
+import { ChartBuilder } from '../chart-builder.ts';
+import { ChartLogger } from '../chart-logger.ts';
+import { buildSymbolColumnSettings, parseDelimited } from '../style-options.ts';
+import type { DatawrapperChart, GeoJSON } from '../types.ts';
 
 const API_KEY = 'test-token';
 

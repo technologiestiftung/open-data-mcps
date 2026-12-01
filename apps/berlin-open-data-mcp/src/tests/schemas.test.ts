@@ -3,7 +3,7 @@ import {
   GetDatasetDetailsSchema,
   SearchDatasetsSchema,
   SearchFilteredSchema,
-} from '../schemas.js';
+} from '../schemas.ts';
 
 describe('input schemas', () => {
   it('accepts dataset IDs and UUIDs', () => {

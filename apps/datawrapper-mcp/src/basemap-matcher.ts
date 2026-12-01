@@ -4,7 +4,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { fileURLToPath } from 'url';
-import { BerlinBasemap, LORLevel, DetectionResult } from './types.js';
+import type { BerlinBasemap, LORLevel, DetectionResult } from './types.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

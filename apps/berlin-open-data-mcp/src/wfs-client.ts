@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { DOMParser } from '@xmldom/xmldom';
 import type { FeatureCollection } from 'geojson';
-import { USER_AGENT } from './user-agent.js';
+import { USER_AGENT } from './user-agent.ts';
 
 export interface WFSCapabilities {
   featureTypes: Array<{

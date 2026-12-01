@@ -2,7 +2,7 @@
 // ABOUTME: Provides methods for searching, listing, and retrieving dataset metadata
 
 import fetch from 'node-fetch';
-import {
+import type {
   BerlinDataset,
   SearchResult,
   DatasetSearchParams,
@@ -10,8 +10,8 @@ import {
   DatasetListResult,
   FilteredSearchParams,
   FacetCounts,
-} from './types.js';
-import { USER_AGENT } from './user-agent.js';
+} from './types.ts';
+import { USER_AGENT } from './user-agent.ts';
 
 const BERLIN_CKAN_API_BASE = 'https://datenregister.berlin.de/api/3/action';
 
@@ -44,7 +44,11 @@ function fqValue(value: string): string {
 }
 
 export class BerlinOpenDataAPI {
-  constructor(private readonly fetchImpl: typeof fetch = fetch) {}
+  private readonly fetchImpl: typeof fetch;
+
+  constructor(fetchImpl: typeof fetch = fetch) {
+    this.fetchImpl = fetchImpl;
+  }
 
   /**
    * Rewrites plain multi-word queries to explicit OR groups so any term can

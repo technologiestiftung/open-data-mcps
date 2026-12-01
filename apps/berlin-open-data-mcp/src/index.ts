@@ -4,15 +4,15 @@
 
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
-import { BerlinOpenDataAPI } from './berlin-api.js';
-import { QueryProcessor } from './query-processor.js';
-import { DataFetcher } from './data-fetcher.js';
-import { DataSampler } from './data-sampler.js';
-import { GeoJSONTransformer } from './geojson-transformer.js';
-import { LORLookupService } from './lor-lookup.js';
-import { WFSClient, isClientSafeWFSError } from './wfs-client.js';
+import { BerlinOpenDataAPI } from './berlin-api.ts';
+import { QueryProcessor } from './query-processor.ts';
+import { DataFetcher } from './data-fetcher.ts';
+import { DataSampler } from './data-sampler.ts';
+import { GeoJSONTransformer } from './geojson-transformer.ts';
+import { LORLookupService } from './lor-lookup.ts';
+import { WFSClient, isClientSafeWFSError } from './wfs-client.ts';
 import {
   SearchDatasetsSchema,
   SearchFilteredSchema,
@@ -26,7 +26,7 @@ import {
   GetPortalStatsSchema,
   ListGeoLayersSchema,
   FetchGeoFeaturesSchema,
-} from './schemas.js';
+} from './schemas.ts';
 
 export interface BerlinOpenDataMCPServerOptions {}
 

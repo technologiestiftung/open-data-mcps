@@ -2,7 +2,7 @@
 // ABOUTME: Run with: npm test
 
 import { describe, it, expect } from 'vitest';
-import { BasemapMatcher } from '../basemap-matcher.js';
+import { BasemapMatcher } from '../basemap-matcher.ts';
 
 const matcher = new BasemapMatcher();
 

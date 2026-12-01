@@ -1,6 +1,6 @@
 import fetch, { Response } from 'node-fetch';
 import { describe, expect, it, vi } from 'vitest';
-import { BerlinOpenDataAPI } from '../berlin-api.js';
+import { BerlinOpenDataAPI } from '../berlin-api.ts';
 
 describe('BerlinOpenDataAPI', () => {
   it('uses WAF-safe edismax fields without Solr boost syntax', async () => {

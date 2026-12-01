@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { DataFetcher } from '../data-fetcher.js';
+import { DataFetcher } from '../data-fetcher.ts';
 import * as XLSX from 'xlsx';
 
 // Helper functions to create test buffers

@@ -1,7 +1,7 @@
 // ABOUTME: Dumps word statistics from portal analysis to JSON for inspection
 // ABOUTME: Shows all words found, their frequencies, and dataset counts
 
-import { BerlinOpenDataAPI } from '../src/berlin-api.js';
+import { BerlinOpenDataAPI } from '../src/berlin-api.ts';
 import { writeFile } from 'fs/promises';
 
 interface WordStats {

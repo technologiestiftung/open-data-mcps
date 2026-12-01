@@ -3,7 +3,7 @@
 
 import * as fs from 'fs/promises';
 import * as path from 'path';
-import { ChartLogEntry } from './types.js';
+import type { ChartLogEntry } from './types.ts';
 
 export class ChartLogger {
   private logPath: string;

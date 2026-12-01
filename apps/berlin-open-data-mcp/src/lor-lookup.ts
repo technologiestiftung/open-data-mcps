@@ -26,12 +26,15 @@ export class LORLookupService {
   private lorMap: Map<string, LORMapping> = new Map();
   private loaded = false;
 
+  private dataPath: string;
+
   constructor(
-    private dataPath: string = join(
+    dataPath: string = join(
       __dirname,
       '../data/lor_2021-01-01_k3_uebersicht_id_namen',
     ),
   ) {
+    this.dataPath = dataPath;
     this.loadLookupTables();
   }
 

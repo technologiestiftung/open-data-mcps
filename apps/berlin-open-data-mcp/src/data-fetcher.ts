@@ -4,11 +4,11 @@
 import fetch from 'node-fetch';
 import Papa from 'papaparse';
 import * as XLSX from 'xlsx';
-import { BrowserFetcher } from './browser-fetcher.js';
+import { BrowserFetcher } from './browser-fetcher.ts';
 import { DOMParser } from '@xmldom/xmldom';
 import * as toGeoJSON from '@tmcw/togeojson';
-import { WFSClient, isClientSafeWFSError } from './wfs-client.js';
-import { USER_AGENT } from './user-agent.js';
+import { WFSClient, isClientSafeWFSError } from './wfs-client.ts';
+import { USER_AGENT } from './user-agent.ts';
 
 export interface FetchedData {
   format: string;

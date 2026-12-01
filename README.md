@@ -56,6 +56,10 @@ repository's Prettier configuration and stages the formatting changes. Unsupport
 file types are ignored, and unstaged edits remain outside the commit. Hook setup
 is skipped in CI and production installs.
 
+Relative TypeScript imports use `.ts` extensions. Development commands execute
+TypeScript directly with Node.js, while builds rewrite those imports to `.js`
+for the compiled output.
+
 Start the HTTP servers in separate terminals:
 
 ```bash

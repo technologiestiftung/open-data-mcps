@@ -6,7 +6,7 @@ import {
   WFSUrlNotAllowedError,
   isAllowedWFSUrl,
   isClientSafeWFSError,
-} from '../wfs-client.js';
+} from '../wfs-client.ts';
 
 const featureCollection = { type: 'FeatureCollection', features: [] };
 

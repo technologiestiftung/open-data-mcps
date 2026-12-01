@@ -7,7 +7,7 @@ import { createServer } from 'http';
 import { randomUUID } from 'crypto';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
-import { BerlinOpenDataMCPServer } from './index.js';
+import { BerlinOpenDataMCPServer } from './index.ts';
 
 const PORT = process.env.PORT || 3000;
 

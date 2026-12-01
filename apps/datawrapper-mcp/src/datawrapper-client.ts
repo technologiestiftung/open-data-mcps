@@ -1,8 +1,8 @@
 // ABOUTME: Datawrapper API client for chart creation and management
 // ABOUTME: Handles authentication, chart creation, listing, updates, data upload, publishing and deletion
 
-import axios, { AxiosInstance } from 'axios';
-import {
+import axios, { type AxiosInstance } from 'axios';
+import type {
   DatawrapperChart,
   DatawrapperChartList,
   DatawrapperChartMetadata,
@@ -10,7 +10,7 @@ import {
   DatawrapperPublishResult,
   ExportPngOptions,
   ListChartsOptions,
-} from './types.js';
+} from './types.ts';
 
 // Scopes required per endpoint, used to explain 403 errors
 const SCOPE_READ = 'chart:read';

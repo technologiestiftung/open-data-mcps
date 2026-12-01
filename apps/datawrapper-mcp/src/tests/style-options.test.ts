@@ -7,7 +7,7 @@ import {
   detectNumericColumnsFromCsv,
   lightenHex,
   usesTransposedLayout,
-} from '../style-options.js';
+} from '../style-options.ts';
 
 describe('lightenHex', () => {
   it('mixes a color with white', () => {

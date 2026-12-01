@@ -254,7 +254,7 @@ The server works with any MCP-compatible client, but client behaviors vary:
 ## Development
 
 ```bash
-mise exec -- pnpm run dev  # Development mode with tsx
+mise exec -- pnpm run dev  # Run TypeScript directly with Node.js
 mise exec -- pnpm run build  # Production build
 ```
 

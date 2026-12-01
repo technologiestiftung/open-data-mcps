@@ -17,7 +17,7 @@ import axios from 'axios';
 import {
   DatawrapperApiError,
   DatawrapperClient,
-} from '../datawrapper-client.js';
+} from '../datawrapper-client.ts';
 
 function httpError(status: number, message = 'Request failed', data?: any) {
   return Object.assign(new Error(message), { response: { status, data } });

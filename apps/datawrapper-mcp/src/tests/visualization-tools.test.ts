@@ -6,13 +6,13 @@ import * as os from 'os';
 import * as path from 'path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { DatawrapperMCPServer } from '../index.js';
+import { DatawrapperMCPServer } from '../index.ts';
 import {
   DatawrapperApiError,
   DatawrapperClient,
-} from '../datawrapper-client.js';
-import { ChartLogger } from '../chart-logger.js';
-import { DatawrapperChart } from '../types.js';
+} from '../datawrapper-client.ts';
+import { ChartLogger } from '../chart-logger.ts';
+import type { DatawrapperChart } from '../types.ts';
 
 const API_KEY = 'test-token';
 // Tiny stand-in for an exported PNG (preview images are attached to create/update/publish responses)

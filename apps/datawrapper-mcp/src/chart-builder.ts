@@ -1,14 +1,14 @@
 // ABOUTME: Chart builder with smart defaults for Datawrapper visualizations
 // ABOUTME: Infers chart configuration from data and generates titles, axes, and labels
 
-import {
+import type {
   ChartType,
   ChartVariant,
   ChartConfig,
   GeoJSON,
   ValidationResult,
   ColumnAnalysis,
-} from './types.js';
+} from './types.ts';
 
 // Map our interface to Datawrapper type strings
 const DATAWRAPPER_TYPE_MAP: Record<string, Record<string, string>> = {

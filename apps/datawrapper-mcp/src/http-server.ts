@@ -7,7 +7,7 @@ import { createServer } from 'http';
 import { randomUUID } from 'crypto';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
-import { DatawrapperMCPServer } from './index.js';
+import { DatawrapperMCPServer } from './index.ts';
 
 const PORT = process.env.PORT || 3000;
 

@@ -28,7 +28,7 @@
 // Re-run when portal data changes to capture new vocabulary.
 // Generated map is merged with manual seed mappings in src/query-processor.ts
 
-import { BerlinOpenDataAPI } from '../src/berlin-api.js';
+import { BerlinOpenDataAPI } from '../src/berlin-api.ts';
 
 interface WordStats {
   word: string;

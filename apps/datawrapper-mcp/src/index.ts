@@ -4,14 +4,14 @@
 
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import {
   DatawrapperApiError,
   DatawrapperClient,
-} from './datawrapper-client.js';
-import { ChartBuilder } from './chart-builder.js';
-import { ChartLogger } from './chart-logger.js';
-import {
+} from './datawrapper-client.ts';
+import { ChartBuilder } from './chart-builder.ts';
+import { ChartLogger } from './chart-logger.ts';
+import type {
   CreateVisualizationParams,
   PublishVisualizationParams,
   ListVisualizationsParams,
@@ -27,8 +27,8 @@ import {
   DatawrapperChart,
   DatawrapperChartMetadata,
   DatawrapperChartUpdate,
-} from './types.js';
-import { BasemapMatcher } from './basemap-matcher.js';
+} from './types.ts';
+import { BasemapMatcher } from './basemap-matcher.ts';
 import {
   buildColorSettings,
   buildColumnFormat,
@@ -37,7 +37,7 @@ import {
   hasNumberFormat,
   parseDelimited,
   usesTransposedLayout,
-} from './style-options.js';
+} from './style-options.ts';
 import {
   CreateVisualizationSchema,
   PublishVisualizationSchema,
@@ -46,7 +46,7 @@ import {
   UpdateVisualizationSchema,
   DeleteVisualizationSchema,
   ExportVisualizationPngSchema,
-} from './schemas.js';
+} from './schemas.ts';
 
 // list_visualizations paging defaults (Datawrapper allows up to 500, we cap to keep responses compact)
 const DEFAULT_LIST_LIMIT = 25;
