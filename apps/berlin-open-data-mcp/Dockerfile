@@ -1,10 +1,38 @@
 # ABOUTME: Dockerfile for Berlin Open Data MCP standalone HTTP server
 # ABOUTME: Includes Chrome dependencies for Puppeteer-based data fetching
 
-FROM node:26.14.0-bookworm-slim
+FROM node:26.14.0-bookworm-slim AS base
+WORKDIR /app
 
+FROM base AS tooling
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    unzip \
+    && rm -rf /var/lib/apt/lists/*
+COPY package.json ./
+RUN npm install --global --allow-scripts=pnpm "$(node -p "require('./package.json').packageManager")"
+COPY pnpm-workspace.yaml pnpm-lock.yaml ./
+COPY apps/berlin-open-data-mcp/package.json ./apps/berlin-open-data-mcp/
+
+FROM tooling AS dependencies
+RUN --mount=type=cache,id=open-data-pnpm,target=/pnpm/store,sharing=locked \
+    PUPPETEER_SKIP_DOWNLOAD=true pnpm install --store-dir /pnpm/store --frozen-lockfile
+
+FROM dependencies AS build
+ENV PUPPETEER_CACHE_DIR=/opt/puppeteer
+WORKDIR /app/apps/berlin-open-data-mcp
+RUN pnpm exec puppeteer browsers install chrome
+COPY apps/berlin-open-data-mcp/tsconfig.json ./
+COPY apps/berlin-open-data-mcp/src ./src
+RUN pnpm run build
+
+FROM tooling AS production-dependencies
+RUN --mount=type=cache,id=open-data-pnpm,target=/pnpm/store,sharing=locked \
+    PUPPETEER_SKIP_DOWNLOAD=true pnpm install --store-dir /pnpm/store --prod --frozen-lockfile
+
+FROM base AS runtime
 # Install Chrome dependencies for Puppeteer
-RUN apt-get update && apt-get install -y \
+RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     fonts-liberation \
     libasound2 \
@@ -38,24 +66,15 @@ RUN apt-get update && apt-get install -y \
     libxrender1 \
     libxss1 \
     libxtst6 \
-    lsb-release \
-    unzip \
-    wget \
-    xdg-utils \
     && rm -rf /var/lib/apt/lists/*
-
-WORKDIR /app
-
-COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
-COPY apps/berlin-open-data-mcp/package.json ./apps/berlin-open-data-mcp/
-RUN npm install --global --allow-scripts=pnpm "$(node -p "require('./package.json').packageManager")" \
-    && pnpm install --frozen-lockfile
-
-COPY apps/berlin-open-data-mcp ./apps/berlin-open-data-mcp
+ENV NODE_ENV=production PORT=8080 PUPPETEER_CACHE_DIR=/opt/puppeteer
+COPY --from=production-dependencies /app/node_modules ./node_modules
+COPY --from=production-dependencies /app/apps/berlin-open-data-mcp/node_modules ./apps/berlin-open-data-mcp/node_modules
+COPY --from=production-dependencies /app/apps/berlin-open-data-mcp/package.json ./apps/berlin-open-data-mcp/
+COPY --from=build /app/apps/berlin-open-data-mcp/dist ./apps/berlin-open-data-mcp/dist
+COPY --from=build /opt/puppeteer /opt/puppeteer
+COPY apps/berlin-open-data-mcp/data ./apps/berlin-open-data-mcp/data
 WORKDIR /app/apps/berlin-open-data-mcp
-RUN pnpm run build
 
 EXPOSE 8080
-
-ENV PORT=8080
 CMD ["node", "dist/http-server.js"]

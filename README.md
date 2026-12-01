@@ -68,6 +68,13 @@ docker build --platform linux/amd64 -f apps/berlin-open-data-mcp/Dockerfile -t b
 docker build -f apps/datawrapper-mcp/Dockerfile -t datawrapper-mcp .
 ```
 
+The images use separate dependency, build, and runtime stages. Dependency
+installation uses a BuildKit pnpm-store cache, and source-only changes reuse the
+dependency layers. Runtime images contain production dependencies, compiled code,
+and required data files, without the application source, tests, or build tools.
+Only the Berlin image includes Chrome, whose download is cached before source
+compilation.
+
 The Berlin image targets Linux AMD64 for Chrome for Testing. Each container
 listens on port 8080. Supply environment variables with your
 hosting platform or `docker run --env-file .env`; environment files are excluded
