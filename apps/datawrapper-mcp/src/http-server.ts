@@ -3,8 +3,8 @@
 // ABOUTME: Exposes the MCP server via Streamable HTTP transport for remote access
 
 import express from 'express';
-import { createServer } from 'http';
-import { randomUUID } from 'crypto';
+import { createServer } from 'node:http';
+import { randomUUID } from 'node:crypto';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
 import { DatawrapperMCPServer } from './index.ts';
@@ -32,7 +32,7 @@ async function main() {
       res.status(405).json({
         jsonrpc: '2.0',
         error: {
-          code: -32000,
+          code: -32_000,
           message:
             'Method Not Allowed: SSE streams not supported. Use POST HTTP transport.',
         },
@@ -51,7 +51,7 @@ async function main() {
         } else {
           res.status(404).json({
             jsonrpc: '2.0',
-            error: { code: -32000, message: 'Session not found' },
+            error: { code: -32_000, message: 'Session not found' },
             id: null,
           });
           return;
@@ -68,10 +68,12 @@ async function main() {
 
         newTransport.onclose = () => {
           const sid = newTransport.sessionId;
-          if (sid && transports[sid]) {
-            console.log(`MCP session closed: ${sid}`);
-            delete transports[sid];
+          if (!(sid && transports[sid])) {
+            return;
           }
+
+          console.log(`MCP session closed: ${sid}`);
+          delete transports[sid];
         };
 
         const mcpServer = new DatawrapperMCPServer();
@@ -81,7 +83,7 @@ async function main() {
         res.status(400).json({
           jsonrpc: '2.0',
           error: {
-            code: -32000,
+            code: -32_000,
             message: 'Bad Request: No valid session ID provided',
           },
           id: null,
@@ -93,7 +95,7 @@ async function main() {
         res.status(500).json({
           jsonrpc: '2.0',
           error: {
-            code: -32603,
+            code: -32_603,
             message: 'Internal error: transport not initialized',
           },
           id: null,
@@ -107,7 +109,7 @@ async function main() {
       if (!res.headersSent) {
         res.status(500).json({
           jsonrpc: '2.0',
-          error: { code: -32603, message: 'Internal server error' },
+          error: { code: -32_603, message: 'Internal server error' },
           id: null,
         });
       }
@@ -122,4 +124,8 @@ async function main() {
   });
 }
 
-main().catch(console.error);
+try {
+  await main();
+} catch (error) {
+  console.error(error);
+}

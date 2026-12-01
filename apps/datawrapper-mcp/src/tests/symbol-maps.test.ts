@@ -2,8 +2,8 @@
 // ABOUTME: Covers ChartBuilder.geoJSONToRows, buildSymbolColumnSettings and the create/update tool flows
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import * as os from 'os';
-import * as path from 'path';
+import * as os from 'node:os';
+import path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { DatawrapperMCPServer } from '../index.ts';
@@ -278,7 +278,7 @@ describe('symbol map tools', () => {
       map: { Feuerwache: '#e41a1c', Rettungswache: '#377eb8' },
       categoryOrder: ['Feuerwache', 'Rettungswache'],
     });
-    expect(uploadSpy.mock.calls[0][1].split('\n')[0]).toBe(
+    expect(uploadSpy.mock.calls[0][1].split('\n', 1)[0]).toBe(
       'name,typ,adresse,mitarbeitende,plz,latitude,longitude',
     );
   });

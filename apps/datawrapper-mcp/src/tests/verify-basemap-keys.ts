@@ -2,8 +2,8 @@
 // ABOUTME: Run with: npm run build && node dist/tests/verify-basemap-keys.js
 
 import axios from 'axios';
-import * as fs from 'fs';
-import * as path from 'path';
+import * as fs from 'node:fs';
+import path from 'node:path';
 
 const API_TOKEN = process.env.DATAWRAPPER_API_TOKEN;
 if (!API_TOKEN) {
@@ -64,22 +64,22 @@ async function getBasemapKeys(
 
     // Handle different response formats
     if (Array.isArray(data)) {
-      return data.map((v) => String(v));
+      return data.map(String);
     } else if (data && typeof data === 'object') {
       // Could be { values: [...] } or similar
       if (data.values && Array.isArray(data.values)) {
-        return data.values.map((v: any) => String(v));
+        return data.values.map(String);
       }
       // Or it might be keyed differently
       const keys = Object.keys(data);
       if (keys.length > 0) {
         const firstKey = keys[0];
         if (Array.isArray(data[firstKey])) {
-          return data[firstKey].map((v: any) => String(v));
+          return data[firstKey].map(String);
         }
       }
       // Return all values if it's a flat object
-      return Object.values(data).map((v) => String(v));
+      return Object.values(data).map(String);
     }
     console.log(
       `  Unexpected response format for ${basemapId}/${keyName}:`,
@@ -103,9 +103,9 @@ function loadLORData(): Map<string, Set<string>> {
     process.cwd(),
     'data/LOR_2023_Übersicht-Tabelle 1.csv',
   );
-  const content = fs.readFileSync(csvPath, 'utf-8');
+  const content = fs.readFileSync(csvPath, 'utf8');
   // Handle Windows line endings
-  const lines = content.replace(/\r/g, '').split('\n');
+  const lines = content.replaceAll('\r', '').split('\n');
 
   // Skip header row (line 0 is "Tabelle 1", line 1 is actual header)
   const header = lines[1].split(';');
@@ -133,7 +133,7 @@ function loadLORData(): Map<string, Set<string>> {
     const values = line.split(';');
     for (const [colName, colSet] of columnSets) {
       const colIndex = header.indexOf(colName);
-      if (colIndex >= 0 && values[colIndex]) {
+      if (colIndex !== -1 && values[colIndex]) {
         colSet.add(values[colIndex]);
       }
     }
@@ -192,28 +192,34 @@ async function verifyBasemap(
 
   if (onlyInDW.length > 0) {
     console.log(`\n    Values only in Datawrapper:`);
-    onlyInDW.slice(0, 10).forEach((n) => console.log(`      - "${n}"`));
+    for (const n of onlyInDW.slice(0, 10)) {
+      console.log(`      - "${n}"`);
+    }
     if (onlyInDW.length > 10)
       console.log(`      ... and ${onlyInDW.length - 10} more`);
   }
 
   if (onlyInLOR.length > 0) {
     console.log(`\n    Values only in LOR file:`);
-    onlyInLOR.slice(0, 10).forEach((n) => console.log(`      - "${n}"`));
+    for (const n of onlyInLOR.slice(0, 10)) {
+      console.log(`      - "${n}"`);
+    }
     if (onlyInLOR.length > 10)
       console.log(`      ... and ${onlyInLOR.length - 10} more`);
   }
 
   // Print all values for comparison
   console.log(`\n  DATAWRAPPER VALUES:`);
-  dwNames.slice(0, 20).forEach((n, i) => console.log(`    ${i + 1}. "${n}"`));
+  for (const [i, n] of dwNames.slice(0, 20).entries()) {
+    console.log(`    ${i + 1}. "${n}"`);
+  }
   if (dwNames.length > 20)
     console.log(`    ... and ${dwNames.length - 20} more`);
 
   console.log(`\n  LOR FILE VALUES:`);
-  [...lorNames]
-    .slice(0, 20)
-    .forEach((n, i) => console.log(`    ${i + 1}. "${n}"`));
+  for (const [i, n] of [...lorNames].slice(0, 20).entries()) {
+    console.log(`    ${i + 1}. "${n}"`);
+  }
   if (lorNames.size > 20) console.log(`    ... and ${lorNames.size - 20} more`);
 
   return {
@@ -262,4 +268,8 @@ async function main() {
   }
 }
 
-main().catch(console.error);
+try {
+  await main();
+} catch (error) {
+  console.error(error);
+}

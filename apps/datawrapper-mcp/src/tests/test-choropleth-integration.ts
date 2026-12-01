@@ -18,18 +18,18 @@ const matcher = new BasemapMatcher();
 
 // Test data for Berlin Bezirke
 const bezirkeData = [
-  { BEZ_ID: '01', name: 'Mitte', population: 384000 },
-  { BEZ_ID: '02', name: 'Friedrichshain-Kreuzberg', population: 289000 },
-  { BEZ_ID: '03', name: 'Pankow', population: 407000 },
-  { BEZ_ID: '04', name: 'Charlottenburg-Wilmersdorf', population: 342000 },
-  { BEZ_ID: '05', name: 'Spandau', population: 243000 },
-  { BEZ_ID: '06', name: 'Steglitz-Zehlendorf', population: 308000 },
-  { BEZ_ID: '07', name: 'Tempelhof-Schöneberg', population: 351000 },
-  { BEZ_ID: '08', name: 'Neukölln', population: 327000 },
-  { BEZ_ID: '09', name: 'Treptow-Köpenick', population: 271000 },
-  { BEZ_ID: '10', name: 'Marzahn-Hellersdorf', population: 269000 },
-  { BEZ_ID: '11', name: 'Lichtenberg', population: 296000 },
-  { BEZ_ID: '12', name: 'Reinickendorf', population: 265000 },
+  { BEZ_ID: '01', name: 'Mitte', population: 384_000 },
+  { BEZ_ID: '02', name: 'Friedrichshain-Kreuzberg', population: 289_000 },
+  { BEZ_ID: '03', name: 'Pankow', population: 407_000 },
+  { BEZ_ID: '04', name: 'Charlottenburg-Wilmersdorf', population: 342_000 },
+  { BEZ_ID: '05', name: 'Spandau', population: 243_000 },
+  { BEZ_ID: '06', name: 'Steglitz-Zehlendorf', population: 308_000 },
+  { BEZ_ID: '07', name: 'Tempelhof-Schöneberg', population: 351_000 },
+  { BEZ_ID: '08', name: 'Neukölln', population: 327_000 },
+  { BEZ_ID: '09', name: 'Treptow-Köpenick', population: 271_000 },
+  { BEZ_ID: '10', name: 'Marzahn-Hellersdorf', population: 269_000 },
+  { BEZ_ID: '11', name: 'Lichtenberg', population: 296_000 },
+  { BEZ_ID: '12', name: 'Reinickendorf', population: 265_000 },
 ];
 
 async function testChoroplethMap() {
@@ -135,4 +135,8 @@ async function testChoroplethMap() {
   }
 }
 
-testChoroplethMap().catch(console.error);
+try {
+  await testChoroplethMap();
+} catch (error) {
+  console.error(error);
+}

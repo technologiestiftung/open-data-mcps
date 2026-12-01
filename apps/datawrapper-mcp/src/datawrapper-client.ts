@@ -109,14 +109,10 @@ export class DatawrapperClient {
         );
       }
       case 404:
-        if (chartId) {
-          return new DatawrapperApiError(
-            `Chart not found (ID: ${chartId}). It may have been deleted, or your API token has no access to it.`,
-            404,
-          );
-        }
         return new DatawrapperApiError(
-          `Failed to ${action}: resource not found.`,
+          chartId
+            ? `Chart not found (ID: ${chartId}). It may have been deleted, or your API token has no access to it.`
+            : `Failed to ${action}: resource not found.`,
           404,
         );
       case 429:
@@ -166,9 +162,9 @@ export class DatawrapperClient {
         type,
         ...(title ? { title } : {}),
         ...(options.language ? { language: options.language } : {}),
-        ...(options.folderId !== undefined
-          ? { folderId: options.folderId }
-          : {}),
+        ...(options.folderId === undefined
+          ? {}
+          : { folderId: options.folderId }),
         metadata: metadata || {},
       });
       return response.data;

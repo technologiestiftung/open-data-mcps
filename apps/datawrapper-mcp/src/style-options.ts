@@ -2,10 +2,10 @@
 // ABOUTME: Covers map colors, symbol map color/size columns, range plot end color, number formats and transposed layouts
 
 // Datawrapper types whose rows are drawn as series unless the data is transposed
-const TRANSPOSED_LAYOUT_TYPES = [
+const TRANSPOSED_LAYOUT_TYPES = new Set([
   'grouped-column-chart',
   'stacked-column-chart',
-];
+]);
 
 const HEX_COLOR_PATTERN = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 
@@ -56,7 +56,9 @@ export function lightenHex(hex: string, amount: number): string {
       .map((d) => d + d)
       .join('');
   }
-  const channels = [0, 2, 4].map((i) => parseInt(digits.slice(i, i + 2), 16));
+  const channels = [0, 2, 4].map((i) =>
+    Number.parseInt(digits.slice(i, i + 2), 16),
+  );
   const mixed = channels.map((c) => Math.round(c + (255 - c) * amount));
   return `#${mixed.map((c) => c.toString(16).padStart(2, '0')).join('')}`;
 }
@@ -65,7 +67,7 @@ export function lightenHex(hex: string, amount: number): string {
  * Grouped and stacked column charts need transposed data so that the first column becomes the x-axis
  */
 export function usesTransposedLayout(dwType?: string): boolean {
-  return typeof dwType === 'string' && TRANSPOSED_LAYOUT_TYPES.includes(dwType);
+  return typeof dwType === 'string' && TRANSPOSED_LAYOUT_TYPES.has(dwType);
 }
 
 /**
@@ -230,14 +232,11 @@ export function parseDelimited(text: string): DataTable {
  * A value counts as numeric if it is a number or a string that parses as one
  */
 function isNumericValue(value: unknown): boolean {
-  if (typeof value === 'number') {
-    return Number.isFinite(value);
-  }
-  return (
-    typeof value === 'string' &&
-    value.trim() !== '' &&
-    Number.isFinite(Number(value))
-  );
+  return typeof value === 'number'
+    ? Number.isFinite(value)
+    : typeof value === 'string' &&
+        value.trim() !== '' &&
+        Number.isFinite(Number(value));
 }
 
 /**

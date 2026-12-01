@@ -8,15 +8,15 @@ const matcher = new BasemapMatcher();
 
 // Test data for different LOR levels
 const bezirkeDataById = [
-  { BEZ_ID: '01', population: 384000 },
-  { BEZ_ID: '02', population: 289000 },
-  { BEZ_ID: '03', population: 407000 },
+  { BEZ_ID: '01', population: 384_000 },
+  { BEZ_ID: '02', population: 289_000 },
+  { BEZ_ID: '03', population: 407_000 },
 ];
 
 const bezirkeDataByName = [
-  { district: 'Mitte', population: 384000 },
-  { district: 'Friedrichshain-Kreuzberg', population: 289000 },
-  { district: 'Pankow', population: 407000 },
+  { district: 'Mitte', population: 384_000 },
+  { district: 'Friedrichshain-Kreuzberg', population: 289_000 },
+  { district: 'Pankow', population: 407_000 },
 ];
 
 const prognoseraeumeData = [

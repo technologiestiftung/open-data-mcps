@@ -1,8 +1,8 @@
 // ABOUTME: Chart logging for provenance tracking
 // ABOUTME: Maintains append-only JSON log of created charts with metadata
 
-import * as fs from 'fs/promises';
-import * as path from 'path';
+import * as fs from 'node:fs/promises';
+import path from 'node:path';
 import type { ChartLogEntry } from './types.ts';
 
 /**
@@ -23,7 +23,7 @@ export class ChartLogger {
     try {
       // Append as NDJSON (newline-delimited JSON) for better performance
       const line = JSON.stringify(entry) + '\n';
-      await fs.appendFile(this.logPath, line, 'utf-8');
+      await fs.appendFile(this.logPath, line, 'utf8');
     } catch (error: any) {
       console.error('Failed to log chart:', error.message);
       // Don't throw - logging failure shouldn't break chart creation
@@ -36,7 +36,7 @@ export class ChartLogger {
    */
   async getCharts(): Promise<ChartLogEntry[]> {
     try {
-      const content = await fs.readFile(this.logPath, 'utf-8');
+      const content = await fs.readFile(this.logPath, 'utf8');
 
       // Parse NDJSON format (one JSON object per line)
       const lines = content

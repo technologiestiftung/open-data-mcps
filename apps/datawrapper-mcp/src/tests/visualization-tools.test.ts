@@ -2,8 +2,8 @@
 // ABOUTME: DatawrapperClient methods are stubbed, so no real Datawrapper API calls are made
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import * as os from 'os';
-import * as path from 'path';
+import * as os from 'node:os';
+import path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { DatawrapperMCPServer } from '../index.ts';
@@ -97,15 +97,18 @@ describe('tool registration', () => {
     const { tools } = await client.listTools();
     const byName = Object.fromEntries(tools.map((t) => [t.name, t]));
 
-    expect(Object.keys(byName).sort()).toEqual([
-      'create_visualization',
-      'delete_visualization',
-      'export_visualization_png',
-      'get_visualization',
-      'list_visualizations',
-      'publish_visualization',
-      'update_visualization',
-    ]);
+    expect(Object.keys(byName)).toHaveLength(7);
+    expect(Object.keys(byName)).toEqual(
+      expect.arrayContaining([
+        'create_visualization',
+        'delete_visualization',
+        'export_visualization_png',
+        'get_visualization',
+        'list_visualizations',
+        'publish_visualization',
+        'update_visualization',
+      ]),
+    );
     expect(byName.list_visualizations.annotations?.readOnlyHint).toBe(true);
     expect(byName.get_visualization.annotations?.readOnlyHint).toBe(true);
     expect(byName.delete_visualization.annotations?.destructiveHint).toBe(true);
@@ -829,7 +832,7 @@ describe('update_visualization', () => {
         api_key: API_KEY,
         chart_id: 'abc12',
         title: 'New title',
-        data: [{ district: 'Mitte', population: 380000 }],
+        data: [{ district: 'Mitte', population: 380_000 }],
       },
     });
     const text = textOf(result);
@@ -889,8 +892,8 @@ describe('update_visualization', () => {
         api_key: API_KEY,
         chart_id: 'abc12',
         data: [
-          { district: 'Mitte', population: 380000 },
-          { district: 'Pankow', population: 410000 },
+          { district: 'Mitte', population: 380_000 },
+          { district: 'Pankow', population: 410_000 },
         ],
       },
     });
@@ -949,7 +952,7 @@ describe('update_visualization', () => {
       arguments: {
         api_key: API_KEY,
         chart_id: 'abc12',
-        data: [{ BEZ_ID: '01', population: 380000 }],
+        data: [{ BEZ_ID: '01', population: 380_000 }],
       },
     });
     expect(uploadSpy).toHaveBeenCalledWith(
@@ -962,7 +965,7 @@ describe('update_visualization', () => {
       arguments: {
         api_key: API_KEY,
         chart_id: 'abc12',
-        data: [{ region: 'Mitte', population: 380000 }],
+        data: [{ region: 'Mitte', population: 380_000 }],
       },
     });
     expect(missing.isError).toBe(true);
@@ -1255,7 +1258,7 @@ describe('PNG previews', () => {
 
     expect(exportSpy).toHaveBeenCalledWith('abc12', {
       zoom: 1,
-      timeoutMs: 15000,
+      timeoutMs: 15_000,
     });
     expect(result.content[1]).toEqual({
       type: 'image',

@@ -211,12 +211,19 @@ describe('DatawrapperClient', () => {
 
     it('maps 404 to "chart not found" and keeps the status', async () => {
       http.get.mockRejectedValue(httpError(404));
-      const error = await new DatawrapperClient('tok')
-        .getChartInfo('zzz99')
-        .catch((e) => e);
+      const error = await (async () => {
+        try {
+          return await new DatawrapperClient('tok').getChartInfo('zzz99');
+        } catch (error) {
+          return error;
+        }
+      })();
       expect(error).toBeInstanceOf(DatawrapperApiError);
-      expect(error.status).toBe(404);
-      expect(error.message).toMatch(/Chart not found \(ID: zzz99\)/);
+      expect(error).toHaveProperty('status', 404);
+      expect(error).toHaveProperty(
+        'message',
+        expect.stringMatching(/Chart not found \(ID: zzz99\)/),
+      );
     });
 
     it('maps 429 to a rate limit error', async () => {
@@ -260,14 +267,14 @@ describe('DatawrapperClient.exportPng', () => {
       zoom: 1,
       plain: true,
       width: undefined,
-      timeoutMs: 15000,
+      timeoutMs: 15_000,
     });
 
     expect(http.get).toHaveBeenCalledWith('/charts/abc12/export/png', {
       params: { unit: 'px', zoom: 1, plain: true },
       responseType: 'arraybuffer',
       headers: { Accept: 'image/png' },
-      timeout: 15000,
+      timeout: 15_000,
     });
     expect(png).toEqual(Buffer.from([137, 80, 78, 71]));
   });

@@ -58,7 +58,10 @@ export class ChartBuilder {
   /**
    * Get Datawrapper type string from our chart_type and variant
    */
-  getDatawrapperType(chartType: ChartType, variant?: ChartVariant): string {
+  getDatawrapperType(
+    chartType: ChartType,
+    variant: ChartVariant = 'basic',
+  ): string {
     const typeMap = DATAWRAPPER_TYPE_MAP[chartType];
     if (!typeMap) {
       throw new Error(`Unknown chart type: ${chartType}`);
@@ -116,7 +119,7 @@ export class ChartBuilder {
         result.numeric.push(key);
       } else if (
         typeof value === 'string' &&
-        !isNaN(Date.parse(value)) &&
+        !Number.isNaN(Date.parse(value)) &&
         value.includes('-')
       ) {
         result.date.push(key);
@@ -255,13 +258,11 @@ export class ChartBuilder {
 
     const title = userTitle || this.generateTitle(dataArray);
 
-    // Charts that need axis configuration
-    if (['bar', 'line', 'column', 'area'].includes(chartType)) {
-      return this.inferBarLineConfig(dataArray, chartType, title);
-    }
-
-    // Charts that just need a title (pie, donut, scatter, dot, range, arrow, table, election-donut)
-    return { title };
+    return ['bar', 'line', 'column', 'area'].includes(chartType)
+      ? // Charts that need axis configuration
+        this.inferBarLineConfig(dataArray, chartType, title)
+      : // Charts that just need a title (pie, donut, scatter, dot, range, arrow, table, election-donut)
+        { title };
   }
 
   /**
@@ -285,7 +286,7 @@ export class ChartBuilder {
    */
   formatLabel(columnName: string): string {
     return columnName
-      .replace(/_/g, ' ')
+      .replaceAll('_', ' ')
       .split(' ')
       .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
       .join(' ');
@@ -322,7 +323,7 @@ export class ChartBuilder {
   private isDateString(value: any): boolean {
     if (typeof value !== 'string') return false;
     const date = new Date(value);
-    return !isNaN(date.getTime());
+    return !Number.isNaN(date.getTime());
   }
 
   /**
@@ -378,7 +379,10 @@ export class ChartBuilder {
   /**
    * Infer configuration for maps
    */
-  private inferMapConfig(geojson: GeoJSON, userTitle?: string): ChartConfig {
+  private inferMapConfig(
+    geojson: GeoJSON,
+    userTitle: string = 'Map Visualization',
+  ): ChartConfig {
     // Validate GeoJSON structure
     if (!geojson.type || geojson.type !== 'FeatureCollection') {
       throw new Error(
@@ -440,12 +444,8 @@ export class ChartBuilder {
       bbox.minLat >= BERLIN_BOUNDS.minLat &&
       bbox.maxLat <= BERLIN_BOUNDS.maxLat;
 
-    if (withinBerlin) {
-      return 'berlin-boroughs';
-    } else {
-      // Data extends beyond Berlin, use metropolitan region
-      return 'berlin-metropolitan-region';
-    }
+    // Data extends beyond Berlin, use metropolitan region
+    return withinBerlin ? 'berlin-boroughs' : 'berlin-metropolitan-region';
   }
 
   /**
@@ -491,7 +491,11 @@ export class ChartBuilder {
         ) {
           coords.push([arr[0], arr[1]]);
         } else {
-          arr.forEach(flatten);
+          for (const [index, value] of arr.entries()) {
+            if (index in arr) {
+              flatten(value);
+            }
+          }
         }
       }
     };
@@ -547,10 +551,7 @@ export class ChartBuilder {
    * Get a sample feature from GeoJSON for preview
    */
   getSampleFeature(geojson: GeoJSON): any {
-    if (geojson.features.length === 0) {
-      return null;
-    }
-    return geojson.features[0];
+    return geojson.features.length === 0 ? null : geojson.features[0];
   }
 
   /**
@@ -572,14 +573,11 @@ export class ChartBuilder {
 
           // Escape values containing commas or quotes
           const stringValue = String(value);
-          if (
-            stringValue.includes(',') ||
+          return stringValue.includes(',') ||
             stringValue.includes('"') ||
             stringValue.includes('\n')
-          ) {
-            return `"${stringValue.replace(/"/g, '""')}"`;
-          }
-          return stringValue;
+            ? `"${stringValue.replaceAll('"', '""')}"`
+            : stringValue;
         })
         .join(',');
     });
@@ -591,13 +589,11 @@ export class ChartBuilder {
    * Process GeoJSON for Datawrapper map
    */
   processGeoJSON(geojson: GeoJSON, mapType: string): string {
-    // Symbol maps need CSV format with lat/lon columns
-    if (mapType === 'd3-maps-symbols') {
-      return this.convertGeoJSONToCSV(geojson);
-    }
-
-    // Choropleth maps use GeoJSON format
-    return JSON.stringify(geojson);
+    return mapType === 'd3-maps-symbols'
+      ? // Symbol maps need CSV format with lat/lon columns
+        this.convertGeoJSONToCSV(geojson)
+      : // Choropleth maps use GeoJSON format
+        JSON.stringify(geojson);
   }
 
   /**
@@ -671,7 +667,7 @@ export class ChartBuilder {
           'Cannot create visualization: Data array is empty. Please provide at least one row of data.',
         );
       }
-      if (geojson.features.length > 10000) {
+      if (geojson.features.length > 10_000) {
         throw new Error(
           `Data exceeds Datawrapper limit of 10,000 rows (provided: ${geojson.features.length}). Please filter or aggregate the data before visualization.`,
         );
@@ -683,7 +679,7 @@ export class ChartBuilder {
           'Cannot create visualization: Data array is empty. Please provide at least one row of data.',
         );
       }
-      if (dataArray.length > 10000) {
+      if (dataArray.length > 10_000) {
         throw new Error(
           `Data exceeds Datawrapper limit of 10,000 rows (provided: ${dataArray.length}). Please filter or aggregate the data before visualization.`,
         );

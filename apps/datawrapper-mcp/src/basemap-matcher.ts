@@ -1,9 +1,9 @@
 // ABOUTME: Detects Berlin LOR regions in data and matches to Datawrapper basemaps
 // ABOUTME: Loads LOR lookup table and provides detection/matching functions
 
-import * as fs from 'fs';
-import * as path from 'path';
-import { fileURLToPath } from 'url';
+import * as fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { BerlinBasemap, LORLevel, DetectionResult } from './types.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -69,8 +69,8 @@ export class BasemapMatcher {
         return;
       }
 
-      const content = fs.readFileSync(csvPath, 'utf-8');
-      const lines = content.replace(/\r/g, '').split('\n');
+      const content = fs.readFileSync(csvPath, 'utf8');
+      const lines = content.replaceAll('\r', '').split('\n');
 
       // Line 0 is "Tabelle 1", line 1 is header
       const header = lines[1].split(';');
@@ -98,7 +98,7 @@ export class BasemapMatcher {
         const values = line.split(';');
         for (const col of columns) {
           const colIndex = header.indexOf(col);
-          if (colIndex >= 0 && values[colIndex]) {
+          if (colIndex !== -1 && values[colIndex]) {
             this.lorData.set(col, this.lorData.get(col)!.add(values[colIndex]));
           }
         }
@@ -271,10 +271,7 @@ export class BasemapMatcher {
 
   padBezirkId(id: string): string {
     // Pad 2-digit BEZ_ID to 3-digit for Datawrapper
-    if (/^\d{2}$/.test(id)) {
-      return '0' + id;
-    }
-    return id;
+    return /^\d{2}$/.test(id) ? '0' + id : id;
   }
 
   isUsingIds(
@@ -289,14 +286,11 @@ export class BasemapMatcher {
     // Check if it looks like an ID (numeric string)
     if (/^\d+$/.test(firstValue)) {
       // For BEZ_ID, also check padded version
-      if (level.basemap === 'berlin-boroughs') {
-        return (
-          idSet?.has(firstValue) ||
-          idSet?.has(this.padBezirkId(firstValue)) ||
-          false
-        );
-      }
-      return idSet?.has(firstValue) || false;
+      return level.basemap === 'berlin-boroughs'
+        ? idSet?.has(firstValue) ||
+            idSet?.has(this.padBezirkId(firstValue)) ||
+            false
+        : idSet?.has(firstValue) || false;
     }
     return false;
   }
