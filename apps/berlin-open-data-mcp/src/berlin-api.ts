@@ -30,7 +30,7 @@ const DEFAULT_TIE = '0.1';
 
 // The portal rate limits with HTTP 429
 const RATE_LIMIT_RETRY_DEFAULT_MS = 2000;
-const RATE_LIMIT_RETRY_MAX_MS = 10000;
+const RATE_LIMIT_RETRY_MAX_MS = 10_000;
 
 /**
  * Formats a value for an fq clause without parentheses or quotes: the WAF scores them, and e.g.
@@ -39,7 +39,7 @@ const RATE_LIMIT_RETRY_MAX_MS = 10000;
  * (`tags:Öffentlicher?Raum`) and matches the same datasets as the quoted form.
  */
 function fqValue(value: string): string {
-  return value.replace(/[^\p{L}\p{N}_.-]/gu, '?');
+  return value.replaceAll(/[^\p{L}\p{N}_.-]/gu, '?');
 }
 
 export class BerlinOpenDataAPI {
@@ -70,9 +70,7 @@ export class BerlinOpenDataAPI {
     if (isStructured) return trimmed;
 
     const terms = trimmed.split(/\s+/).filter(Boolean);
-    if (terms.length <= 1) return trimmed;
-
-    return `(${terms.join(' OR ')})`;
+    return terms.length <= 1 ? trimmed : `(${terms.join(' OR ')})`;
   }
 
   private async makeRequest(
@@ -81,16 +79,18 @@ export class BerlinOpenDataAPI {
   ): Promise<any> {
     const url = new URL(`${BERLIN_CKAN_API_BASE}/${endpoint}`);
 
-    Object.entries(params).forEach(([key, value]) => {
+    for (const [key, value] of Object.entries(params)) {
       if (value !== undefined) {
         // Arrays map to repeated params (e.g. multiple fq= values ANDed by Solr)
         if (Array.isArray(value)) {
-          value.forEach((v) => url.searchParams.append(key, String(v)));
+          for (const v of value) {
+            url.searchParams.append(key, String(v));
+          }
         } else {
           url.searchParams.append(key, String(value));
         }
       }
-    });
+    }
 
     try {
       let response = await this.get(url);
@@ -126,8 +126,8 @@ export class BerlinOpenDataAPI {
         const contentType =
           response.headers.get('content-type') || 'unknown content type';
         const preview = responseText
-          .replace(/<[^>]*>/g, ' ')
-          .replace(/\s+/g, ' ')
+          .replaceAll(/<[^>]*>/g, ' ')
+          .replaceAll(/\s+/g, ' ')
           .trim()
           .slice(0, 160);
         throw new Error(
@@ -145,13 +145,13 @@ export class BerlinOpenDataAPI {
       return data.result;
     } catch (error) {
       // The URL contains the tool arguments, needed to see what triggered the portal's WAF
-      console.error(`Berlin API request failed: ${url.toString()}`, error);
+      console.error(`Berlin API request failed: ${url.href}`, error);
       throw error;
     }
   }
 
   private get(url: URL) {
-    return this.fetchImpl(url.toString(), {
+    return this.fetchImpl(url.href, {
       headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' },
     });
   }

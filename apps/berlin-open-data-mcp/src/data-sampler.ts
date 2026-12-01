@@ -64,7 +64,8 @@ export class DataSampler {
 
     // Check if all are numbers
     const numericCount = sample.filter(
-      (v) => !isNaN(parseFloat(v)) && isFinite(v),
+      // eslint-disable-next-line unicorn/prefer-number-coercion -- The numeric-prefix check rejects blanks and booleans that Number() accepts.
+      (v) => !Number.isNaN(Number.parseFloat(v)) && Number.isFinite(Number(v)),
     ).length;
     if (numericCount / sample.length > 0.8) return 'number';
 
@@ -85,9 +86,7 @@ export class DataSampler {
       const str = String(v);
       return /^\d{4}-\d{2}-\d{2}/.test(str) || /^\d{2}\/\d{2}\/\d{4}/.test(str);
     }).length;
-    if (dateCount / sample.length > 0.8) return 'date';
-
-    return 'string';
+    return dateCount / sample.length > 0.8 ? 'date' : 'string';
   }
 
   private generateSummary(

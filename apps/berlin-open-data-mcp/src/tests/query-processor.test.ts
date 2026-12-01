@@ -155,7 +155,7 @@ describe('QueryProcessor.buildQuery', () => {
     it('deduplicates overlapping expansions', () => {
       // "fahrrad" maps to "radverkehr", and "rad" also maps to "fahrrad" + "radverkehr"
       const result = qp.buildQuery('rad fahrrad');
-      const terms = result.replace(/[()]/g, '').split(' OR ');
+      const terms = result.replaceAll(/[()]/g, '').split(' OR ');
       const unique = new Set(terms);
       expect(terms.length).toBe(unique.size);
     });

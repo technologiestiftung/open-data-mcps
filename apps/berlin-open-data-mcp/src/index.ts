@@ -254,7 +254,7 @@ export class BerlinOpenDataMCPServer {
         }
         responseText += `:\n\n`;
 
-        result.results.forEach((dataset, index) => {
+        for (const [index, dataset] of result.results.entries()) {
           responseText += `## ${index + 1}. ${dataset.title}\n`;
           responseText += `**ID**: ${dataset.name}\n`;
           responseText += `**URL**: https://daten.berlin.de/datensaetze/${dataset.name}\n`;
@@ -276,7 +276,7 @@ export class BerlinOpenDataMCPServer {
           if (dataset.notes && dataset.notes.length > 0) {
             const description =
               dataset.notes.length > 200
-                ? dataset.notes.substring(0, 200) + '…'
+                ? dataset.notes.slice(0, 200) + '…'
                 : dataset.notes;
             responseText += `**Description**: ${description}\n`;
           }
@@ -301,19 +301,19 @@ export class BerlinOpenDataMCPServer {
           }
 
           responseText += '\n';
-        });
+        }
 
         responseText += `\n> **Note**: "Catalog entry updated" is the date the portal record was last edited — it does NOT reflect data currency. The actual reference period is in the dataset title (e.g. "am 31.12.2024") or the "Data period" field above.\n`;
 
         if (result.facets?.organization?.length) {
           responseText += `\n**Organizations with matching datasets** (use the slug as \`organization\` value):\n`;
-          result.facets.organization.slice(0, 6).forEach((f: any) => {
+          for (const f of result.facets.organization.slice(0, 6)) {
             let note = '';
             if (f.name.includes('harvester') || f.name.includes('simplesearch'))
               note =
                 ' ⚠️ re-harvests geodata daily — dominates date-sorted results';
             responseText += `- \`${f.name}\` — ${f.display_name} (${f.count} datasets)${note}\n`;
-          });
+          }
           responseText += `\n**→ To get the most recent data**: call \`search_datasets_filtered\` with the chosen \`organization\` slug and \`sort="metadata_modified desc"\`\n`;
         }
 
@@ -345,7 +345,7 @@ export class BerlinOpenDataMCPServer {
         params;
 
       const processedQuery =
-        query !== '*' ? this.queryProcessor.buildQuery(query) : query;
+        query === '*' ? query : this.queryProcessor.buildQuery(query);
 
       const result = await this.api.searchDatasetsFiltered({
         query: processedQuery,
@@ -378,7 +378,7 @@ export class BerlinOpenDataMCPServer {
         responseText +=
           'No datasets found. Try broadening your filters or query.\n';
       } else {
-        result.results.forEach((dataset, index) => {
+        for (const [index, dataset] of result.results.entries()) {
           responseText += `## ${index + 1}. ${dataset.title}\n`;
           responseText += `**ID**: ${dataset.name}\n`;
           responseText += `**Organization**: ${dataset.organization?.title || 'Unknown'}\n`;
@@ -398,7 +398,7 @@ export class BerlinOpenDataMCPServer {
           if (dataset.notes) {
             const desc =
               dataset.notes.length > 200
-                ? dataset.notes.substring(0, 200) + '…'
+                ? dataset.notes.slice(0, 200) + '…'
                 : dataset.notes;
             responseText += `**Description**: ${desc}\n`;
           }
@@ -417,7 +417,7 @@ export class BerlinOpenDataMCPServer {
               .join(', ')}\n`;
           }
           responseText += '\n';
-        });
+        }
         responseText += `\n> **Note**: "Catalog entry updated" is when the portal record was last edited — NOT data currency. The actual reference period is usually in the dataset title (e.g. "am 31.12.2024").\n`;
       }
 
@@ -427,13 +427,13 @@ export class BerlinOpenDataMCPServer {
 
         if (result.facets.organization?.length) {
           responseText += `**Organizations**:\n`;
-          result.facets.organization.forEach((f: any) => {
+          for (const f of result.facets.organization) {
             let note = '';
             if (f.name.includes('harvester') || f.name.includes('simplesearch'))
               note =
                 ' ⚠️ re-harvests geodata daily — dominates date-sorted results';
             responseText += `- \`${f.name}\` — ${f.display_name} (${f.count} datasets)${note}\n`;
-          });
+          }
           responseText += `\n**→ To get the most recent data**: re-run with the chosen \`organization\` slug above and \`sort="metadata_modified desc"\`\n\n`;
         }
         if (result.facets.tags?.length) {
@@ -466,7 +466,7 @@ export class BerlinOpenDataMCPServer {
 
       // Same query preparation as the search tools (synonyms, WAF-safe terms)
       const processedQuery =
-        query !== '*' ? this.queryProcessor.buildQuery(query) : query;
+        query === '*' ? query : this.queryProcessor.buildQuery(query);
       const facets = await this.api.getFacets(
         processedQuery,
         ['tags', 'organization', 'res_format', 'groups'],
@@ -478,33 +478,33 @@ export class BerlinOpenDataMCPServer {
 
       if (facets.organization?.length) {
         responseText += `## Organizations\n`;
-        facets.organization.forEach((f) => {
+        for (const f of facets.organization) {
           responseText += `- \`${f.name}\` — ${f.display_name} (${f.count} datasets)\n`;
-        });
+        }
         responseText += '\n';
       }
 
       if (facets.tags?.length) {
         responseText += `## Tags\n`;
-        facets.tags.forEach((f) => {
+        for (const f of facets.tags) {
           responseText += `- \`${f.name}\` (${f.count} datasets)\n`;
-        });
+        }
         responseText += '\n';
       }
 
       if (facets.res_format?.length) {
         responseText += `## Formats\n`;
-        facets.res_format.forEach((f) => {
+        for (const f of facets.res_format) {
           responseText += `- \`${f.name}\` (${f.count} datasets)\n`;
-        });
+        }
         responseText += '\n';
       }
 
       if (facets.groups?.length) {
         responseText += `## Groups\n`;
-        facets.groups.forEach((f) => {
+        for (const f of facets.groups) {
           responseText += `- \`${f.name}\` — ${f.display_name} (${f.count} datasets)\n`;
-        });
+        }
         responseText += '\n';
       }
 
@@ -581,7 +581,7 @@ export class BerlinOpenDataMCPServer {
       }
 
       details += `\n## Description\n`;
-      details += dataset.notes ? dataset.notes : 'No description available.';
+      details += dataset.notes || 'No description available.';
 
       if (dataset.tags && dataset.tags.length > 0) {
         details += `\n\n## Categories & Tags\n`;
@@ -592,7 +592,7 @@ export class BerlinOpenDataMCPServer {
       if (dataset.resources && dataset.resources.length > 0) {
         details += `This dataset contains ${dataset.resources.length} resource(s):\n\n`;
 
-        dataset.resources.forEach((resource, index) => {
+        for (const [index, resource] of dataset.resources.entries()) {
           details += `### ${index + 1}. ${resource.name || 'Unnamed Resource'}\n`;
           if (resource.id) {
             details += `**Resource ID**: ${resource.id}\n`;
@@ -607,7 +607,7 @@ export class BerlinOpenDataMCPServer {
             details += `**Download URL**: ${resource.url}\n`;
           }
           details += '\n';
-        });
+        }
 
         details += `💡 **How to use**: You can download these resources directly from the URLs above, or use \`fetch_dataset_data\` with the Resource ID to download and analyze the data.\n`;
       } else {
@@ -652,9 +652,9 @@ export class BerlinOpenDataMCPServer {
       let responseText = `# All Berlin Open Datasets\n\n`;
       responseText += `Showing ${offset + 1}-${Math.min(offset + limit, result.total)} of ${result.total} datasets\n\n`;
 
-      result.datasets.forEach((dataset: any, index: number) => {
+      for (const [index, dataset] of result.datasets.entries()) {
         responseText += `${offset + index + 1}. **${dataset.title}** (ID: ${dataset.name})\n`;
-      });
+      }
 
       if (offset + limit < result.total) {
         responseText += `\n📄 **More data available**: Use offset=${offset + limit} to see next page\n`;
@@ -681,8 +681,6 @@ export class BerlinOpenDataMCPServer {
   ): Promise<CallToolResult> {
     try {
       const { dataset_id, resource_id, full_data } = params;
-      const LARGE_DATASET_THRESHOLD = 1000;
-
       const dataset = await this.api.getDataset(dataset_id);
 
       if (!dataset.resources || dataset.resources.length === 0) {
@@ -710,10 +708,18 @@ export class BerlinOpenDataMCPServer {
           };
         }
       } else {
-        const dataFormats = ['CSV', 'JSON', 'XLSX', 'XLS', 'XML', 'WMS', 'WFS'];
+        const dataFormats = new Set([
+          'CSV',
+          'JSON',
+          'XLSX',
+          'XLS',
+          'XML',
+          'WMS',
+          'WFS',
+        ]);
         resource =
           dataset.resources.find((r) =>
-            dataFormats.includes(r.format?.toUpperCase()),
+            dataFormats.has(r.format?.toUpperCase()),
           ) || dataset.resources[0];
       }
 
@@ -750,6 +756,7 @@ export class BerlinOpenDataMCPServer {
         };
       }
 
+      const LARGE_DATASET_THRESHOLD = 1000;
       const totalRows = fetchedData.totalRows;
       const isSampled = fetchedData.rows.length < totalRows;
       const isLarge = totalRows > LARGE_DATASET_THRESHOLD;
@@ -949,10 +956,18 @@ ${JSON.stringify(sample.sampleRows, null, 2)}
           };
         }
       } else {
-        const dataFormats = ['CSV', 'JSON', 'XLSX', 'XLS', 'XML', 'WMS', 'WFS'];
+        const dataFormats = new Set([
+          'CSV',
+          'JSON',
+          'XLSX',
+          'XLS',
+          'XML',
+          'WMS',
+          'WFS',
+        ]);
         resource =
           dataset.resources.find((r) =>
-            dataFormats.includes(r.format?.toUpperCase()),
+            dataFormats.has(r.format?.toUpperCase()),
           ) || dataset.resources[0];
       }
 
@@ -1035,26 +1050,26 @@ ${JSON.stringify(sample.sampleRows, null, 2)}
             return rawStr.toLowerCase().includes(filterStr.toLowerCase());
           case 'in': {
             const values = Array.isArray(filter.value)
-              ? filter.value.map((v: any) => String(v))
+              ? filter.value.map(String)
               : [filterStr];
             return values.includes(rawStr);
           }
           case 'gt':
-            return rawNum !== null && filterNum !== null
-              ? rawNum > filterNum
-              : rawStr > filterStr;
+            return rawNum === null || filterNum === null
+              ? rawStr > filterStr
+              : rawNum > filterNum;
           case 'gte':
-            return rawNum !== null && filterNum !== null
-              ? rawNum >= filterNum
-              : rawStr >= filterStr;
+            return rawNum === null || filterNum === null
+              ? rawStr >= filterStr
+              : rawNum >= filterNum;
           case 'lt':
-            return rawNum !== null && filterNum !== null
-              ? rawNum < filterNum
-              : rawStr < filterStr;
+            return rawNum === null || filterNum === null
+              ? rawStr < filterStr
+              : rawNum < filterNum;
           case 'lte':
-            return rawNum !== null && filterNum !== null
-              ? rawNum <= filterNum
-              : rawStr <= filterStr;
+            return rawNum === null || filterNum === null
+              ? rawStr <= filterStr
+              : rawNum <= filterNum;
           default:
             return false;
         }
@@ -1080,13 +1095,23 @@ ${JSON.stringify(sample.sampleRows, null, 2)}
           for (const col of groupCols) agg[col] = row[col] ?? null;
           for (const m of metrics) {
             const name = metricName(m);
-            if (m.op === 'count') agg[name] = 0;
-            else if (m.op === 'sum' || m.op === 'avg') {
-              agg[name] = 0;
-              if (m.op === 'avg') agg[`__avg_count_${name}`] = 0;
-            } else if (m.op === 'min' || m.op === 'max') agg[name] = null;
-            else if (m.op === 'count_distinct')
-              agg[`__distinct_${name}`] = new Set<string>();
+            switch (m.op) {
+              case 'count':
+                agg[name] = 0;
+                break;
+              case 'sum':
+              case 'avg':
+                agg[name] = 0;
+                if (m.op === 'avg') agg[`__avg_count_${name}`] = 0;
+                break;
+              case 'min':
+              case 'max':
+                agg[name] = null;
+                break;
+              case 'count_distinct':
+                agg[`__distinct_${name}`] = new Set<string>();
+                break;
+            }
           }
           groupMap.set(groupKey, agg);
         }
@@ -1127,7 +1152,7 @@ ${JSON.stringify(sample.sampleRows, null, 2)}
         }
       }
 
-      let resultRows = Array.from(groupMap.values()).map((agg: any) => {
+      let resultRows = Array.from(groupMap.values(), (agg: any) => {
         const out: any = {};
         for (const col of groupCols) out[col] = agg[col];
         for (const m of metrics) {
@@ -1229,10 +1254,18 @@ ${JSON.stringify(sample.sampleRows, null, 2)}
           };
         }
       } else {
-        const dataFormats = ['CSV', 'JSON', 'XLSX', 'XLS', 'XML', 'WMS', 'WFS'];
+        const dataFormats = new Set([
+          'CSV',
+          'JSON',
+          'XLSX',
+          'XLS',
+          'XML',
+          'WMS',
+          'WFS',
+        ]);
         resource =
           dataset.resources.find((r) =>
-            dataFormats.includes(r.format?.toUpperCase()),
+            dataFormats.has(r.format?.toUpperCase()),
           ) || dataset.resources[0];
       }
 
@@ -1427,4 +1460,8 @@ ${JSON.stringify(sample.sampleRows, null, 2)}
 }
 
 const server = new BerlinOpenDataMCPServer();
-server.run().catch(console.error);
+try {
+  await server.run();
+} catch (error) {
+  console.error(error);
+}

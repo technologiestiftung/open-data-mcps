@@ -239,7 +239,7 @@ export class QueryProcessor {
     const tokens = trimmed
       .toLowerCase()
       .split(/[\s/]+/) // split "und/oder" into words, the WAF blocks the slash form in OR queries
-      .map((t) => t.replace(/[?!.,;'"()[\]{}]+/g, '').replace(/:+$/, '')) // strip punctuation, e.g. "E-Scooter:"
+      .map((t) => t.replaceAll(/[?!.,;'"()[\]{}]+/g, '').replace(/:+$/, '')) // strip punctuation, e.g. "E-Scooter:"
       .filter(
         (t) =>
           t.length >= 2 &&
@@ -263,10 +263,10 @@ export class QueryProcessor {
       .filter((term) => !isNumeric(term) || term === firstNumber)
       .map((term) => (isNumeric(term) ? `"${term}"` : term));
 
-    if (deduplicated.length === 1) return deduplicated[0];
-
     // Wrap in parentheses — confirmed working on datenregister.berlin.de.
     // Plain space-separated terms trigger q.op=AND; explicit OR in parentheses bypasses it.
-    return `(${deduplicated.join(' OR ')})`;
+    return deduplicated.length === 1
+      ? deduplicated[0]
+      : `(${deduplicated.join(' OR ')})`;
   }
 }

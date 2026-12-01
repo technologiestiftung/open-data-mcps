@@ -1,12 +1,12 @@
 // ABOUTME: LOR (Lebensweltlich Orientierte Räume) lookup service
 // ABOUTME: Loads and provides hierarchical Berlin administrative district mappings
 
-import { readFileSync } from 'fs';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const __dirname = path.dirname(__filename);
 
 interface LORMapping {
   BLN_ID: string;
@@ -29,7 +29,7 @@ export class LORLookupService {
   private dataPath: string;
 
   constructor(
-    dataPath: string = join(
+    dataPath: string = path.join(
       __dirname,
       '../data/lor_2021-01-01_k3_uebersicht_id_namen',
     ),
@@ -41,8 +41,8 @@ export class LORLookupService {
   private loadLookupTables(): void {
     try {
       // Load bezirk lookup
-      const bezirkFile = join(this.dataPath, 'LOR_2023_BEZ-Tabelle 1.csv');
-      const bezirkContent = readFileSync(bezirkFile, 'utf-8');
+      const bezirkFile = path.join(this.dataPath, 'LOR_2023_BEZ-Tabelle 1.csv');
+      const bezirkContent = readFileSync(bezirkFile, 'utf8');
       const bezirkLines = bezirkContent.split('\n').slice(2); // Skip header rows
 
       for (const line of bezirkLines) {
@@ -60,8 +60,11 @@ export class LORLookupService {
       }
 
       // Load full LOR overview
-      const lorFile = join(this.dataPath, 'LOR_2023_Übersicht-Tabelle 1.csv');
-      const lorContent = readFileSync(lorFile, 'utf-8');
+      const lorFile = path.join(
+        this.dataPath,
+        'LOR_2023_Übersicht-Tabelle 1.csv',
+      );
+      const lorContent = readFileSync(lorFile, 'utf8');
       const lorLines = lorContent.split('\n').slice(2); // Skip header rows
 
       for (const line of lorLines) {
@@ -153,7 +156,7 @@ export class LORLookupService {
 
     // If a row has an 8-digit LOR string (e.g. 01100309), extract the first 2 digits (01 = Mitte) to resolve BEZIRK_NAME via bezirkMap.
     if (row.LOR && typeof row.LOR === 'string' && row.LOR.length === 8) {
-      const bezirkCode = row.LOR.substring(0, 2);
+      const bezirkCode = row.LOR.slice(0, 2);
       if (this.bezirkMap.has(bezirkCode)) {
         enriched.BEZIRK_NAME = this.bezirkMap.get(bezirkCode);
       }
@@ -166,7 +169,7 @@ export class LORLookupService {
    * Get list of all bezirk codes and names
    */
   getAllBezirke(): Array<{ code: string; name: string }> {
-    return Array.from(this.bezirkMap.entries()).map(([code, name]) => ({
+    return Array.from(this.bezirkMap.entries(), ([code, name]) => ({
       code,
       name,
     }));

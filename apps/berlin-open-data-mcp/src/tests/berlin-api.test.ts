@@ -3,18 +3,17 @@ import { BerlinOpenDataAPI } from '../berlin-api.ts';
 
 describe('BerlinOpenDataAPI', () => {
   it('uses WAF-safe edismax fields without Solr boost syntax', async () => {
-    const fetchMock = vi.fn(
-      async () =>
-        new Response(
-          JSON.stringify({
-            success: true,
-            result: { count: 0, results: [], search_facets: {} },
-          }),
-          {
-            status: 200,
-            headers: { 'content-type': 'application/json' },
-          },
-        ),
+    const fetchMock = vi.fn(async () =>
+      Response.json(
+        {
+          success: true,
+          result: { count: 0, results: [], search_facets: {} },
+        },
+        {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        },
+      ),
     );
 
     const api = new BerlinOpenDataAPI(fetchMock as unknown as typeof fetch);
@@ -28,18 +27,17 @@ describe('BerlinOpenDataAPI', () => {
   });
 
   it('sends facet fields without `","`, which the portal WAF blocks', async () => {
-    const fetchMock = vi.fn(
-      async () =>
-        new Response(
-          JSON.stringify({
-            success: true,
-            result: { count: 0, results: [], search_facets: {} },
-          }),
-          {
-            status: 200,
-            headers: { 'content-type': 'application/json' },
-          },
-        ),
+    const fetchMock = vi.fn(async () =>
+      Response.json(
+        {
+          success: true,
+          result: { count: 0, results: [], search_facets: {} },
+        },
+        {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        },
+      ),
     );
 
     const api = new BerlinOpenDataAPI(fetchMock as unknown as typeof fetch);
@@ -164,8 +162,11 @@ describe('BerlinOpenDataAPI', () => {
 });
 
 function jsonResponse(result: unknown) {
-  return new Response(JSON.stringify({ success: true, result }), {
-    status: 200,
-    headers: { 'content-type': 'application/json' },
-  });
+  return Response.json(
+    { success: true, result },
+    {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    },
+  );
 }

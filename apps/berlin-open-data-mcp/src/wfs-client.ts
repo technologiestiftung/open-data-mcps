@@ -64,7 +64,7 @@ function extractOGCExceptionText(data: unknown): string | undefined {
   const match = data.match(
     /<(?:\w+:)?(?:ExceptionText|ServiceException)\b[^>]*>([\s\S]*?)<\//,
   );
-  const text = match?.[1].replace(/\s+/g, ' ').trim();
+  const text = match?.[1].replaceAll(/\s+/g, ' ').trim();
   return text ? text.slice(0, 300) : undefined;
 }
 
@@ -89,7 +89,7 @@ export function isAllowedWFSUrl(url: string | URL): boolean {
 }
 
 export class WFSClient {
-  private readonly REQUEST_TIMEOUT = 30000;
+  private readonly REQUEST_TIMEOUT = 30_000;
 
   /**
    * GET an allowlisted WFS URL. Redirects are not followed, otherwise an allowed
@@ -99,7 +99,7 @@ export class WFSClient {
     if (!isAllowedWFSUrl(url)) {
       throw new WFSUrlNotAllowedError();
     }
-    return axios.get(url.toString(), {
+    return axios.get(url.href, {
       timeout: this.REQUEST_TIMEOUT,
       maxRedirects: 0,
       headers: {
@@ -183,7 +183,7 @@ export class WFSClient {
       const baseUrl = `${urlObj.protocol}//${urlObj.host}${urlObj.pathname}`;
 
       return { baseUrl, preservedParams };
-    } catch (error) {
+    } catch {
       throw new Error(`Invalid WFS URL: ${url}`);
     }
   }
@@ -395,7 +395,7 @@ export class WFSClient {
       // Parse numberMatched attribute from XML response
       const match = String(xml).match(/numberMatched="(\d+)"/);
       if (match && match[1]) {
-        return parseInt(match[1], 10);
+        return Number(match[1]);
       }
 
       // Fallback: try to parse as JSON (some servers return JSON even for hits)

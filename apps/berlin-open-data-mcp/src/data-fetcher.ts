@@ -20,7 +20,7 @@ export interface FetchedData {
 
 export class DataFetcher {
   private readonly MAX_DOWNLOAD_SIZE = 50 * 1024 * 1024; // 50MB limit
-  private readonly REQUEST_TIMEOUT = 30000; // 30 seconds
+  private readonly REQUEST_TIMEOUT = 30_000; // 30 seconds
   private readonly useBrowserAutomation: boolean;
   private readonly wfsClient: WFSClient;
 
@@ -281,10 +281,10 @@ export class DataFetcher {
 
         // Add properties as columns
         if (feature.properties && typeof feature.properties === 'object') {
-          Object.keys(feature.properties).forEach((key) => {
-            row[key] = feature.properties[key];
+          for (const [key, value] of Object.entries(feature.properties)) {
+            row[key] = value;
             columnSet.add(key);
-          });
+          }
         }
 
         // Add geometry metadata
@@ -395,11 +395,7 @@ export class DataFetcher {
     }
 
     // If this is an array but not of objects, check if it's empty or just primitives
-    if (Array.isArray(obj)) {
-      return obj;
-    }
-
-    return null;
+    return Array.isArray(obj) ? obj : null;
   }
 
   private parseCSV(text: string, format: string): FetchedData {
@@ -533,7 +529,7 @@ export class DataFetcher {
         };
       }
 
-      const headers = data[0].map((h) => String(h ?? ''));
+      const headers = data[0].map((h = '') => String(h === null ? '' : h));
 
       if (headers.length === 0) {
         return {
@@ -550,9 +546,11 @@ export class DataFetcher {
         const row = data[i];
         if (!row) continue;
         const rowObj: any = {};
-        headers.forEach((header, idx) => {
-          rowObj[header] = row[idx];
-        });
+        for (const [idx, header] of headers.entries()) {
+          if (idx in headers) {
+            rowObj[header] = row[idx];
+          }
+        }
         rows.push(rowObj);
       }
 

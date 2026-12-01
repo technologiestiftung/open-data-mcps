@@ -128,7 +128,19 @@ describe('DataFetcher.fetchResource', () => {
   let userAgent: string | undefined;
   const server = createServer((request, response) => {
     userAgent = request.headers['user-agent'];
-    if (request.url === '/data.xlsx') {
+    if (request.url === '/sparse.xlsx') {
+      const workbook = XLSX.utils.book_new();
+      const worksheet = XLSX.utils.aoa_to_sheet([
+        ['Name', undefined, 'Age'],
+        ['Alice', 'unlabelled', 30],
+      ]);
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'Sheet1');
+      response.setHeader(
+        'content-type',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      );
+      response.end(XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' }));
+    } else if (request.url === '/data.xlsx') {
       response.setHeader(
         'content-type',
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -155,6 +167,17 @@ describe('DataFetcher.fetchResource', () => {
     await new Promise<void>((resolve, reject) => {
       server.close((error) => (error ? reject(error) : resolve()));
     });
+  });
+
+  it('omits cells without a header when parsing XLSX over HTTP', async () => {
+    const fetcher = new DataFetcher({ useBrowserAutomation: false });
+    const result = await fetcher.fetchResource(
+      `${baseUrl}/sparse.xlsx`,
+      'xlsx',
+    );
+
+    expect(result.error).toBeUndefined();
+    expect(result.rows).toEqual([{ Name: 'Alice', Age: 30 }]);
   });
 
   it.each([

@@ -11,20 +11,22 @@ export interface BrowserFetchResult {
 
 export class BrowserFetcher {
   private browser: Browser | null = null;
-  private readonly DOWNLOAD_TIMEOUT = 30000; // 30 seconds for browser operations (reduced from 60)
+  private readonly DOWNLOAD_TIMEOUT = 30_000; // 30 seconds for browser operations (reduced from 60)
 
   async initialize(): Promise<void> {
-    if (!this.browser) {
-      console.error('[Browser] Launching headless browser...');
-      this.browser = await puppeteer.launch({
-        headless: true,
-        args: [
-          '--no-sandbox',
-          '--disable-setuid-sandbox',
-          '--disable-features=DownloadBubble,DownloadBubbleV2',
-        ],
-      });
+    if (this.browser) {
+      return;
     }
+
+    console.error('[Browser] Launching headless browser...');
+    this.browser = await puppeteer.launch({
+      headless: true,
+      args: [
+        '--no-sandbox',
+        '--disable-setuid-sandbox',
+        '--disable-features=DownloadBubble,DownloadBubbleV2',
+      ],
+    });
   }
 
   async fetchWithBrowser(url: string): Promise<BrowserFetchResult> {
@@ -59,25 +61,29 @@ export class BrowserFetcher {
             (responseUrl.match(/\.(csv|xlsx?|json|geojson|kml)(\?.*)?$/i) &&
               !contentType.includes('text/html'));
 
-          if (looksLikeFile && response.status() === 200) {
-            console.error(
-              '[Browser] Found file download URL:',
-              responseUrl,
-              'content-type:',
-              contentType,
-            );
-            resolved = true;
-            resolve(responseUrl);
+          if (!(looksLikeFile && response.status() === 200)) {
+            return;
           }
+
+          console.error(
+            '[Browser] Found file download URL:',
+            responseUrl,
+            'content-type:',
+            contentType,
+          );
+          resolved = true;
+          resolve(responseUrl);
         });
 
         setTimeout(() => {
-          if (!resolved) {
-            console.error('[Browser] Timeout waiting for download URL');
-            resolved = true;
-            resolve(null);
+          if (resolved) {
+            return;
           }
-        }, 20000);
+
+          console.error('[Browser] Timeout waiting for download URL');
+          resolved = true;
+          resolve(null);
+        }, 20_000);
       });
 
       // Navigate to the URL to trigger the SPA
@@ -87,7 +93,7 @@ export class BrowserFetcher {
           waitUntil: 'networkidle2',
           timeout: this.DOWNLOAD_TIMEOUT,
         });
-      } catch (navError) {
+      } catch {
         // Navigation might timeout, but we may have captured the download URL
         console.error('[Browser] Navigation timeout (expected for SPAs)');
       }
@@ -143,7 +149,7 @@ export class BrowserFetcher {
       if (page) {
         try {
           await page.close();
-        } catch (closeError) {
+        } catch {
           // Ignore close errors
         }
       }
@@ -156,10 +162,12 @@ export class BrowserFetcher {
   }
 
   async close(): Promise<void> {
-    if (this.browser) {
-      await this.browser.close();
-      this.browser = null;
+    if (!this.browser) {
+      return;
     }
+
+    await this.browser.close();
+    this.browser = null;
   }
 
   // Check if Puppeteer is available

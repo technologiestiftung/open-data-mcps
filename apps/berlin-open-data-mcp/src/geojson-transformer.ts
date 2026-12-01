@@ -117,8 +117,8 @@ export class GeoJSONTransformer {
       // Round to 7 decimal places (~1cm precision) to reduce file size
       // This preserves all meaningful precision from UTM source data
       return [
-        Math.round(transformed[0] * 10000000) / 10000000,
-        Math.round(transformed[1] * 10000000) / 10000000,
+        Math.round(transformed[0] * 10_000_000) / 10_000_000,
+        Math.round(transformed[1] * 10_000_000) / 10_000_000,
       ];
     };
   }

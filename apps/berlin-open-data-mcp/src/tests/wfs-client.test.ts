@@ -143,12 +143,16 @@ describe('WFSClient error handling', () => {
         '<ows:ExceptionReport><ows:Exception><ows:ExceptionText>Feature type kita:nope unknown</ows:ExceptionText></ows:Exception></ows:ExceptionReport>',
       ),
     );
-    const error = await new WFSClient()
-      .getFeatures(baseUrl, 'kita:nope')
-      .catch((e) => e);
+    let error;
+    try {
+      error = await new WFSClient().getFeatures(baseUrl, 'kita:nope');
+    } catch (caught) {
+      error = caught;
+    }
 
     expect(error).toBeInstanceOf(WFSServiceError);
-    expect(error.message).toBe(
+    expect(error).toHaveProperty(
+      'message',
       'GetFeature failed with HTTP 400: Feature type kita:nope unknown',
     );
     expect(isClientSafeWFSError(error)).toBe(true);
@@ -156,12 +160,18 @@ describe('WFSClient error handling', () => {
 
   it('passes on redirects as HTTP status', async () => {
     vi.spyOn(axios, 'get').mockRejectedValue(httpError(302, ''));
-    const error = await new WFSClient()
-      .getCapabilities(baseUrl)
-      .catch((e) => e);
+    let error;
+    try {
+      error = await new WFSClient().getCapabilities(baseUrl);
+    } catch (caught) {
+      error = caught;
+    }
 
     expect(error).toBeInstanceOf(WFSServiceError);
-    expect(error.message).toBe('GetCapabilities failed with HTTP 302');
+    expect(error).toHaveProperty(
+      'message',
+      'GetCapabilities failed with HTTP 302',
+    );
   });
 
   it('reports exceptions returned with HTTP 200 and an XML body', async () => {
@@ -169,12 +179,16 @@ describe('WFSClient error handling', () => {
       data: '<ServiceExceptionReport><ServiceException code="x">Unsupported GetFeature Format</ServiceException></ServiceExceptionReport>',
       headers: { 'content-type': 'text/xml' },
     });
-    const error = await new WFSClient()
-      .getFeatures(baseUrl, 'kita:kita')
-      .catch((e) => e);
+    let error;
+    try {
+      error = await new WFSClient().getFeatures(baseUrl, 'kita:kita');
+    } catch (caught) {
+      error = caught;
+    }
 
     expect(error).toBeInstanceOf(WFSServiceError);
-    expect(error.message).toBe(
+    expect(error).toHaveProperty(
+      'message',
       'GetFeature returned text/xml instead of JSON: Unsupported GetFeature Format',
     );
   });
@@ -183,9 +197,12 @@ describe('WFSClient error handling', () => {
     vi.spyOn(axios, 'get').mockRejectedValue(
       new AxiosError('connect ECONNREFUSED 10.0.0.1:443', 'ECONNREFUSED'),
     );
-    const error = await new WFSClient()
-      .getFeatures(baseUrl, 'kita:kita')
-      .catch((e) => e);
+    let error;
+    try {
+      error = await new WFSClient().getFeatures(baseUrl, 'kita:kita');
+    } catch (caught) {
+      error = caught;
+    }
 
     expect(isClientSafeWFSError(error)).toBe(false);
   });

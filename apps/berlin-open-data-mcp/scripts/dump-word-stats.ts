@@ -2,7 +2,7 @@
 // ABOUTME: Shows all words found, their frequencies, and dataset counts
 
 import { BerlinOpenDataAPI } from '../src/berlin-api.ts';
-import { writeFile } from 'fs/promises';
+import { writeFile } from 'node:fs/promises';
 
 interface WordStats {
   word: string;
@@ -80,17 +80,17 @@ class WordStatsDumper {
   }
 
   private extractWords(text: string): string[] {
-    if (!text) return [];
-
     return text
-      .toLowerCase()
-      .split(/[^a-zäöüß]+/)
-      .filter(
-        (w) =>
-          w.length >= this.minWordLength &&
-          !this.STOP_WORDS.has(w) &&
-          !/^\d+$/.test(w),
-      );
+      ? text
+          .toLowerCase()
+          .split(/[^a-zäöüß]+/)
+          .filter(
+            (w) =>
+              w.length >= this.minWordLength &&
+              !this.STOP_WORDS.has(w) &&
+              !/^\d+$/.test(w),
+          )
+      : [];
   }
 
   async analyzePortalData(): Promise<void> {
@@ -157,14 +157,15 @@ class WordStatsDumper {
     console.log('\n📝 Creating JSON dumps...');
 
     // All words with stats
-    const allWords: WordStatsJSON[] = Array.from(this.wordStats.values())
-      .map((stats) => ({
+    const allWords: WordStatsJSON[] = Array.from(
+      this.wordStats.values(),
+      (stats) => ({
         word: stats.word,
         frequency: stats.frequency,
         datasetCount: stats.datasets.size,
         exampleDatasets: Array.from(stats.datasets).slice(0, 3),
-      }))
-      .sort((a, b) => b.frequency - a.frequency);
+      }),
+    ).toSorted((a, b) => b.frequency - a.frequency);
 
     // Candidate words (frequency >= 3)
     const candidateWords = allWords.filter((w) => w.frequency >= 3);
@@ -192,13 +193,13 @@ class WordStatsDumper {
     await writeFile(
       './word-stats-all.json',
       JSON.stringify({ summary, words: allWords }, null, 2),
-      'utf-8',
+      'utf8',
     );
 
     await writeFile(
       './word-stats-candidates.json',
       JSON.stringify({ summary, words: candidateWords }, null, 2),
-      'utf-8',
+      'utf8',
     );
 
     console.log('\n✓ Created word-stats-all.json');

@@ -278,7 +278,10 @@ class QueryExpansionGenerator {
   ): boolean {
     // Check if a shorter substring of this word already has an expansion
     for (let len = 3; len < word.length; len++) {
-      const substr = word.substring(0, len);
+      const substr = word.slice(
+        0,
+        Math.max(0, len === undefined ? Infinity : len),
+      );
       if (existingExpansions.has(substr)) {
         return true;
       }
@@ -300,12 +303,12 @@ class QueryExpansionGenerator {
     // Sort by length (shorter first) then frequency
     const significantWords = Array.from(this.wordStats.values())
       .filter((stats) => stats.frequency >= this.minFrequency)
-      .sort((a, b) => {
-        if (a.word.length !== b.word.length) {
-          return a.word.length - b.word.length; // Shorter words first
-        }
-        return b.frequency - a.frequency; // Then by frequency
-      });
+      .toSorted(
+        (a, b) =>
+          a.word.length === b.word.length
+            ? b.frequency - a.frequency // Then by frequency
+            : a.word.length - b.word.length, // Shorter words first
+      );
 
     console.log(
       `Found ${significantWords.length} significant words (frequency >= ${this.minFrequency})`,
@@ -404,7 +407,7 @@ class QueryExpansionGenerator {
     output += 'export const QUERY_EXPANSION: Record<string, string[]> = {\n';
 
     // Sort by key for consistent output
-    const sortedEntries = Array.from(expansions.entries()).sort((a, b) =>
+    const sortedEntries = Array.from(expansions).toSorted((a, b) =>
       a[0].localeCompare(b[0]),
     );
 
@@ -436,8 +439,8 @@ class QueryExpansionGenerator {
 
       // Export to file
       const tsCode = this.exportAsTypeScript(expansions);
-      const fs = await import('fs/promises');
-      await fs.writeFile('./src/generated-expansions.ts', tsCode, 'utf-8');
+      const fs = await import('node:fs/promises');
+      await fs.writeFile('./src/generated-expansions.ts', tsCode, 'utf8');
 
       console.log('\n✓ Expansion map written to src/generated-expansions.ts');
       console.log('✓ Update query-processor.ts to import and use this map');
