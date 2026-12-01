@@ -12,6 +12,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY package.json ./
 RUN npm install --global --allow-scripts=pnpm "$(node -p "require('./package.json').packageManager")"
 COPY pnpm-workspace.yaml pnpm-lock.yaml ./
+COPY .husky/install.mjs ./.husky/
 COPY apps/berlin-open-data-mcp/package.json ./apps/berlin-open-data-mcp/
 
 FROM tooling AS dependencies

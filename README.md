@@ -50,6 +50,12 @@ from the environment; they do not load `.env` files. With mise activated in your
 shell, you can run `pnpm` directly instead of prefixing commands with `mise exec --`.
 Production deployments must supply environment variables through their runtime.
 
+Local dependency installs configure a Husky pre-commit hook. Before each commit,
+lint-staged runs `prettier --write --ignore-unknown` on staged files using the
+repository's Prettier configuration and stages the formatting changes. Unsupported
+file types are ignored, and unstaged edits remain outside the commit. Hook setup
+is skipped in CI and production installs.
+
 Start the HTTP servers in separate terminals:
 
 ```bash

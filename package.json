@@ -10,12 +10,16 @@
     "pnpm": "12.25.1"
   },
   "scripts": {
+    "prepare": "node .husky/install.mjs",
     "build": "pnpm -r run build",
     "build:bod-mcp": "pnpm --filter berlin-opendata-mcp-server run build",
     "build:datawrapper": "pnpm --filter datawrapper-mcp run build",
     "test": "pnpm -r run test",
     "start:bod-mcp": "pnpm --filter berlin-opendata-mcp-server run start:http",
     "start:datawrapper": "pnpm --filter datawrapper-mcp run start:http"
+  },
+  "lint-staged": {
+    "*": "prettier --write --ignore-unknown"
   },
   "prettier": {
     "tabWidth": 2,
@@ -44,6 +48,8 @@
   ],
   "license": "MIT",
   "devDependencies": {
+    "husky": "9.1.7",
+    "lint-staged": "17.6.3",
     "prettier": "3.10.1"
   }
 }

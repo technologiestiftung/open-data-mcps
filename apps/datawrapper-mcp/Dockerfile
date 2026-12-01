@@ -8,6 +8,7 @@ FROM base AS tooling
 COPY package.json ./
 RUN npm install --global --allow-scripts=pnpm "$(node -p "require('./package.json').packageManager")"
 COPY pnpm-workspace.yaml pnpm-lock.yaml ./
+COPY .husky/install.mjs ./.husky/
 COPY apps/datawrapper-mcp/package.json ./apps/datawrapper-mcp/
 
 FROM tooling AS dependencies
