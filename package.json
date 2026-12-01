@@ -15,6 +15,8 @@
     "build:bod-mcp": "pnpm --filter berlin-opendata-mcp-server run build",
     "build:datawrapper": "pnpm --filter datawrapper-mcp run build",
     "test": "pnpm -r run test",
+    "format:check": "prettier --check .",
+    "lint": "eslint . --max-warnings 0",
     "start:bod-mcp": "pnpm --filter berlin-opendata-mcp-server run start:http",
     "start:datawrapper": "pnpm --filter datawrapper-mcp run start:http"
   },
@@ -48,6 +50,11 @@
   ],
   "license": "MIT",
   "devDependencies": {
+    "@babel/core": "8.1.4",
+    "@babel/eslint-parser": "8.1.2",
+    "eslint": "10.16.0",
+    "eslint-plugin-unicorn": "80.0.0",
+    "globals": "17.12.0",
     "husky": "9.1.7",
     "lint-staged": "17.6.3",
     "prettier": "3.10.1"

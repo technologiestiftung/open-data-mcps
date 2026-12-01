@@ -78,12 +78,25 @@ are supplied per tool call, not as server configuration.
 ### Continuous integration
 
 Pull requests, pushes to `main`, and Git tags run the application builds, regular
-tests, and both production Docker builds. The `Docker builds` check fails if either
+tests, formatting, ESLint, and both production Docker builds. The `Docker builds`
+check fails if either
 image fails to build. Repository maintainers can require this check for merging;
 the workflow does not configure branch protection.
 The live Berlin API tests run in a separate, non-blocking job because they depend
 on the portal's availability and firewall. No Datawrapper credentials are needed,
 and the tests do not create live charts.
+
+Prettier and ESLint run as separate blocking checks. ESLint uses Unicorn's
+`unopinionated` preset; Babel parses TypeScript syntax without loading another
+TypeScript compiler. Both applications continue compiling with TypeScript 7.
+Generated output is excluded, while source, tests, and scripts are linted.
+
+Run the quality checks locally:
+
+```bash
+mise exec -- pnpm run format:check
+mise exec -- pnpm run lint
+```
 
 Run the regular tests locally with `mise exec -- pnpm test`, or run the live tests
 explicitly:
@@ -105,7 +118,8 @@ gh actions-lock --verify
 ### Containers
 
 CI builds both images for Linux AMD64. Pull requests never publish images. After
-tests, action-lock verification, and both image builds succeed, pushes to `main`
+tests, formatting, lint, action-lock verification, and both image builds succeed,
+pushes to `main`
 or Git tags publish to:
 
 - `ghcr.io/<repository-owner>/berlin-open-data-mcp`

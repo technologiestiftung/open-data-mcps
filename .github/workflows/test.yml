@@ -48,6 +48,38 @@ jobs:
       - name: Run regular tests
         run: pnpm test
 
+  prettier:
+    name: Prettier
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@v5.4.0
+      - name: Install workspace dependencies
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: 'true'
+        run: pnpm install --frozen-lockfile
+      - name: Check formatting
+        run: pnpm run format:check
+
+  eslint:
+    name: ESLint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@v5.4.0
+      - name: Install workspace dependencies
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: 'true'
+        run: pnpm install --frozen-lockfile
+      - name: Lint source files
+        run: pnpm run lint
+
   integration:
     name: Live Berlin API (non-blocking)
     runs-on: ubuntu-latest
@@ -103,7 +135,7 @@ jobs:
 
   publish:
     name: Publish (${{ matrix.app }})
-    needs: [lockfile, test, docker-gate]
+    needs: [lockfile, test, prettier, eslint, docker-gate]
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
