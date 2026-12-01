@@ -5,6 +5,9 @@ import * as fs from 'fs/promises';
 import * as path from 'path';
 import type { ChartLogEntry } from './types.ts';
 
+/**
+ * @deprecated
+ */
 export class ChartLogger {
   private logPath: string;
 
@@ -14,6 +17,7 @@ export class ChartLogger {
 
   /**
    * Log a created chart with metadata
+   * @deprecated
    */
   async logChart(entry: ChartLogEntry): Promise<void> {
     try {
@@ -28,6 +32,7 @@ export class ChartLogger {
 
   /**
    * Get all logged charts
+   * @deprecated
    */
   async getCharts(): Promise<ChartLogEntry[]> {
     try {
@@ -49,6 +54,7 @@ export class ChartLogger {
 
   /**
    * Get chart by ID
+   * @deprecated
    */
   async getChartById(chartId: string): Promise<ChartLogEntry | undefined> {
     const charts = await this.getCharts();
@@ -57,6 +63,7 @@ export class ChartLogger {
 
   /**
    * Get charts by source dataset ID
+   * @deprecated
    */
   async getChartsByDataset(datasetId: string): Promise<ChartLogEntry[]> {
     const charts = await this.getCharts();
