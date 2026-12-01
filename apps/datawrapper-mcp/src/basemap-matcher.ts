@@ -17,7 +17,7 @@ const LOR_LEVELS: LORLevel[] = [
     nameColumn: 'PLR',
     nameKey: 'PLR_NAME',
     label: 'Planungsräume',
-    count: 542
+    count: 542,
   },
   {
     basemap: 'berlin-bezreg-2021',
@@ -26,7 +26,7 @@ const LOR_LEVELS: LORLevel[] = [
     nameColumn: 'BZR',
     nameKey: 'BZR_NAME',
     label: 'Bezirksregionen',
-    count: 143
+    count: 143,
   },
   {
     basemap: 'berlin-prognoseraume-2021',
@@ -35,7 +35,7 @@ const LOR_LEVELS: LORLevel[] = [
     nameColumn: 'PGR',
     nameKey: 'PGR_NAME',
     label: 'Prognoseräume',
-    count: 58
+    count: 58,
   },
   {
     basemap: 'berlin-boroughs',
@@ -44,8 +44,8 @@ const LOR_LEVELS: LORLevel[] = [
     nameColumn: 'BEZ',
     nameKey: 'Gemeinde_n',
     label: 'Bezirke',
-    count: 12
-  }
+    count: 12,
+  },
 ];
 
 export class BasemapMatcher {
@@ -59,7 +59,10 @@ export class BasemapMatcher {
   private loadLORData(): void {
     try {
       // Use __dirname to resolve relative to this module's location (dist/ or src/)
-      const csvPath = path.resolve(__dirname, '../data/LOR_2023_Übersicht-Tabelle 1.csv');
+      const csvPath = path.resolve(
+        __dirname,
+        '../data/LOR_2023_Übersicht-Tabelle 1.csv',
+      );
 
       if (!fs.existsSync(csvPath)) {
         console.error(`LOR data file not found at: ${csvPath}`);
@@ -73,7 +76,16 @@ export class BasemapMatcher {
       const header = lines[1].split(';');
 
       // Initialize sets for each column
-      const columns = ['BEZ', 'BEZ_ID', 'PGR', 'PGR_ID', 'BZR', 'BZR_ID', 'PLR', 'PLR_ID'];
+      const columns = [
+        'BEZ',
+        'BEZ_ID',
+        'PGR',
+        'PGR_ID',
+        'BZR',
+        'BZR_ID',
+        'PLR',
+        'PLR_ID',
+      ];
       for (const col of columns) {
         this.lorData.set(col, new Set<string>());
       }
@@ -93,7 +105,9 @@ export class BasemapMatcher {
       }
 
       this.initialized = true;
-      console.error(`BasemapMatcher: Loaded LOR data with ${this.lorData.get('BEZ')?.size} Bezirke, ${this.lorData.get('PLR')?.size} Planungsräume`);
+      console.error(
+        `BasemapMatcher: Loaded LOR data with ${this.lorData.get('BEZ')?.size} Bezirke, ${this.lorData.get('PLR')?.size} Planungsräume`,
+      );
     } catch (error) {
       console.error('Failed to load LOR data:', error);
     }
@@ -104,7 +118,7 @@ export class BasemapMatcher {
   }
 
   getLevelByBasemap(basemap: BerlinBasemap): LORLevel | undefined {
-    return LOR_LEVELS.find(l => l.basemap === basemap);
+    return LOR_LEVELS.find((l) => l.basemap === basemap);
   }
 
   detectAvailableLevels(data: Array<Record<string, any>>): DetectionResult {
@@ -114,7 +128,7 @@ export class BasemapMatcher {
         allLevels: [],
         regionColumn: '',
         matchedRows: 0,
-        totalRows: data.length
+        totalRows: data.length,
       };
     }
 
@@ -128,7 +142,12 @@ export class BasemapMatcher {
     // Check each LOR level (most granular first)
     for (const level of LOR_LEVELS) {
       // Check for ID column match
-      const idColMatch = this.findMatchingColumn(data, columns, level.idColumn, level);
+      const idColMatch = this.findMatchingColumn(
+        data,
+        columns,
+        level.idColumn,
+        level,
+      );
       if (idColMatch.matched) {
         detectedLevels.push(level);
         if (!primaryLevel) {
@@ -141,7 +160,12 @@ export class BasemapMatcher {
       }
 
       // Check for name column match
-      const nameColMatch = this.findMatchingColumn(data, columns, level.nameColumn, level);
+      const nameColMatch = this.findMatchingColumn(
+        data,
+        columns,
+        level.nameColumn,
+        level,
+      );
       if (nameColMatch.matched) {
         detectedLevels.push(level);
         if (!primaryLevel) {
@@ -170,7 +194,7 @@ export class BasemapMatcher {
       valueColumn,
       matchedRows,
       totalRows: data.length,
-      unmatchedValues: unmatchedValues.length > 0 ? unmatchedValues : undefined
+      unmatchedValues: unmatchedValues.length > 0 ? unmatchedValues : undefined,
     };
   }
 
@@ -178,8 +202,13 @@ export class BasemapMatcher {
     data: Array<Record<string, any>>,
     columns: string[],
     targetColumn: string,
-    level: LORLevel
-  ): { matched: boolean; column: string; matchedRows: number; unmatchedValues: string[] } {
+    level: LORLevel,
+  ): {
+    matched: boolean;
+    column: string;
+    matchedRows: number;
+    unmatchedValues: string[];
+  } {
     // First, check for exact column name match
     if (columns.includes(targetColumn)) {
       const result = this.checkColumnValues(data, targetColumn, level);
@@ -202,7 +231,7 @@ export class BasemapMatcher {
   private checkColumnValues(
     data: Array<Record<string, any>>,
     column: string,
-    level: LORLevel
+    level: LORLevel,
   ): { matchRate: number; matchedRows: number; unmatchedValues: string[] } {
     const idSet = this.lorData.get(level.idColumn);
     const nameSet = this.lorData.get(level.nameColumn);
@@ -220,7 +249,11 @@ export class BasemapMatcher {
         normalizedValue = '0' + value;
       }
 
-      if (idSet?.has(value) || idSet?.has(normalizedValue) || nameSet?.has(value)) {
+      if (
+        idSet?.has(value) ||
+        idSet?.has(normalizedValue) ||
+        nameSet?.has(value)
+      ) {
         matchedRows++;
       } else {
         if (unmatchedValues.length < 5) {
@@ -232,7 +265,7 @@ export class BasemapMatcher {
     return {
       matchRate: data.length > 0 ? matchedRows / data.length : 0,
       matchedRows,
-      unmatchedValues
+      unmatchedValues,
     };
   }
 
@@ -244,7 +277,11 @@ export class BasemapMatcher {
     return id;
   }
 
-  isUsingIds(data: Array<Record<string, any>>, regionColumn: string, level: LORLevel): boolean {
+  isUsingIds(
+    data: Array<Record<string, any>>,
+    regionColumn: string,
+    level: LORLevel,
+  ): boolean {
     if (data.length === 0) return false;
     const firstValue = String(data[0][regionColumn] ?? '');
     const idSet = this.lorData.get(level.idColumn);
@@ -253,7 +290,11 @@ export class BasemapMatcher {
     if (/^\d+$/.test(firstValue)) {
       // For BEZ_ID, also check padded version
       if (level.basemap === 'berlin-boroughs') {
-        return idSet?.has(firstValue) || idSet?.has(this.padBezirkId(firstValue)) || false;
+        return (
+          idSet?.has(firstValue) ||
+          idSet?.has(this.padBezirkId(firstValue)) ||
+          false
+        );
       }
       return idSet?.has(firstValue) || false;
     }

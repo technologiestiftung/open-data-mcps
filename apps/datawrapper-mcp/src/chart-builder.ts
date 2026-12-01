@@ -1,7 +1,14 @@
 // ABOUTME: Chart builder with smart defaults for Datawrapper visualizations
 // ABOUTME: Infers chart configuration from data and generates titles, axes, and labels
 
-import { ChartType, ChartVariant, ChartConfig, GeoJSON, ValidationResult, ColumnAnalysis } from './types.js';
+import {
+  ChartType,
+  ChartVariant,
+  ChartConfig,
+  GeoJSON,
+  ValidationResult,
+  ColumnAnalysis,
+} from './types.js';
 
 // Map our interface to Datawrapper type strings
 const DATAWRAPPER_TYPE_MAP: Record<string, Record<string, string>> = {
@@ -70,7 +77,9 @@ export class ChartBuilder {
    * Reverse lookup: get our chart_type and variant from a Datawrapper type string.
    * Returns null for Datawrapper types this server does not create itself.
    */
-  getChartTypeFromDatawrapperType(dwType: string): { chartType: ChartType; variant?: ChartVariant } | null {
+  getChartTypeFromDatawrapperType(
+    dwType: string,
+  ): { chartType: ChartType; variant?: ChartVariant } | null {
     if (dwType === 'd3-maps-symbols' || dwType === 'd3-maps-choropleth') {
       return { chartType: 'map' };
     }
@@ -80,7 +89,8 @@ export class ChartBuilder {
         if (type === dwType) {
           return {
             chartType: chartType as ChartType,
-            variant: variant === 'basic' ? undefined : variant as ChartVariant,
+            variant:
+              variant === 'basic' ? undefined : (variant as ChartVariant),
           };
         }
       }
@@ -104,7 +114,11 @@ export class ChartBuilder {
     for (const [key, value] of Object.entries(sample)) {
       if (typeof value === 'number') {
         result.numeric.push(key);
-      } else if (typeof value === 'string' && !isNaN(Date.parse(value)) && value.includes('-')) {
+      } else if (
+        typeof value === 'string' &&
+        !isNaN(Date.parse(value)) &&
+        value.includes('-')
+      ) {
         result.date.push(key);
       } else {
         result.categorical.push(key);
@@ -120,7 +134,7 @@ export class ChartBuilder {
   validateDataForChartType(
     data: Array<Record<string, any>>,
     chartType: ChartType,
-    variant?: ChartVariant
+    variant?: ChartVariant,
   ): ValidationResult {
     const cols = this.analyzeColumns(data);
 
@@ -130,19 +144,22 @@ export class ChartBuilder {
         if (cols.numeric.length === 0) {
           return {
             valid: false,
-            error: `❌ Cannot create ${chartType} chart: No numeric columns found.\nFound: ${cols.categorical.length} categorical columns (${cols.categorical.join(', ')}).\nHint: Data must contain at least one numeric column for visualization.`
+            error: `❌ Cannot create ${chartType} chart: No numeric columns found.\nFound: ${cols.categorical.length} categorical columns (${cols.categorical.join(', ')}).\nHint: Data must contain at least one numeric column for visualization.`,
           };
         }
-        if ((variant === 'stacked' || variant === 'grouped') && cols.numeric.length < 2) {
+        if (
+          (variant === 'stacked' || variant === 'grouped') &&
+          cols.numeric.length < 2
+        ) {
           return {
             valid: false,
-            error: `❌ Cannot create ${variant} ${chartType}: Requires 2+ numeric columns.\nFound: ${cols.numeric.length} numeric column (${cols.numeric.join(', ')}).\nHint: Add more numeric columns, or use 'basic' variant.`
+            error: `❌ Cannot create ${variant} ${chartType}: Requires 2+ numeric columns.\nFound: ${cols.numeric.length} numeric column (${cols.numeric.join(', ')}).\nHint: Add more numeric columns, or use 'basic' variant.`,
           };
         }
         if (variant === 'split' && cols.numeric.length !== 2) {
           return {
             valid: false,
-            error: `❌ Cannot create split ${chartType}: Requires exactly 2 numeric columns.\nFound: ${cols.numeric.length} numeric columns (${cols.numeric.join(', ')}).\nHint: Data should have one column per side of the split.`
+            error: `❌ Cannot create split ${chartType}: Requires exactly 2 numeric columns.\nFound: ${cols.numeric.length} numeric columns (${cols.numeric.join(', ')}).\nHint: Data should have one column per side of the split.`,
           };
         }
         break;
@@ -152,7 +169,7 @@ export class ChartBuilder {
         if (cols.numeric.length === 0) {
           return {
             valid: false,
-            error: `❌ Cannot create ${chartType} chart: No numeric columns found.\nFound: ${cols.categorical.length} categorical columns.\nHint: Data must contain at least one numeric column.`
+            error: `❌ Cannot create ${chartType} chart: No numeric columns found.\nFound: ${cols.categorical.length} categorical columns.\nHint: Data must contain at least one numeric column.`,
           };
         }
         break;
@@ -161,7 +178,7 @@ export class ChartBuilder {
         if (cols.numeric.length < 2) {
           return {
             valid: false,
-            error: `❌ Cannot create scatter plot: Requires at least 2 numeric columns.\nFound: ${cols.numeric.length} numeric column(s) (${cols.numeric.join(', ')}), ${cols.categorical.length} categorical column(s) (${cols.categorical.join(', ')}).\nHint: Need two numeric columns for x and y axes.`
+            error: `❌ Cannot create scatter plot: Requires at least 2 numeric columns.\nFound: ${cols.numeric.length} numeric column(s) (${cols.numeric.join(', ')}), ${cols.categorical.length} categorical column(s) (${cols.categorical.join(', ')}).\nHint: Need two numeric columns for x and y axes.`,
           };
         }
         break;
@@ -170,7 +187,7 @@ export class ChartBuilder {
         if (cols.numeric.length === 0) {
           return {
             valid: false,
-            error: `❌ Cannot create dot plot: Requires at least 1 numeric column.\nFound: ${cols.categorical.length} categorical columns only.\nHint: Data should have [category, value] structure.`
+            error: `❌ Cannot create dot plot: Requires at least 1 numeric column.\nFound: ${cols.categorical.length} categorical columns only.\nHint: Data should have [category, value] structure.`,
           };
         }
         break;
@@ -179,7 +196,7 @@ export class ChartBuilder {
         if (cols.numeric.length < 2) {
           return {
             valid: false,
-            error: `❌ Cannot create range plot: Requires at least 2 numeric columns for start/end values.\nFound: ${cols.numeric.length} numeric column(s).\nHint: Data should have columns like [category, start_value, end_value].`
+            error: `❌ Cannot create range plot: Requires at least 2 numeric columns for start/end values.\nFound: ${cols.numeric.length} numeric column(s).\nHint: Data should have columns like [category, start_value, end_value].`,
           };
         }
         break;
@@ -188,7 +205,7 @@ export class ChartBuilder {
         if (cols.numeric.length < 2) {
           return {
             valid: false,
-            error: `❌ Cannot create arrow plot: Requires at least 2 numeric columns for from/to values.\nFound: ${cols.numeric.length} numeric column(s).\nHint: Data should have columns like [category, from_value, to_value].`
+            error: `❌ Cannot create arrow plot: Requires at least 2 numeric columns for from/to values.\nFound: ${cols.numeric.length} numeric column(s).\nHint: Data should have columns like [category, from_value, to_value].`,
           };
         }
         break;
@@ -199,13 +216,13 @@ export class ChartBuilder {
         if (cols.numeric.length === 0) {
           return {
             valid: false,
-            error: `❌ Cannot create ${chartType}: Requires 1 categorical + 1 numeric column.\nFound: ${cols.categorical.length} categorical, ${cols.numeric.length} numeric.\nHint: Data should have [label, value] structure.`
+            error: `❌ Cannot create ${chartType}: Requires 1 categorical + 1 numeric column.\nFound: ${cols.categorical.length} categorical, ${cols.numeric.length} numeric.\nHint: Data should have [label, value] structure.`,
           };
         }
         if (cols.categorical.length === 0) {
           return {
             valid: false,
-            error: `❌ Cannot create ${chartType}: Requires 1 categorical column for labels.\nFound: ${cols.numeric.length} numeric columns only.\nHint: Add a column with category/label names.`
+            error: `❌ Cannot create ${chartType}: Requires 1 categorical column for labels.\nFound: ${cols.numeric.length} numeric columns only.\nHint: Add a column with category/label names.`,
           };
         }
         break;
@@ -221,7 +238,11 @@ export class ChartBuilder {
   /**
    * Infer chart configuration from data
    */
-  inferChartConfig(data: Array<Record<string, any>> | GeoJSON, chartType: ChartType, userTitle?: string): ChartConfig {
+  inferChartConfig(
+    data: Array<Record<string, any>> | GeoJSON,
+    chartType: ChartType,
+    userTitle?: string,
+  ): ChartConfig {
     if (chartType === 'map') {
       return this.inferMapConfig(data as GeoJSON, userTitle);
     }
@@ -266,14 +287,16 @@ export class ChartBuilder {
     return columnName
       .replace(/_/g, ' ')
       .split(' ')
-      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
       .join(' ');
   }
 
   /**
    * Detect column types in data
    */
-  detectColumnTypes(data: Array<Record<string, any>>): Map<string, 'string' | 'number' | 'date'> {
+  detectColumnTypes(
+    data: Array<Record<string, any>>,
+  ): Map<string, 'string' | 'number' | 'date'> {
     const types = new Map<string, 'string' | 'number' | 'date'>();
 
     if (data.length === 0) return types;
@@ -305,7 +328,11 @@ export class ChartBuilder {
   /**
    * Infer configuration for bar and line charts
    */
-  private inferBarLineConfig(data: Array<Record<string, any>>, chartType: ChartType, title: string): ChartConfig {
+  private inferBarLineConfig(
+    data: Array<Record<string, any>>,
+    chartType: ChartType,
+    title: string,
+  ): ChartConfig {
     const columnTypes = this.detectColumnTypes(data);
 
     // Find first string/date column for X-axis
@@ -326,12 +353,16 @@ export class ChartBuilder {
     }
 
     if (yAxis.length === 0) {
-      throw new Error(`Cannot create ${chartType} chart: No numeric columns found in data. Data must contain at least one numeric column for visualization.`);
+      throw new Error(
+        `Cannot create ${chartType} chart: No numeric columns found in data. Data must contain at least one numeric column for visualization.`,
+      );
     }
 
     // Warn if too many categories
     if (xAxis && data.length > 20) {
-      console.warn(`Warning: ${data.length} categories detected. Consider grouping or filtering for better visualization.`);
+      console.warn(
+        `Warning: ${data.length} categories detected. Consider grouping or filtering for better visualization.`,
+      );
     }
 
     return {
@@ -340,7 +371,7 @@ export class ChartBuilder {
       yAxis,
       xLabel: xAxis ? this.formatLabel(xAxis) : undefined,
       yLabel: yAxis.length === 1 ? this.formatLabel(yAxis[0]) : 'Value',
-      series: yAxis.map(col => this.formatLabel(col))
+      series: yAxis.map((col) => this.formatLabel(col)),
     };
   }
 
@@ -350,15 +381,21 @@ export class ChartBuilder {
   private inferMapConfig(geojson: GeoJSON, userTitle?: string): ChartConfig {
     // Validate GeoJSON structure
     if (!geojson.type || geojson.type !== 'FeatureCollection') {
-      throw new Error('Invalid GeoJSON: Missing \'type\' field or not a FeatureCollection. Maps require GeoJSON FeatureCollection format.');
+      throw new Error(
+        "Invalid GeoJSON: Missing 'type' field or not a FeatureCollection. Maps require GeoJSON FeatureCollection format.",
+      );
     }
 
     if (!geojson.features || !Array.isArray(geojson.features)) {
-      throw new Error('Invalid GeoJSON: Missing \'features\' array. Maps require GeoJSON FeatureCollection format.');
+      throw new Error(
+        "Invalid GeoJSON: Missing 'features' array. Maps require GeoJSON FeatureCollection format.",
+      );
     }
 
     if (geojson.features.length === 0) {
-      throw new Error('Cannot create visualization: GeoJSON FeatureCollection is empty. Please provide at least one feature.');
+      throw new Error(
+        'Cannot create visualization: GeoJSON FeatureCollection is empty. Please provide at least one feature.',
+      );
     }
 
     // Validate that features have geometry
@@ -375,27 +412,33 @@ export class ChartBuilder {
     return {
       title,
       bbox,
-      basemap
+      basemap,
     };
   }
 
   /**
    * Select appropriate basemap based on data extent
    */
-  private selectBasemap(bbox: { minLon: number; maxLon: number; minLat: number; maxLat: number }): string {
+  private selectBasemap(bbox: {
+    minLon: number;
+    maxLon: number;
+    minLat: number;
+    maxLat: number;
+  }): string {
     // Berlin city boundaries (approximate)
     const BERLIN_BOUNDS = {
       minLon: 13.08,
       maxLon: 13.76,
       minLat: 52.34,
-      maxLat: 52.68
+      maxLat: 52.68,
     };
 
     // Check if data extends beyond Berlin boundaries
-    const withinBerlin = bbox.minLon >= BERLIN_BOUNDS.minLon &&
-                         bbox.maxLon <= BERLIN_BOUNDS.maxLon &&
-                         bbox.minLat >= BERLIN_BOUNDS.minLat &&
-                         bbox.maxLat <= BERLIN_BOUNDS.maxLat;
+    const withinBerlin =
+      bbox.minLon >= BERLIN_BOUNDS.minLon &&
+      bbox.maxLon <= BERLIN_BOUNDS.maxLon &&
+      bbox.minLat >= BERLIN_BOUNDS.minLat &&
+      bbox.maxLat <= BERLIN_BOUNDS.maxLat;
 
     if (withinBerlin) {
       return 'berlin-boroughs';
@@ -408,7 +451,12 @@ export class ChartBuilder {
   /**
    * Calculate bounding box from GeoJSON features
    */
-  private calculateBoundingBox(geojson: GeoJSON): { minLon: number; maxLon: number; minLat: number; maxLat: number } {
+  private calculateBoundingBox(geojson: GeoJSON): {
+    minLon: number;
+    maxLon: number;
+    minLat: number;
+    maxLat: number;
+  } {
     let minLon = Infinity;
     let maxLon = -Infinity;
     let minLat = Infinity;
@@ -436,7 +484,11 @@ export class ChartBuilder {
 
     const flatten = (arr: any): void => {
       if (Array.isArray(arr)) {
-        if (arr.length === 2 && typeof arr[0] === 'number' && typeof arr[1] === 'number') {
+        if (
+          arr.length === 2 &&
+          typeof arr[0] === 'number' &&
+          typeof arr[1] === 'number'
+        ) {
           coords.push([arr[0], arr[1]]);
         } else {
           arr.forEach(flatten);
@@ -456,7 +508,7 @@ export class ChartBuilder {
    * Keeps only name and numeric properties for symbol and choropleth maps
    */
   stripGeoJSONProperties(geojson: GeoJSON, mapType: string): GeoJSON {
-    const strippedFeatures = geojson.features.map(feature => {
+    const strippedFeatures = geojson.features.map((feature) => {
       if (!feature.properties) {
         return feature;
       }
@@ -481,13 +533,13 @@ export class ChartBuilder {
 
       return {
         ...feature,
-        properties: keptProperties
+        properties: keptProperties,
       };
     });
 
     return {
       type: 'FeatureCollection',
-      features: strippedFeatures
+      features: strippedFeatures,
     };
   }
 
@@ -504,23 +556,32 @@ export class ChartBuilder {
   /**
    * Convert data to CSV format for Datawrapper
    */
-  formatForDatawrapper(data: Array<Record<string, any>>, columns: string[] = Object.keys(data[0] || {})): string {
+  formatForDatawrapper(
+    data: Array<Record<string, any>>,
+    columns: string[] = Object.keys(data[0] || {}),
+  ): string {
     if (data.length === 0) return '';
 
     const header = columns.join(',');
 
-    const rows = data.map(row => {
-      return columns.map(col => {
-        const value = row[col];
-        if (value === null || value === undefined) return '';
+    const rows = data.map((row) => {
+      return columns
+        .map((col) => {
+          const value = row[col];
+          if (value === null || value === undefined) return '';
 
-        // Escape values containing commas or quotes
-        const stringValue = String(value);
-        if (stringValue.includes(',') || stringValue.includes('"') || stringValue.includes('\n')) {
-          return `"${stringValue.replace(/"/g, '""')}"`;
-        }
-        return stringValue;
-      }).join(',');
+          // Escape values containing commas or quotes
+          const stringValue = String(value);
+          if (
+            stringValue.includes(',') ||
+            stringValue.includes('"') ||
+            stringValue.includes('\n')
+          ) {
+            return `"${stringValue.replace(/"/g, '""')}"`;
+          }
+          return stringValue;
+        })
+        .join(',');
     });
 
     return [header, ...rows].join('\n');
@@ -552,7 +613,11 @@ export class ChartBuilder {
    * Keeping all properties lets symbol maps color, size and label points by any attribute.
    * Non-point features are skipped and counted.
    */
-  geoJSONToRows(geojson: GeoJSON): { columns: string[]; rows: Array<Record<string, any>>; skipped: number } {
+  geoJSONToRows(geojson: GeoJSON): {
+    columns: string[];
+    rows: Array<Record<string, any>>;
+    skipped: number;
+  } {
     const columns: string[] = [];
     const rows: Array<Record<string, any>> = [];
     let skipped = 0;
@@ -569,7 +634,10 @@ export class ChartBuilder {
           continue;
         }
         // Nested values (objects/arrays) become JSON text so they survive the CSV upload
-        row[key] = value !== null && typeof value === 'object' ? JSON.stringify(value) : value;
+        row[key] =
+          value !== null && typeof value === 'object'
+            ? JSON.stringify(value)
+            : value;
         if (!columns.includes(key)) {
           columns.push(key);
         }
@@ -580,7 +648,9 @@ export class ChartBuilder {
     }
 
     if (rows.length === 0) {
-      throw new Error('Symbol maps need GeoJSON Point features, but none were found. Convert lines/polygons to points (e.g. their centroids) first.');
+      throw new Error(
+        'Symbol maps need GeoJSON Point features, but none were found. Convert lines/polygons to points (e.g. their centroids) first.',
+      );
     }
 
     return { columns: [...columns, 'latitude', 'longitude'], rows, skipped };
@@ -589,23 +659,34 @@ export class ChartBuilder {
   /**
    * Validate data before creating visualization
    */
-  validateData(data: Array<Record<string, any>> | GeoJSON, chartType: ChartType): void {
+  validateData(
+    data: Array<Record<string, any>> | GeoJSON,
+    chartType: ChartType,
+  ): void {
     // Check for empty data
     if (chartType === 'map') {
       const geojson = data as GeoJSON;
       if (!geojson.features || geojson.features.length === 0) {
-        throw new Error('Cannot create visualization: Data array is empty. Please provide at least one row of data.');
+        throw new Error(
+          'Cannot create visualization: Data array is empty. Please provide at least one row of data.',
+        );
       }
       if (geojson.features.length > 10000) {
-        throw new Error(`Data exceeds Datawrapper limit of 10,000 rows (provided: ${geojson.features.length}). Please filter or aggregate the data before visualization.`);
+        throw new Error(
+          `Data exceeds Datawrapper limit of 10,000 rows (provided: ${geojson.features.length}). Please filter or aggregate the data before visualization.`,
+        );
       }
     } else {
       const dataArray = data as Array<Record<string, any>>;
       if (!Array.isArray(dataArray) || dataArray.length === 0) {
-        throw new Error('Cannot create visualization: Data array is empty. Please provide at least one row of data.');
+        throw new Error(
+          'Cannot create visualization: Data array is empty. Please provide at least one row of data.',
+        );
       }
       if (dataArray.length > 10000) {
-        throw new Error(`Data exceeds Datawrapper limit of 10,000 rows (provided: ${dataArray.length}). Please filter or aggregate the data before visualization.`);
+        throw new Error(
+          `Data exceeds Datawrapper limit of 10,000 rows (provided: ${dataArray.length}). Please filter or aggregate the data before visualization.`,
+        );
       }
     }
   }

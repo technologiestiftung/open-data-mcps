@@ -5,7 +5,7 @@ const sortSchema = z
   .string()
   .regex(
     /^[a-z_]+ (asc|desc)(, ?[a-z_]+ (asc|desc))*$/,
-    'sort must look like "metadata_modified desc" or "score desc, metadata_modified desc"'
+    'sort must look like "metadata_modified desc" or "score desc, metadata_modified desc"',
   );
 
 // Dataset IDs are CKAN names (or UUIDs). Anything else would only reach the portal's WAF
@@ -15,7 +15,7 @@ const datasetIdSchema = z
   .trim()
   .regex(
     /^[a-z0-9_-]{2,100}$/,
-    'dataset_id must be a dataset ID from search results (lowercase letters, digits, "-" and "_"), not a title or URL'
+    'dataset_id must be a dataset ID from search results (lowercase letters, digits, "-" and "_"), not a title or URL',
   );
 
 export const SearchDatasetsSchema = z.object({
@@ -33,7 +33,7 @@ export const SearchFilteredSchema = z.object({
     .string()
     .regex(
       /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}(\.\d+)?Z)?$/,
-      'modified_since must be a date like "2024-01-01" or "2024-01-01T00:00:00Z"'
+      'modified_since must be a date like "2024-01-01" or "2024-01-01T00:00:00Z"',
     )
     .optional(),
   sort: sortSchema.default('score desc, metadata_modified desc').optional(),
@@ -90,7 +90,7 @@ export const AggregateDatasetSchema = z.object({
   filters: z.array(FilterSchema).default([]),
   sort: z.array(SortSchema).default([]),
   limit: z.coerce.number().int().min(1).max(1000).default(1000),
-})
+});
 
 export const DownloadDatasetSchema = z.object({
   dataset_id: datasetIdSchema,

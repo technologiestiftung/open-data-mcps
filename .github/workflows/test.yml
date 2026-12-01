@@ -39,7 +39,7 @@ jobs:
       - uses: jdx/mise-action@v5.4.0
       - name: Install workspace dependencies
         env:
-          PUPPETEER_SKIP_DOWNLOAD: "true"
+          PUPPETEER_SKIP_DOWNLOAD: 'true'
         run: pnpm install --frozen-lockfile
       - name: Build applications
         run: pnpm run build
@@ -58,7 +58,7 @@ jobs:
       - uses: jdx/mise-action@v5.4.0
       - name: Install workspace dependencies
         env:
-          PUPPETEER_SKIP_DOWNLOAD: "true"
+          PUPPETEER_SKIP_DOWNLOAD: 'true'
         run: pnpm install --frozen-lockfile
       - name: Run live Berlin API tests
         run: pnpm --filter berlin-opendata-mcp-server run test:integration

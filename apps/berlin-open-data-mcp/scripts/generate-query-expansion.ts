@@ -46,22 +46,108 @@ class QueryExpansionGenerator {
   // Words to exclude from analysis (noise words)
   private readonly STOP_WORDS = new Set([
     // German articles and prepositions
-    'und', 'der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'einer', 'eines', 'einem',
-    'im', 'am', 'um', 'zu', 'zum', 'zur', 'von', 'vom', 'mit', 'bei', 'nach',
-    'über', 'unter', 'aus', 'für', 'durch', 'auf', 'an', 'als', 'bis', 'seit',
-    'vor', 'zwischen', 'gegen', 'ohne',
+    'und',
+    'der',
+    'die',
+    'das',
+    'den',
+    'dem',
+    'des',
+    'ein',
+    'eine',
+    'einer',
+    'eines',
+    'einem',
+    'im',
+    'am',
+    'um',
+    'zu',
+    'zum',
+    'zur',
+    'von',
+    'vom',
+    'mit',
+    'bei',
+    'nach',
+    'über',
+    'unter',
+    'aus',
+    'für',
+    'durch',
+    'auf',
+    'an',
+    'als',
+    'bis',
+    'seit',
+    'vor',
+    'zwischen',
+    'gegen',
+    'ohne',
     // German common verbs
-    'ist', 'sind', 'war', 'waren', 'wird', 'werden', 'wurde', 'wurden',
-    'hat', 'haben', 'hatte', 'hatten', 'kann', 'können', 'konnte', 'konnten',
-    'muss', 'müssen', 'musste', 'mussten', 'soll', 'sollen', 'sollte', 'sollten',
-    'will', 'wollen', 'wollte', 'wollten',
+    'ist',
+    'sind',
+    'war',
+    'waren',
+    'wird',
+    'werden',
+    'wurde',
+    'wurden',
+    'hat',
+    'haben',
+    'hatte',
+    'hatten',
+    'kann',
+    'können',
+    'konnte',
+    'konnten',
+    'muss',
+    'müssen',
+    'musste',
+    'mussten',
+    'soll',
+    'sollen',
+    'sollte',
+    'sollten',
+    'will',
+    'wollen',
+    'wollte',
+    'wollten',
     // German question words and pronouns
-    'was', 'wer', 'wie', 'wo', 'wann', 'warum', 'welche', 'welcher', 'welches',
+    'was',
+    'wer',
+    'wie',
+    'wo',
+    'wann',
+    'warum',
+    'welche',
+    'welcher',
+    'welches',
     // English stop words
-    'the', 'and', 'or', 'of', 'in', 'on', 'at', 'to', 'for', 'with', 'by', 'from',
-    'find', 'search', 'show', 'list', 'about', 'all',
+    'the',
+    'and',
+    'or',
+    'of',
+    'in',
+    'on',
+    'at',
+    'to',
+    'for',
+    'with',
+    'by',
+    'from',
+    'find',
+    'search',
+    'show',
+    'list',
+    'about',
+    'all',
     // Berlin-specific noise
-    'berlin', 'berliner', 'daten', 'data', 'dataset', 'datensatz'
+    'berlin',
+    'berliner',
+    'daten',
+    'data',
+    'dataset',
+    'datensatz',
   ]);
 
   constructor() {
@@ -78,10 +164,11 @@ class QueryExpansionGenerator {
     const words = text
       .toLowerCase()
       .split(/[^a-zäöüß]+/)
-      .filter(w =>
-        w.length >= this.minWordLength &&
-        !this.STOP_WORDS.has(w) &&
-        !/^\d+$/.test(w) // exclude pure numbers
+      .filter(
+        (w) =>
+          w.length >= this.minWordLength &&
+          !this.STOP_WORDS.has(w) &&
+          !/^\d+$/.test(w), // exclude pure numbers
       );
 
     return words;
@@ -98,11 +185,17 @@ class QueryExpansionGenerator {
     let totalProcessed = 0;
 
     while (true) {
-      const result = await this.api.searchDatasets({ query: '*:*', limit, offset });
+      const result = await this.api.searchDatasets({
+        query: '*:*',
+        limit,
+        offset,
+      });
 
       if (result.results.length === 0) break;
 
-      console.log(`Processing datasets ${offset + 1} to ${offset + result.results.length}...`);
+      console.log(
+        `Processing datasets ${offset + 1} to ${offset + result.results.length}...`,
+      );
 
       for (const dataset of result.results) {
         this.processDataset(dataset);
@@ -140,7 +233,7 @@ class QueryExpansionGenerator {
           word,
           frequency: 0,
           datasets: new Set(),
-          relatedWords: new Map()
+          relatedWords: new Map(),
         });
       }
 
@@ -179,7 +272,10 @@ class QueryExpansionGenerator {
    * Check if this word is redundant with an existing expansion
    * Returns true if a shorter base word already covers this
    */
-  private isRedundant(word: string, existingExpansions: Map<string, string[]>): boolean {
+  private isRedundant(
+    word: string,
+    existingExpansions: Map<string, string[]>,
+  ): boolean {
     // Check if a shorter substring of this word already has an expansion
     for (let len = 3; len < word.length; len++) {
       const substr = word.substring(0, len);
@@ -189,7 +285,6 @@ class QueryExpansionGenerator {
     }
     return false;
   }
-
 
   /**
    * Generates expansion candidates for common base words
@@ -204,7 +299,7 @@ class QueryExpansionGenerator {
     // Filter to words that meet minimum frequency threshold
     // Sort by length (shorter first) then frequency
     const significantWords = Array.from(this.wordStats.values())
-      .filter(stats => stats.frequency >= this.minFrequency)
+      .filter((stats) => stats.frequency >= this.minFrequency)
       .sort((a, b) => {
         if (a.word.length !== b.word.length) {
           return a.word.length - b.word.length; // Shorter words first
@@ -212,7 +307,9 @@ class QueryExpansionGenerator {
         return b.frequency - a.frequency; // Then by frequency
       });
 
-    console.log(`Found ${significantWords.length} significant words (frequency >= ${this.minFrequency})`);
+    console.log(
+      `Found ${significantWords.length} significant words (frequency >= ${this.minFrequency})`,
+    );
 
     let skippedRedundant = 0;
     let skippedNoExpansion = 0;
@@ -244,11 +341,12 @@ class QueryExpansionGenerator {
         // 2. Related word is longer (is actually a compound)
         // 3. Not overly long (max 30 characters)
         // 4. They co-occur frequently enough
-        if (relatedWord.includes(baseWord) &&
-            relatedWord.length > baseWord.length &&
-            relatedWord.length <= 30 &&
-            coOccurrence >= 2) {
-
+        if (
+          relatedWord.includes(baseWord) &&
+          relatedWord.length > baseWord.length &&
+          relatedWord.length <= 30 &&
+          coOccurrence >= 2
+        ) {
           // Calculate co-occurrence ratio: how often does compound appear WITH base?
           const coOccRatio = coOccurrence / relatedStats.frequency;
 
@@ -256,7 +354,7 @@ class QueryExpansionGenerator {
           if (coOccRatio >= 0.1) {
             compounds.push({
               word: relatedWord,
-              freq: relatedStats.frequency
+              freq: relatedStats.frequency,
             });
           }
         }
@@ -266,7 +364,9 @@ class QueryExpansionGenerator {
       compounds.sort((a, b) => b.freq - a.freq);
 
       // Take top 5 most relevant compounds
-      const topCompounds = compounds.slice(0, 5).map(c => this.capitalize(c.word));
+      const topCompounds = compounds
+        .slice(0, 5)
+        .map((c) => this.capitalize(c.word));
 
       // Only create expansion if we have at least 2 distinct terms
       const uniqueCompounds = [...new Set(topCompounds)];
@@ -280,7 +380,9 @@ class QueryExpansionGenerator {
 
     console.log(`✓ Generated ${expansions.size} expansion mappings`);
     console.log(`  Skipped ${skippedRedundant} redundant entries`);
-    console.log(`  Skipped ${skippedNoExpansion} entries with insufficient expansion`);
+    console.log(
+      `  Skipped ${skippedNoExpansion} entries with insufficient expansion`,
+    );
 
     return expansions;
   }
@@ -302,11 +404,12 @@ class QueryExpansionGenerator {
     output += 'export const QUERY_EXPANSION: Record<string, string[]> = {\n';
 
     // Sort by key for consistent output
-    const sortedEntries = Array.from(expansions.entries())
-      .sort((a, b) => a[0].localeCompare(b[0]));
+    const sortedEntries = Array.from(expansions.entries()).sort((a, b) =>
+      a[0].localeCompare(b[0]),
+    );
 
     for (const [baseWord, expansionList] of sortedEntries) {
-      const expansionsStr = expansionList.map(w => `"${w}"`).join(', ');
+      const expansionsStr = expansionList.map((w) => `"${w}"`).join(', ');
       output += `  "${baseWord}": [${expansionsStr}],\n`;
     }
 
@@ -338,7 +441,6 @@ class QueryExpansionGenerator {
 
       console.log('\n✓ Expansion map written to src/generated-expansions.ts');
       console.log('✓ Update query-processor.ts to import and use this map');
-
     } catch (error) {
       console.error('❌ Error generating expansions:', error);
       throw error;

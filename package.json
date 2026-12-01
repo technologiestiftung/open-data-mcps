@@ -20,7 +20,7 @@
   "prettier": {
     "tabWidth": 2,
     "semi": true,
-    "singleQuote": false,
+    "singleQuote": true,
     "useTabs": false,
     "printWidth": 80,
     "proseWrap": "preserve",
@@ -42,5 +42,8 @@
     "open-data",
     "soda"
   ],
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "prettier": "3.10.1"
+  }
 }

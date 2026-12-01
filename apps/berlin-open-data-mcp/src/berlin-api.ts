@@ -60,9 +60,10 @@ export class BerlinOpenDataAPI {
   private rewriteQuery(query: string): string {
     const trimmed = query.trim();
     // Pass through wildcards, structured queries, and already-OR'd queries
-    const isStructured = /[+\-":()\[\]{}\\]|\b(?:AND|OR|NOT)\b/i.test(trimmed)
-      || trimmed === '*'
-      || trimmed === '*:*';
+    const isStructured =
+      /[+\-":()\[\]{}\\]|\b(?:AND|OR|NOT)\b/i.test(trimmed) ||
+      trimmed === '*' ||
+      trimmed === '*:*';
     if (isStructured) return trimmed;
 
     const terms = trimmed.split(/\s+/).filter(Boolean);
@@ -71,14 +72,17 @@ export class BerlinOpenDataAPI {
     return `(${terms.join(' OR ')})`;
   }
 
-  private async makeRequest(endpoint: string, params: Record<string, any> = {}): Promise<any> {
+  private async makeRequest(
+    endpoint: string,
+    params: Record<string, any> = {},
+  ): Promise<any> {
     const url = new URL(`${BERLIN_CKAN_API_BASE}/${endpoint}`);
 
     Object.entries(params).forEach(([key, value]) => {
       if (value !== undefined) {
         // Arrays map to repeated params (e.g. multiple fq= values ANDed by Solr)
         if (Array.isArray(value)) {
-          value.forEach(v => url.searchParams.append(key, String(v)));
+          value.forEach((v) => url.searchParams.append(key, String(v)));
         } else {
           url.searchParams.append(key, String(value));
         }
@@ -90,9 +94,11 @@ export class BerlinOpenDataAPI {
       if (response.status === 429) {
         // Rate limited: wait once, then retry
         const retryAfterSeconds = Number(response.headers.get('retry-after'));
-        const delayMs = Number.isFinite(retryAfterSeconds) && response.headers.get('retry-after') !== null
-          ? Math.min(retryAfterSeconds * 1000, RATE_LIMIT_RETRY_MAX_MS)
-          : RATE_LIMIT_RETRY_DEFAULT_MS;
+        const delayMs =
+          Number.isFinite(retryAfterSeconds) &&
+          response.headers.get('retry-after') !== null
+            ? Math.min(retryAfterSeconds * 1000, RATE_LIMIT_RETRY_MAX_MS)
+            : RATE_LIMIT_RETRY_DEFAULT_MS;
         await new Promise((resolve) => setTimeout(resolve, delayMs));
         response = await this.get(url);
       }
@@ -104,30 +110,33 @@ export class BerlinOpenDataAPI {
       } catch {
         if (response.status === 429) {
           throw new Error(
-            'The Berlin open data portal is rate limiting requests (HTTP 429). Wait a moment before trying again.'
+            'The Berlin open data portal is rate limiting requests (HTTP 429). Wait a moment before trying again.',
           );
         }
         if (response.status === 403) {
           throw new Error(
-            "The Berlin open data portal's firewall blocked this request (HTTP 403). This is usually caused by the "
-            + 'search text or filters: simplify the query (fewer words, at most one number, no special characters) '
-            + 'or use fewer filters at once.'
+            "The Berlin open data portal's firewall blocked this request (HTTP 403). This is usually caused by the " +
+              'search text or filters: simplify the query (fewer words, at most one number, no special characters) ' +
+              'or use fewer filters at once.',
           );
         }
-        const contentType = response.headers.get('content-type') || 'unknown content type';
+        const contentType =
+          response.headers.get('content-type') || 'unknown content type';
         const preview = responseText
           .replace(/<[^>]*>/g, ' ')
           .replace(/\s+/g, ' ')
           .trim()
           .slice(0, 160);
         throw new Error(
-          `Berlin API returned a non-JSON response (${response.status} ${response.statusText}; ${contentType})`
-          + (preview ? `: ${preview}` : '')
+          `Berlin API returned a non-JSON response (${response.status} ${response.statusText}; ${contentType})` +
+            (preview ? `: ${preview}` : ''),
         );
       }
 
       if (!response.ok || !data.success) {
-        throw new Error(`API request failed: ${data.error?.message || response.statusText}`);
+        throw new Error(
+          `API request failed: ${data.error?.message || response.statusText}`,
+        );
       }
 
       return data.result;
@@ -153,9 +162,11 @@ export class BerlinOpenDataAPI {
    * terms to match and returns 0 results for most multi-word queries.
    */
   async searchDatasets(params: DatasetSearchParams): Promise<SearchResult> {
-    const resolvedSort = params.sort ?? (params.sortByDate
-      ? 'metadata_modified desc'
-      : 'score desc, metadata_modified desc');
+    const resolvedSort =
+      params.sort ??
+      (params.sortByDate
+        ? 'metadata_modified desc'
+        : 'score desc, metadata_modified desc');
 
     const searchParams: Record<string, any> = {
       q: this.rewriteQuery(params.query || '*:*'),
@@ -176,7 +187,9 @@ export class BerlinOpenDataAPI {
 
     if (params.tags && params.tags.length > 0) {
       const tags = params.tags.map(fqValue);
-      fqFilters.push(tags.length === 1 ? `tags:${tags[0]}` : `tags:(${tags.join(' OR ')})`);
+      fqFilters.push(
+        tags.length === 1 ? `tags:${tags[0]}` : `tags:(${tags.join(' OR ')})`,
+      );
     }
     if (params.organization) {
       fqFilters.push(`organization:${fqValue(params.organization)}`);
@@ -212,7 +225,9 @@ export class BerlinOpenDataAPI {
    * Structured filtered search for the search_datasets_filtered MCP tool.
    * Delegates to searchDatasets after mapping named filter params.
    */
-  async searchDatasetsFiltered(params: FilteredSearchParams): Promise<SearchResult> {
+  async searchDatasetsFiltered(
+    params: FilteredSearchParams,
+  ): Promise<SearchResult> {
     return this.searchDatasets({
       query: params.query || '*:*',
       limit: params.limit,
@@ -256,7 +271,9 @@ export class BerlinOpenDataAPI {
   private parseFacets(result: any): FacetCounts {
     const facets: FacetCounts = {};
     if (result.search_facets) {
-      for (const [field, facetData] of Object.entries(result.search_facets as Record<string, any>)) {
+      for (const [field, facetData] of Object.entries(
+        result.search_facets as Record<string, any>,
+      )) {
         const items = facetData.items || [];
         (facets as any)[field] = items;
       }
@@ -272,7 +289,10 @@ export class BerlinOpenDataAPI {
     return await this.makeRequest('package_list', { limit });
   }
 
-  async listAllDatasets(offset: number = 0, limit: number = 100): Promise<DatasetListResult> {
+  async listAllDatasets(
+    offset: number = 0,
+    limit: number = 100,
+  ): Promise<DatasetListResult> {
     const result = await this.makeRequest('package_search', {
       q: '*:*',
       rows: limit,
@@ -281,17 +301,26 @@ export class BerlinOpenDataAPI {
     });
 
     return {
-      datasets: result.results.map((d: any) => ({ name: d.name, title: d.title })),
+      datasets: result.results.map((d: any) => ({
+        name: d.name,
+        title: d.title,
+      })),
       total: result.count,
     };
   }
 
-  async autocompleteDatasets(query: string, limit: number = 10): Promise<Array<{ name: string; title: string }>> {
+  async autocompleteDatasets(
+    query: string,
+    limit: number = 10,
+  ): Promise<Array<{ name: string; title: string }>> {
     try {
-      return await this.makeRequest('package_autocomplete', { q: query, limit });
+      return await this.makeRequest('package_autocomplete', {
+        q: query,
+        limit,
+      });
     } catch {
       const results = await this.searchDatasets({ query, limit });
-      return results.results.map(r => ({ name: r.name, title: r.title }));
+      return results.results.map((r) => ({ name: r.name, title: r.title }));
     }
   }
 
@@ -299,7 +328,10 @@ export class BerlinOpenDataAPI {
    * Lists tags from the portal. Supports optional prefix filtering via the
    * CKAN tag_list `q` parameter (server-side autocomplete).
    */
-  async listTags(limit: number = 100, query?: string): Promise<Array<{ name: string }>> {
+  async listTags(
+    limit: number = 100,
+    query?: string,
+  ): Promise<Array<{ name: string }>> {
     const params: Record<string, any> = { limit };
     if (query) {
       params.q = query;
@@ -308,8 +340,13 @@ export class BerlinOpenDataAPI {
     return tags.map((tag: string) => ({ name: tag }));
   }
 
-  async listOrganizations(): Promise<Array<{ name: string; title: string; package_count?: number }>> {
-    return await this.makeRequest('organization_list', { all_fields: true, include_dataset_count: true });
+  async listOrganizations(): Promise<
+    Array<{ name: string; title: string; package_count?: number }>
+  > {
+    return await this.makeRequest('organization_list', {
+      all_fields: true,
+      include_dataset_count: true,
+    });
   }
 
   async getPortalStats(): Promise<PortalStats> {
@@ -326,10 +363,18 @@ export class BerlinOpenDataAPI {
     };
   }
 
-  async listDatasetResources(datasetId: string): Promise<Array<{ id: string; name: string; format: string; url: string; description: string }>> {
+  async listDatasetResources(datasetId: string): Promise<
+    Array<{
+      id: string;
+      name: string;
+      format: string;
+      url: string;
+      description: string;
+    }>
+  > {
     const dataset = await this.getDataset(datasetId);
 
-    return dataset.resources.map(r => ({
+    return dataset.resources.map((r) => ({
       id: r.id,
       name: r.name,
       format: r.format,

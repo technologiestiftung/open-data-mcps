@@ -11,107 +11,205 @@ export class QueryProcessor {
    */
   private readonly SEED_MAPPINGS: Record<string, string[]> = {
     // Cycling / transport
-    'rad':                  ['fahrrad', 'radverkehr'],
-    'fahrrad':              ['radverkehr'],
-    'radverkehr':           ['fahrrad'],
-    'cycling':              ['fahrrad', 'radverkehr'],
-    'bicycle':              ['fahrrad', 'radverkehr'],
-    'auto':                 ['kfz', 'pkw'],
-    'car':                  ['kfz', 'pkw', 'auto'],
-    'traffic':              ['verkehr'],
-    'bahn':                 ['s-bahn', 'u-bahn', 'straßenbahn'],
-    'fahrradweg':           ['radverkehrsanlagen', 'radverkehr', 'fahrrad'],
-    'fahrradwege':          ['radverkehrsanlagen', 'radverkehr', 'fahrrad'],
-    'fahrradinfrastruktur': ['radverkehrsanlagen', 'radverkehr'],
-    'radweg':               ['radverkehrsanlagen', 'radverkehr'],
+    rad: ['fahrrad', 'radverkehr'],
+    fahrrad: ['radverkehr'],
+    radverkehr: ['fahrrad'],
+    cycling: ['fahrrad', 'radverkehr'],
+    bicycle: ['fahrrad', 'radverkehr'],
+    auto: ['kfz', 'pkw'],
+    car: ['kfz', 'pkw', 'auto'],
+    traffic: ['verkehr'],
+    bahn: ['s-bahn', 'u-bahn', 'straßenbahn'],
+    fahrradweg: ['radverkehrsanlagen', 'radverkehr', 'fahrrad'],
+    fahrradwege: ['radverkehrsanlagen', 'radverkehr', 'fahrrad'],
+    fahrradinfrastruktur: ['radverkehrsanlagen', 'radverkehr'],
+    radweg: ['radverkehrsanlagen', 'radverkehr'],
 
     // Population / demographics
-    'bevölkerung':          ['einwohner', 'einwohnerinnen'],
-    'bevölkerungszahl':     ['einwohner', 'einwohnerinnen', 'bevölkerungsstand'],
-    'bevölkerungsstand':    ['einwohner', 'einwohnerinnen', 'bevölkerung'],
-    'bevölkerungsstatistik':['einwohner', 'einwohnerinnen', 'bevölkerung', 'statistik'],
-    'einwohner':            ['einwohnerinnen', 'bevölkerung', 'bevölkerungsstand'],
-    'einwohnerzahl':        ['einwohner', 'einwohnerinnen', 'bevölkerung', 'bevölkerungsstand'],
-    'einwohnerzahlen':      ['einwohner', 'einwohnerinnen', 'bevölkerung', 'bevölkerungsstand'],
-    'einwohnerstatistik':   ['einwohner', 'einwohnerinnen', 'bevölkerung', 'statistik'],
-    'einwohnerdichte':      ['einwohner', 'einwohnerinnen', 'bevölkerung', 'dichte'],
-    'population':           ['einwohner', 'einwohnerinnen', 'bevölkerung'],
-    'demographics':         ['einwohner', 'bevölkerung', 'demografie'],
+    bevölkerung: ['einwohner', 'einwohnerinnen'],
+    bevölkerungszahl: ['einwohner', 'einwohnerinnen', 'bevölkerungsstand'],
+    bevölkerungsstand: ['einwohner', 'einwohnerinnen', 'bevölkerung'],
+    bevölkerungsstatistik: [
+      'einwohner',
+      'einwohnerinnen',
+      'bevölkerung',
+      'statistik',
+    ],
+    einwohner: ['einwohnerinnen', 'bevölkerung', 'bevölkerungsstand'],
+    einwohnerzahl: [
+      'einwohner',
+      'einwohnerinnen',
+      'bevölkerung',
+      'bevölkerungsstand',
+    ],
+    einwohnerzahlen: [
+      'einwohner',
+      'einwohnerinnen',
+      'bevölkerung',
+      'bevölkerungsstand',
+    ],
+    einwohnerstatistik: [
+      'einwohner',
+      'einwohnerinnen',
+      'bevölkerung',
+      'statistik',
+    ],
+    einwohnerdichte: ['einwohner', 'einwohnerinnen', 'bevölkerung', 'dichte'],
+    population: ['einwohner', 'einwohnerinnen', 'bevölkerung'],
+    demographics: ['einwohner', 'bevölkerung', 'demografie'],
 
     // Districts
-    'bezirk': ['bezirksregion'],
-    'district': ['bezirk', 'bezirksregion'],
-    'lor': ['planungsraum', 'bezirksregion', 'lor-planungsräume'],
+    bezirk: ['bezirksregion'],
+    district: ['bezirk', 'bezirksregion'],
+    lor: ['planungsraum', 'bezirksregion', 'lor-planungsräume'],
 
     // Housing / rent
-    'miete':        ['mietspiegel', 'mietpreise'],
-    'rent':         ['miete', 'mietspiegel'],
-    'wohnung':      ['wohnen', 'wohnraum'],
-    'immobilie':    ['wohnen', 'wohnraum'],
-    'housing':      ['wohnen', 'wohnraum', 'miete'],
-    'apartment':    ['wohnen', 'wohnraum'],
+    miete: ['mietspiegel', 'mietpreise'],
+    rent: ['miete', 'mietspiegel'],
+    wohnung: ['wohnen', 'wohnraum'],
+    immobilie: ['wohnen', 'wohnraum'],
+    housing: ['wohnen', 'wohnraum', 'miete'],
+    apartment: ['wohnen', 'wohnraum'],
 
     // Environment / air
-    'luftqualität': ['luftschadstoff', 'luftbelastung'],
-    'luft':         ['luftqualität', 'luftschadstoff'],
-    'air':          ['luft', 'luftqualität', 'luftschadstoff'],
-    'pollution':    ['luftschadstoff', 'luftbelastung', 'umwelt'],
-    'lärm':         ['lärmschutz', 'lärmbelastung'],
-    'noise':        ['lärm', 'lärmbelastung'],
+    luftqualität: ['luftschadstoff', 'luftbelastung'],
+    luft: ['luftqualität', 'luftschadstoff'],
+    air: ['luft', 'luftqualität', 'luftschadstoff'],
+    pollution: ['luftschadstoff', 'luftbelastung', 'umwelt'],
+    lärm: ['lärmschutz', 'lärmbelastung'],
+    noise: ['lärm', 'lärmbelastung'],
 
     // Energy
-    'windkraft':    ['windkraftanlagen', 'stromeinspeisung'],
-    'energie':      ['strom', 'energieerzeugung'],
-    'energy':       ['energie', 'strom', 'energieerzeugung'],
-    'solar':        ['solaranlagen', 'photovoltaik'],
-    'strom':        ['energie', 'energieerzeugung'],
+    windkraft: ['windkraftanlagen', 'stromeinspeisung'],
+    energie: ['strom', 'energieerzeugung'],
+    energy: ['energie', 'strom', 'energieerzeugung'],
+    solar: ['solaranlagen', 'photovoltaik'],
+    strom: ['energie', 'energieerzeugung'],
 
     // Water / nature
-    'wasser':       ['gewässer', 'grundwasser'],
-    'water':        ['wasser', 'gewässer'],
-    'baum':         ['bäume', 'straßenbäume'],
-    'bäume':        ['straßenbäume', 'baum'],
-    'trees':        ['bäume', 'straßenbäume'],
-    'grün':         ['grünflächen', 'parks', 'vegetation'],
-    'park':         ['grünflächen', 'parks'],
+    wasser: ['gewässer', 'grundwasser'],
+    water: ['wasser', 'gewässer'],
+    baum: ['bäume', 'straßenbäume'],
+    bäume: ['straßenbäume', 'baum'],
+    trees: ['bäume', 'straßenbäume'],
+    grün: ['grünflächen', 'parks', 'vegetation'],
+    park: ['grünflächen', 'parks'],
 
     // Waste
-    'müll':         ['abfall', 'entsorgung'],
-    'abfall':       ['müll', 'entsorgung'],
-    'waste':        ['abfall', 'müll', 'entsorgung'],
+    müll: ['abfall', 'entsorgung'],
+    abfall: ['müll', 'entsorgung'],
+    waste: ['abfall', 'müll', 'entsorgung'],
 
     // Social / welfare
-    'schule':       ['schulen', 'bildung'],
-    'school':       ['schule', 'schulen', 'bildung'],
-    'sozial':       ['sozialhilfe', 'sozialleistungen'],
-    'health':       ['gesundheit'],
-    'gesundheit':   ['krankenhaus', 'arzt'],
-    'crime':        ['kriminalität', 'straftaten'],
-    'kriminalität': ['straftaten', 'kriminalitätsatlas'],
+    schule: ['schulen', 'bildung'],
+    school: ['schule', 'schulen', 'bildung'],
+    sozial: ['sozialhilfe', 'sozialleistungen'],
+    health: ['gesundheit'],
+    gesundheit: ['krankenhaus', 'arzt'],
+    crime: ['kriminalität', 'straftaten'],
+    kriminalität: ['straftaten', 'kriminalitätsatlas'],
 
     // Public transport
-    'öpnv':         ['nahverkehr', 's-bahn', 'u-bahn', 'bus'],
-    'nahverkehr':   ['öpnv', 's-bahn', 'u-bahn'],
-    'publictransport': ['öpnv', 'nahverkehr'],
+    öpnv: ['nahverkehr', 's-bahn', 'u-bahn', 'bus'],
+    nahverkehr: ['öpnv', 's-bahn', 'u-bahn'],
+    publictransport: ['öpnv', 'nahverkehr'],
   };
 
   private readonly STOP_WORDS = new Set([
     // English
-    'find', 'search', 'show', 'me', 'list', 'all', 'datasets', 'dataset',
-    'about', 'in', 'for', 'the', 'and', 'or', 'of', 'to', 'is', 'are', 'with',
+    'find',
+    'search',
+    'show',
+    'me',
+    'list',
+    'all',
+    'datasets',
+    'dataset',
+    'about',
+    'in',
+    'for',
+    'the',
+    'and',
+    'or',
+    'of',
+    'to',
+    'is',
+    'are',
+    'with',
     // German
-    'was', 'ist', 'sind', 'hat', 'haben', 'kann', 'können', 'wird', 'werden',
-    'der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'einer', 'eines',
-    'einem', 'von', 'vom', 'zu', 'zum', 'zur', 'bei', 'mit', 'auf', 'aus',
-    'nach', 'vor', 'über', 'unter', 'zwischen', 'durch', 'gegen', 'ohne', 'um',
-    'wie', 'wo', 'wer', 'was', 'welche', 'welcher', 'welches',
-    'berlin', 'anzahl', 'gibt', 'viele', 'wie', 'es', 'sind', 'wieviele', 'zahl',
-    'pro', 'je', 'per', 'und', 'oder', 'für',
+    'was',
+    'ist',
+    'sind',
+    'hat',
+    'haben',
+    'kann',
+    'können',
+    'wird',
+    'werden',
+    'der',
+    'die',
+    'das',
+    'den',
+    'dem',
+    'des',
+    'ein',
+    'eine',
+    'einer',
+    'eines',
+    'einem',
+    'von',
+    'vom',
+    'zu',
+    'zum',
+    'zur',
+    'bei',
+    'mit',
+    'auf',
+    'aus',
+    'nach',
+    'vor',
+    'über',
+    'unter',
+    'zwischen',
+    'durch',
+    'gegen',
+    'ohne',
+    'um',
+    'wie',
+    'wo',
+    'wer',
+    'was',
+    'welche',
+    'welcher',
+    'welches',
+    'berlin',
+    'anzahl',
+    'gibt',
+    'viele',
+    'wie',
+    'es',
+    'sind',
+    'wieviele',
+    'zahl',
+    'pro',
+    'je',
+    'per',
+    'und',
+    'oder',
+    'für',
   ]);
 
   // SQL statement keywords: in an OR query the portal's WAF blocks them as SQL injection
   private readonly WAF_BLOCKED_TERMS = new Set([
-    'select', 'union', 'insert', 'delete', 'drop', 'update', 'create', 'alter', 'truncate',
+    'select',
+    'union',
+    'insert',
+    'delete',
+    'drop',
+    'update',
+    'create',
+    'alter',
+    'truncate',
   ]);
 
   /**
@@ -129,22 +227,29 @@ export class QueryProcessor {
     // Pass through structured Solr queries unchanged. Parentheses and hyphens alone don't count:
     // "Wahlergebnisse 2021 (Abgeordnetenhaus)" or "E-Scooter" are natural language, and passing
     // them through would make Solr require every word.
-    const isStructured = /(?:^|[\s(])[\p{L}_][\p{L}\p{N}_]*:\S/u.test(trimmed)  // field qualifier: title:Radverkehr
-      || /\b(?:AND|OR|NOT)\b/.test(trimmed)                                      // Solr operators are uppercase
-      || /(?:^|\s)[+-]\S/.test(trimmed)                                           // required/excluded terms: +a -b
-      || /["\[\]{}\\]/.test(trimmed)                                               // phrases, ranges, escapes
-      || trimmed === '*' || trimmed === '*:*';
+    const isStructured =
+      /(?:^|[\s(])[\p{L}_][\p{L}\p{N}_]*:\S/u.test(trimmed) || // field qualifier: title:Radverkehr
+      /\b(?:AND|OR|NOT)\b/.test(trimmed) || // Solr operators are uppercase
+      /(?:^|\s)[+-]\S/.test(trimmed) || // required/excluded terms: +a -b
+      /["\[\]{}\\]/.test(trimmed) || // phrases, ranges, escapes
+      trimmed === '*' ||
+      trimmed === '*:*';
     if (isStructured) return trimmed;
 
     const tokens = trimmed
       .toLowerCase()
-      .split(/[\s/]+/)  // split "und/oder" into words, the WAF blocks the slash form in OR queries
-      .map(t => t.replace(/[?!.,;'"()[\]{}]+/g, '').replace(/:+$/, ''))  // strip punctuation, e.g. "E-Scooter:" 
-      .filter(t => t.length >= 2 && !this.STOP_WORDS.has(t) && !this.WAF_BLOCKED_TERMS.has(t));
+      .split(/[\s/]+/) // split "und/oder" into words, the WAF blocks the slash form in OR queries
+      .map((t) => t.replace(/[?!.,;'"()[\]{}]+/g, '').replace(/:+$/, '')) // strip punctuation, e.g. "E-Scooter:"
+      .filter(
+        (t) =>
+          t.length >= 2 &&
+          !this.STOP_WORDS.has(t) &&
+          !this.WAF_BLOCKED_TERMS.has(t),
+      );
 
     if (tokens.length === 0) return userQuery;
 
-    const expanded = tokens.flatMap(token => [
+    const expanded = tokens.flatMap((token) => [
       token,
       ...(this.SEED_MAPPINGS[token] || []),
     ]);
@@ -155,8 +260,8 @@ export class QueryProcessor {
     const isNumeric = (term: string) => /^\d+(?:[.,]\d+)?$/.test(term);
     const firstNumber = expanded.find(isNumeric);
     const deduplicated = [...new Set(expanded)]
-      .filter(term => !isNumeric(term) || term === firstNumber)
-      .map(term => (isNumeric(term) ? `"${term}"` : term));
+      .filter((term) => !isNumeric(term) || term === firstNumber)
+      .map((term) => (isNumeric(term) ? `"${term}"` : term));
 
     if (deduplicated.length === 1) return deduplicated[0];
 

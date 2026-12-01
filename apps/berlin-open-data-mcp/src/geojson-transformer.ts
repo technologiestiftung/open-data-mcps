@@ -20,13 +20,20 @@ export class GeoJSONTransformer {
       return this.cleanGeoJSON(geojson);
     }
 
-    if (fromCRS === 'EPSG:4326' || fromCRS === 'urn:ogc:def:crs:OGC:1.3:CRS84') {
+    if (
+      fromCRS === 'EPSG:4326' ||
+      fromCRS === 'urn:ogc:def:crs:OGC:1.3:CRS84'
+    ) {
       // Already WGS84 - just clean up CRS property
-      console.error('[GeoJSONTransformer] Already in WGS84, no transformation needed');
+      console.error(
+        '[GeoJSONTransformer] Already in WGS84, no transformation needed',
+      );
       return this.cleanGeoJSON(geojson);
     }
 
-    console.error(`[GeoJSONTransformer] Transforming from ${fromCRS} to EPSG:4326`);
+    console.error(
+      `[GeoJSONTransformer] Transforming from ${fromCRS} to EPSG:4326`,
+    );
 
     // Create transformation
     const transform = this.createTransform(fromCRS, 'EPSG:4326');
@@ -89,10 +96,16 @@ export class GeoJSONTransformer {
   /**
    * Create proj4 transformation function
    */
-  private createTransform(fromCRS: string, toCRS: string): (coord: Position) => Position {
+  private createTransform(
+    fromCRS: string,
+    toCRS: string,
+  ): (coord: Position) => Position {
     // Define common projections
     // EPSG:25833 - ETRS89 / UTM zone 33N (Berlin standard)
-    proj4.defs('EPSG:25833', '+proj=utm +zone=33 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs');
+    proj4.defs(
+      'EPSG:25833',
+      '+proj=utm +zone=33 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs',
+    );
 
     // EPSG:4326 is built-in (WGS84)
 
@@ -105,7 +118,7 @@ export class GeoJSONTransformer {
       // This preserves all meaningful precision from UTM source data
       return [
         Math.round(transformed[0] * 10000000) / 10000000,
-        Math.round(transformed[1] * 10000000) / 10000000
+        Math.round(transformed[1] * 10000000) / 10000000,
       ];
     };
   }
@@ -113,7 +126,10 @@ export class GeoJSONTransformer {
   /**
    * Transform geometry coordinates recursively
    */
-  private transformGeometry(geometry: Geometry | null, transform: (coord: Position) => Position): Geometry | null {
+  private transformGeometry(
+    geometry: Geometry | null,
+    transform: (coord: Position) => Position,
+  ): Geometry | null {
     if (!geometry) return null;
 
     switch (geometry.type) {
@@ -132,8 +148,8 @@ export class GeoJSONTransformer {
       case 'Polygon':
         return {
           type: 'Polygon',
-          coordinates: (geometry.coordinates as Position[][]).map(ring =>
-            ring.map(transform)
+          coordinates: (geometry.coordinates as Position[][]).map((ring) =>
+            ring.map(transform),
           ),
         };
 
@@ -146,29 +162,31 @@ export class GeoJSONTransformer {
       case 'MultiLineString':
         return {
           type: 'MultiLineString',
-          coordinates: (geometry.coordinates as Position[][]).map(line =>
-            line.map(transform)
+          coordinates: (geometry.coordinates as Position[][]).map((line) =>
+            line.map(transform),
           ),
         };
 
       case 'MultiPolygon':
         return {
           type: 'MultiPolygon',
-          coordinates: (geometry.coordinates as Position[][][]).map(polygon =>
-            polygon.map(ring => ring.map(transform))
+          coordinates: (geometry.coordinates as Position[][][]).map((polygon) =>
+            polygon.map((ring) => ring.map(transform)),
           ),
         };
 
       case 'GeometryCollection':
         return {
           type: 'GeometryCollection',
-          geometries: geometry.geometries.map(geom =>
-            this.transformGeometry(geom, transform)
-          ).filter((g): g is Geometry => g !== null),
+          geometries: geometry.geometries
+            .map((geom) => this.transformGeometry(geom, transform))
+            .filter((g): g is Geometry => g !== null),
         };
 
       default:
-        console.warn(`[GeoJSONTransformer] Unknown geometry type: ${(geometry as any).type}`);
+        console.warn(
+          `[GeoJSONTransformer] Unknown geometry type: ${(geometry as any).type}`,
+        );
         return geometry;
     }
   }
@@ -176,7 +194,10 @@ export class GeoJSONTransformer {
   /**
    * Recursively find and transform all bbox fields in an object
    */
-  private transformBboxRecursive(obj: any, transform: (coord: Position) => Position): void {
+  private transformBboxRecursive(
+    obj: any,
+    transform: (coord: Position) => Position,
+  ): void {
     if (!obj || typeof obj !== 'object') return;
 
     // If this object has a bbox field, transform it
@@ -186,7 +207,11 @@ export class GeoJSONTransformer {
 
     // Recursively process all properties (except geometry which is handled separately)
     for (const key in obj) {
-      if (key !== 'geometry' && typeof obj[key] === 'object' && obj[key] !== null) {
+      if (
+        key !== 'geometry' &&
+        typeof obj[key] === 'object' &&
+        obj[key] !== null
+      ) {
         this.transformBboxRecursive(obj[key], transform);
       }
     }
@@ -197,7 +222,10 @@ export class GeoJSONTransformer {
    * bbox format: [minX, minY, maxX, maxY] for 2D
    *              [minX, minY, minZ, maxX, maxY, maxZ] for 3D
    */
-  private transformBbox(bbox: number[], transform: (coord: Position) => Position): number[] {
+  private transformBbox(
+    bbox: number[],
+    transform: (coord: Position) => Position,
+  ): number[] {
     if (bbox.length === 4) {
       // 2D bbox: [minX, minY, maxX, maxY]
       const [minX, minY] = transform([bbox[0], bbox[1]]);

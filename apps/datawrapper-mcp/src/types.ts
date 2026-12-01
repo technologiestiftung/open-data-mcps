@@ -28,12 +28,12 @@ export type BerlinBasemap =
 
 export interface LORLevel {
   basemap: BerlinBasemap;
-  idColumn: string;        // Column name in data (e.g., 'BEZ_ID')
-  idKey: string;           // Datawrapper key attribute (e.g., 'Gemeinde_s')
-  nameColumn: string;      // Column name for names (e.g., 'BEZ')
-  nameKey: string;         // Datawrapper name key (e.g., 'Gemeinde_n')
-  label: string;           // Human-readable label (e.g., 'Bezirke')
-  count: number;           // Number of regions
+  idColumn: string; // Column name in data (e.g., 'BEZ_ID')
+  idKey: string; // Datawrapper key attribute (e.g., 'Gemeinde_s')
+  nameColumn: string; // Column name for names (e.g., 'BEZ')
+  nameKey: string; // Datawrapper name key (e.g., 'Gemeinde_n')
+  label: string; // Human-readable label (e.g., 'Bezirke')
+  count: number; // Number of regions
 }
 
 export interface DetectionResult {
@@ -90,7 +90,8 @@ export interface PublishVisualizationParams {
   preview?: boolean;
 }
 
-export type ListOrderBy = 'createdAt' | 'lastModifiedAt' | 'publishedAt' | 'title' | 'type';
+export type ListOrderBy =
+  'createdAt' | 'lastModifiedAt' | 'publishedAt' | 'title' | 'type';
 
 export type SortOrder = 'ASC' | 'DESC';
 
@@ -249,7 +250,9 @@ export interface ListChartsOptions {
  * Response of GET /charts. Items are lightweight (no full metadata unless expand=true).
  */
 export interface DatawrapperChartList {
-  list: Array<Omit<DatawrapperChart, 'metadata'> & { metadata?: DatawrapperChartMetadata }>;
+  list: Array<
+    Omit<DatawrapperChart, 'metadata'> & { metadata?: DatawrapperChartMetadata }
+  >;
   total: number;
   next?: string;
 }

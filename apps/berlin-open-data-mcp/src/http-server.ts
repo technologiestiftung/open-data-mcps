@@ -28,13 +28,17 @@ async function main() {
     console.log(`Received ${req.method} request to /mcp`);
 
     if (req.method === 'GET') {
-       res.setHeader('Allow', 'POST');
-       res.status(405).json({
-         jsonrpc: '2.0',
-         error: { code: -32000, message: 'Method Not Allowed: SSE streams not supported. Use POST HTTP transport.' },
-         id: null,
-       });
-       return;
+      res.setHeader('Allow', 'POST');
+      res.status(405).json({
+        jsonrpc: '2.0',
+        error: {
+          code: -32000,
+          message:
+            'Method Not Allowed: SSE streams not supported. Use POST HTTP transport.',
+        },
+        id: null,
+      });
+      return;
     }
 
     try {
@@ -76,7 +80,10 @@ async function main() {
       } else {
         res.status(400).json({
           jsonrpc: '2.0',
-          error: { code: -32000, message: 'Bad Request: No valid session ID provided' },
+          error: {
+            code: -32000,
+            message: 'Bad Request: No valid session ID provided',
+          },
           id: null,
         });
         return;
@@ -85,7 +92,10 @@ async function main() {
       if (!transport) {
         res.status(500).json({
           jsonrpc: '2.0',
-          error: { code: -32603, message: 'Internal error: transport not initialized' },
+          error: {
+            code: -32603,
+            message: 'Internal error: transport not initialized',
+          },
           id: null,
         });
         return;

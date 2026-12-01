@@ -34,8 +34,11 @@ export class ChartLogger {
       const content = await fs.readFile(this.logPath, 'utf-8');
 
       // Parse NDJSON format (one JSON object per line)
-      const lines = content.trim().split('\n').filter(line => line.length > 0);
-      return lines.map(line => JSON.parse(line));
+      const lines = content
+        .trim()
+        .split('\n')
+        .filter((line) => line.length > 0);
+      return lines.map((line) => JSON.parse(line));
     } catch (error: any) {
       if (error.code === 'ENOENT') {
         return [];
@@ -49,7 +52,7 @@ export class ChartLogger {
    */
   async getChartById(chartId: string): Promise<ChartLogEntry | undefined> {
     const charts = await this.getCharts();
-    return charts.find(chart => chart.chartId === chartId);
+    return charts.find((chart) => chart.chartId === chartId);
   }
 
   /**
@@ -57,6 +60,6 @@ export class ChartLogger {
    */
   async getChartsByDataset(datasetId: string): Promise<ChartLogEntry[]> {
     const charts = await this.getCharts();
-    return charts.filter(chart => chart.sourceDatasetId === datasetId);
+    return charts.filter((chart) => chart.sourceDatasetId === datasetId);
   }
 }

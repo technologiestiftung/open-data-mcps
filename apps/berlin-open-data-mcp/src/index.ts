@@ -51,13 +51,16 @@ export class BerlinOpenDataMCPServer {
           tools: {},
           prompts: {},
         },
-      }
+      },
     );
 
     this.api = new BerlinOpenDataAPI();
     this.queryProcessor = new QueryProcessor();
     this.wfsClient = new WFSClient();
-    this.dataFetcher = new DataFetcher({ useBrowserAutomation: true, wfsClient: this.wfsClient });
+    this.dataFetcher = new DataFetcher({
+      useBrowserAutomation: true,
+      wfsClient: this.wfsClient,
+    });
     this.dataSampler = new DataSampler();
     this.geoJSONTransformer = new GeoJSONTransformer();
     this.lorLookup = new LORLookupService();
@@ -73,7 +76,7 @@ export class BerlinOpenDataMCPServer {
           'Search Berlin open datasets using natural language queries in German or English. Automatically expands synonyms (e.g. "bicycle" → fahrrad, radverkehr) and sends a single OR-joined edismax query across titles, descriptions, tags, authors, and maintainers. Results are sorted by relevance then recency.',
         inputSchema: SearchDatasetsSchema,
       },
-      async (args) => this.handleSearchBerlinDatasets(args)
+      async (args) => this.handleSearchBerlinDatasets(args),
     );
 
     this.server.registerTool(
@@ -83,7 +86,7 @@ export class BerlinOpenDataMCPServer {
           'Structured search with explicit filters for organization, tag, file format, and date. Filters map to Solr fq (cached, zero-cost for scoring). Always returns facet counts so you can refine further. Use after get_facets to do a two-step discovery → filter workflow.',
         inputSchema: SearchFilteredSchema,
       },
-      async (args) => this.handleSearchFiltered(args)
+      async (args) => this.handleSearchFiltered(args),
     );
 
     this.server.registerTool(
@@ -93,7 +96,7 @@ export class BerlinOpenDataMCPServer {
           'Returns top tags, organizations, and file formats associated with a query without fetching any actual datasets (rows=0). Use this as a fast first step to discover the taxonomy of a topic, then call search_datasets_filtered with the relevant fq values.',
         inputSchema: GetFacetsSchema,
       },
-      async (args) => this.handleGetFacets(args)
+      async (args) => this.handleGetFacets(args),
     );
 
     this.server.registerTool(
@@ -103,7 +106,7 @@ export class BerlinOpenDataMCPServer {
           'List available tags from the Berlin Open Data Portal, optionally filtered by a prefix query. Use for tag autocomplete when building fq filters for search_datasets_filtered.',
         inputSchema: ListTagsSchema,
       },
-      async (args) => this.handleListTags(args)
+      async (args) => this.handleListTags(args),
     );
 
     this.server.registerTool(
@@ -112,7 +115,7 @@ export class BerlinOpenDataMCPServer {
         description: 'Get detailed information about a specific Berlin dataset',
         inputSchema: GetDatasetDetailsSchema,
       },
-      async (args) => this.handleGetDatasetDetails(args)
+      async (args) => this.handleGetDatasetDetails(args),
     );
 
     this.server.registerTool(
@@ -122,7 +125,7 @@ export class BerlinOpenDataMCPServer {
           'List all datasets in the portal with pagination support. Use this to browse the entire catalog.',
         inputSchema: ListAllDatasetsSchema,
       },
-      async (args) => this.handleListAllDatasets(args)
+      async (args) => this.handleListAllDatasets(args),
     );
 
     this.server.registerTool(
@@ -132,7 +135,7 @@ export class BerlinOpenDataMCPServer {
           'VIEW dataset content in the chat for surface-level analysis. Returns a potentially truncated preview plus value distributions for all columns. Supports CSV, JSON, Excel (XLS/XLSX), GeoJSON, KML, and WFS formats. WFS data is automatically converted to tabular format. Does NOT support ZIP archives (provides direct download URL instead). Use when user wants to SEE data shape, not run full aggregations. For robust counts/totals/breakdowns, use `aggregate_dataset`.',
         inputSchema: FetchDatasetDataSchema,
       },
-      async (args) => this.handleFetchDatasetData(args)
+      async (args) => this.handleFetchDatasetData(args),
     );
 
     this.server.registerTool(
@@ -142,7 +145,7 @@ export class BerlinOpenDataMCPServer {
           'Run server-side aggregations on a dataset without sending full rows to the model. Use this for totals, counts, grouped breakdowns, and filtered summaries (e.g. Einwohner sum by BEZIRK_NAME).',
         inputSchema: AggregateDatasetSchema,
       },
-      async (args) => this.handleAggregateDataset(args)
+      async (args) => this.handleAggregateDataset(args),
     );
 
     this.server.registerTool(
@@ -152,7 +155,7 @@ export class BerlinOpenDataMCPServer {
           'Get a direct download URL for a dataset. Returns the direct URL to the data file (resolves redirects). Use when user wants to download or save data. Supports CSV, JSON, Excel (XLS/XLSX), GeoJSON, KML, WFS, and ZIP formats. Keywords: "herunterladen", "download", "speichern", "save", "auf meinem Computer", "als Datei".',
         inputSchema: DownloadDatasetSchema,
       },
-      async (args) => this.handleDownloadDataset(args)
+      async (args) => this.handleDownloadDataset(args),
     );
 
     this.server.registerTool(
@@ -162,7 +165,7 @@ export class BerlinOpenDataMCPServer {
           'Get overview statistics about the Berlin Open Data Portal (total datasets, organizations, categories)',
         inputSchema: GetPortalStatsSchema,
       },
-      async () => this.handleGetPortalStats()
+      async () => this.handleGetPortalStats(),
     );
 
     this.server.registerTool(
@@ -172,7 +175,7 @@ export class BerlinOpenDataMCPServer {
           'Discover available WFS layers for a dataset. Returns layer names, titles, feature counts, and bounding boxes. Use after search_datasets to explore geodata in detail.',
         inputSchema: ListGeoLayersSchema,
       },
-      async (args) => this.handleListGeoLayers(args)
+      async (args) => this.handleListGeoLayers(args),
     );
 
     this.server.registerTool(
@@ -182,16 +185,22 @@ export class BerlinOpenDataMCPServer {
           'Fetch features from a WFS layer as GeoJSON. Returns properties, geometry types, and sample data. Supports CQL filters for property-based queries (e.g., "bezirk = \'Mitte\'").',
         inputSchema: FetchGeoFeaturesSchema,
       },
-      async (args) => this.handleFetchGeoFeatures(args)
+      async (args) => this.handleFetchGeoFeatures(args),
     );
 
     this.server.registerPrompt(
       'berlin_data_discovery',
       {
-        description: 'Help discover relevant Berlin open datasets based on user needs',
+        description:
+          'Help discover relevant Berlin open datasets based on user needs',
         argsSchema: {
-          topic: z.string().describe('The topic or domain you are interested in'),
-          use_case: z.string().optional().describe('What you plan to do with the data'),
+          topic: z
+            .string()
+            .describe('The topic or domain you are interested in'),
+          use_case: z
+            .string()
+            .optional()
+            .describe('What you plan to do with the data'),
         },
       },
       async ({ topic, use_case }) => {
@@ -212,24 +221,32 @@ export class BerlinOpenDataMCPServer {
             },
           ],
         };
-      }
+      },
     );
   }
 
-  private async handleSearchBerlinDatasets(params: z.infer<typeof SearchDatasetsSchema>): Promise<CallToolResult> {
+  private async handleSearchBerlinDatasets(
+    params: z.infer<typeof SearchDatasetsSchema>,
+  ): Promise<CallToolResult> {
     try {
       const { query, limit, sort } = params;
 
       const builtQuery = this.queryProcessor.buildQuery(query);
-      const result = await this.api.searchDatasets({ query: builtQuery, limit, sort });
+      const result = await this.api.searchDatasets({
+        query: builtQuery,
+        limit,
+        sort,
+      });
 
       let responseText = `# Search Results for "${query}"\n\n`;
 
       if (result.results.length === 0) {
         responseText += 'No datasets found. Try:\n';
         responseText += '- Using different keywords\n';
-        responseText += "- Searching in German (e.g., 'Verkehr' instead of 'traffic')\n";
-        responseText += '- Using `get_facets` to discover which tags/organizations are relevant\n';
+        responseText +=
+          "- Searching in German (e.g., 'Verkehr' instead of 'traffic')\n";
+        responseText +=
+          '- Using `get_facets` to discover which tags/organizations are relevant\n';
       } else {
         responseText += `Found ${result.count} dataset(s)`;
         if (result.count > result.results.length) {
@@ -244,10 +261,11 @@ export class BerlinOpenDataMCPServer {
           responseText += `**Organization**: ${dataset.organization?.title || 'Unknown'}\n`;
 
           const datePeriodMatch = dataset.title.match(
-            /(?:am\s+\d{1,2}\.\d{1,2}\.(\d{4})|(\d{4})\/(\d{4})|(?:^|\s)(\d{4})(?:\s|$))/
+            /(?:am\s+\d{1,2}\.\d{1,2}\.(\d{4})|(\d{4})\/(\d{4})|(?:^|\s)(\d{4})(?:\s|$))/,
           );
           if (datePeriodMatch) {
-            const year = datePeriodMatch[1] || datePeriodMatch[3] || datePeriodMatch[4];
+            const year =
+              datePeriodMatch[1] || datePeriodMatch[3] || datePeriodMatch[4];
             if (year) responseText += `**Data period**: ${year}\n`;
           }
 
@@ -257,18 +275,28 @@ export class BerlinOpenDataMCPServer {
 
           if (dataset.notes && dataset.notes.length > 0) {
             const description =
-              dataset.notes.length > 200 ? dataset.notes.substring(0, 200) + '…' : dataset.notes;
+              dataset.notes.length > 200
+                ? dataset.notes.substring(0, 200) + '…'
+                : dataset.notes;
             responseText += `**Description**: ${description}\n`;
           }
 
           if (dataset.resources && dataset.resources.length > 0) {
-            const formats = [...new Set(dataset.resources.map((r: any) => r.format).filter(Boolean))];
+            const formats = [
+              ...new Set(
+                dataset.resources.map((r: any) => r.format).filter(Boolean),
+              ),
+            ];
             responseText += `**Resources**: ${dataset.resources.length} file(s)${formats.length ? ` (${formats.join(', ')})` : ''}\n`;
           }
 
           if (dataset.tags && dataset.tags.length > 0) {
-            responseText += `**Tags**: ${dataset.tags.slice(0, 5).map((t: any) => t.name).join(', ')}`;
-            if (dataset.tags.length > 5) responseText += ` +${dataset.tags.length - 5} more`;
+            responseText += `**Tags**: ${dataset.tags
+              .slice(0, 5)
+              .map((t: any) => t.name)
+              .join(', ')}`;
+            if (dataset.tags.length > 5)
+              responseText += ` +${dataset.tags.length - 5} more`;
             responseText += '\n';
           }
 
@@ -282,7 +310,8 @@ export class BerlinOpenDataMCPServer {
           result.facets.organization.slice(0, 6).forEach((f: any) => {
             let note = '';
             if (f.name.includes('harvester') || f.name.includes('simplesearch'))
-              note = ' ⚠️ re-harvests geodata daily — dominates date-sorted results';
+              note =
+                ' ⚠️ re-harvests geodata daily — dominates date-sorted results';
             responseText += `- \`${f.name}\` — ${f.display_name} (${f.count} datasets)${note}\n`;
           });
           responseText += `\n**→ To get the most recent data**: call \`search_datasets_filtered\` with the chosen \`organization\` slug and \`sort="metadata_modified desc"\`\n`;
@@ -297,17 +326,26 @@ export class BerlinOpenDataMCPServer {
       return { content: [{ type: 'text', text: responseText }] };
     } catch (error) {
       return {
-        content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }],
+        content: [
+          {
+            type: 'text',
+            text: `Error: ${error instanceof Error ? error.message : String(error)}`,
+          },
+        ],
         isError: true,
       };
     }
   }
 
-  private async handleSearchFiltered(params: z.infer<typeof SearchFilteredSchema>): Promise<CallToolResult> {
+  private async handleSearchFiltered(
+    params: z.infer<typeof SearchFilteredSchema>,
+  ): Promise<CallToolResult> {
     try {
-      const { query, organization, tag, format, modified_since, sort, rows } = params;
+      const { query, organization, tag, format, modified_since, sort, rows } =
+        params;
 
-      const processedQuery = query !== '*' ? this.queryProcessor.buildQuery(query) : query;
+      const processedQuery =
+        query !== '*' ? this.queryProcessor.buildQuery(query) : query;
 
       const result = await this.api.searchDatasetsFiltered({
         query: processedQuery,
@@ -325,7 +363,8 @@ export class BerlinOpenDataMCPServer {
       if (organization) activeFilters.push(`organization: ${organization}`);
       if (tag) activeFilters.push(`tag: ${tag}`);
       if (format) activeFilters.push(`format: ${format}`);
-      if (modified_since) activeFilters.push(`modified since: ${modified_since}`);
+      if (modified_since)
+        activeFilters.push(`modified since: ${modified_since}`);
       if (activeFilters.length > 0) {
         responseText += `**Active filters**: ${activeFilters.join(' · ')}\n`;
       }
@@ -336,7 +375,8 @@ export class BerlinOpenDataMCPServer {
       responseText += '\n\n';
 
       if (result.results.length === 0) {
-        responseText += 'No datasets found. Try broadening your filters or query.\n';
+        responseText +=
+          'No datasets found. Try broadening your filters or query.\n';
       } else {
         result.results.forEach((dataset, index) => {
           responseText += `## ${index + 1}. ${dataset.title}\n`;
@@ -344,10 +384,11 @@ export class BerlinOpenDataMCPServer {
           responseText += `**Organization**: ${dataset.organization?.title || 'Unknown'}\n`;
 
           const datePeriodMatch = dataset.title.match(
-            /(?:am\s+\d{1,2}\.\d{1,2}\.(\d{4})|(\d{4})\/(\d{4})|(?:^|\s)(\d{4})(?:\s|$))/
+            /(?:am\s+\d{1,2}\.\d{1,2}\.(\d{4})|(\d{4})\/(\d{4})|(?:^|\s)(\d{4})(?:\s|$))/,
           );
           if (datePeriodMatch) {
-            const year = datePeriodMatch[1] || datePeriodMatch[3] || datePeriodMatch[4];
+            const year =
+              datePeriodMatch[1] || datePeriodMatch[3] || datePeriodMatch[4];
             if (year) responseText += `**Data period**: ${year}\n`;
           }
 
@@ -355,15 +396,25 @@ export class BerlinOpenDataMCPServer {
             responseText += `**Catalog entry updated**: ${new Date(dataset.metadata_modified).toLocaleDateString('de-DE')}\n`;
           }
           if (dataset.notes) {
-            const desc = dataset.notes.length > 200 ? dataset.notes.substring(0, 200) + '…' : dataset.notes;
+            const desc =
+              dataset.notes.length > 200
+                ? dataset.notes.substring(0, 200) + '…'
+                : dataset.notes;
             responseText += `**Description**: ${desc}\n`;
           }
           if (dataset.resources?.length > 0) {
-            const formats = [...new Set(dataset.resources.map((r: any) => r.format).filter(Boolean))];
+            const formats = [
+              ...new Set(
+                dataset.resources.map((r: any) => r.format).filter(Boolean),
+              ),
+            ];
             responseText += `**Resources**: ${dataset.resources.length} file(s) (${formats.join(', ')})\n`;
           }
           if (dataset.tags?.length > 0) {
-            responseText += `**Tags**: ${dataset.tags.slice(0, 5).map((t: any) => t.name).join(', ')}\n`;
+            responseText += `**Tags**: ${dataset.tags
+              .slice(0, 5)
+              .map((t: any) => t.name)
+              .join(', ')}\n`;
           }
           responseText += '\n';
         });
@@ -379,7 +430,8 @@ export class BerlinOpenDataMCPServer {
           result.facets.organization.forEach((f: any) => {
             let note = '';
             if (f.name.includes('harvester') || f.name.includes('simplesearch'))
-              note = ' ⚠️ re-harvests geodata daily — dominates date-sorted results';
+              note =
+                ' ⚠️ re-harvests geodata daily — dominates date-sorted results';
             responseText += `- \`${f.name}\` — ${f.display_name} (${f.count} datasets)${note}\n`;
           });
           responseText += `\n**→ To get the most recent data**: re-run with the chosen \`organization\` slug above and \`sort="metadata_modified desc"\`\n\n`;
@@ -395,19 +447,31 @@ export class BerlinOpenDataMCPServer {
       return { content: [{ type: 'text', text: responseText }] };
     } catch (error) {
       return {
-        content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }],
+        content: [
+          {
+            type: 'text',
+            text: `Error: ${error instanceof Error ? error.message : String(error)}`,
+          },
+        ],
         isError: true,
       };
     }
   }
 
-  private async handleGetFacets(params: z.infer<typeof GetFacetsSchema>): Promise<CallToolResult> {
+  private async handleGetFacets(
+    params: z.infer<typeof GetFacetsSchema>,
+  ): Promise<CallToolResult> {
     try {
       const { query, limit } = params;
 
       // Same query preparation as the search tools (synonyms, WAF-safe terms)
-      const processedQuery = query !== '*' ? this.queryProcessor.buildQuery(query) : query;
-      const facets = await this.api.getFacets(processedQuery, ['tags', 'organization', 'res_format', 'groups'], limit);
+      const processedQuery =
+        query !== '*' ? this.queryProcessor.buildQuery(query) : query;
+      const facets = await this.api.getFacets(
+        processedQuery,
+        ['tags', 'organization', 'res_format', 'groups'],
+        limit,
+      );
 
       let responseText = `# Facets for "${query}"\n\n`;
       responseText += `Use these values with \`search_datasets_filtered\` to narrow your search.\n\n`;
@@ -447,19 +511,28 @@ export class BerlinOpenDataMCPServer {
       return { content: [{ type: 'text', text: responseText }] };
     } catch (error) {
       return {
-        content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }],
+        content: [
+          {
+            type: 'text',
+            text: `Error: ${error instanceof Error ? error.message : String(error)}`,
+          },
+        ],
         isError: true,
       };
     }
   }
 
-  private async handleListTags(params: z.infer<typeof ListTagsSchema>): Promise<CallToolResult> {
+  private async handleListTags(
+    params: z.infer<typeof ListTagsSchema>,
+  ): Promise<CallToolResult> {
     try {
       const { query, limit } = params;
 
       const tags = await this.api.listTags(limit, query);
 
-      let responseText = query ? `# Tags matching "${query}"\n\n` : `# Available Tags (first ${limit})\n\n`;
+      let responseText = query
+        ? `# Tags matching "${query}"\n\n`
+        : `# Available Tags (first ${limit})\n\n`;
 
       if (tags.length === 0) {
         responseText += 'No tags found.\n';
@@ -471,13 +544,20 @@ export class BerlinOpenDataMCPServer {
       return { content: [{ type: 'text', text: responseText }] };
     } catch (error) {
       return {
-        content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }],
+        content: [
+          {
+            type: 'text',
+            text: `Error: ${error instanceof Error ? error.message : String(error)}`,
+          },
+        ],
         isError: true,
       };
     }
   }
 
-  private async handleGetDatasetDetails(params: z.infer<typeof GetDatasetDetailsSchema>): Promise<CallToolResult> {
+  private async handleGetDatasetDetails(
+    params: z.infer<typeof GetDatasetDetailsSchema>,
+  ): Promise<CallToolResult> {
     try {
       const { dataset_id } = params;
       const dataset = await this.api.getDataset(dataset_id);
@@ -490,7 +570,9 @@ export class BerlinOpenDataMCPServer {
       details += `**Organization**: ${dataset.organization?.title || 'Unknown'}\n`;
 
       if (dataset.metadata_modified) {
-        const lastUpdate = new Date(dataset.metadata_modified).toLocaleDateString('en-US', {
+        const lastUpdate = new Date(
+          dataset.metadata_modified,
+        ).toLocaleDateString('en-US', {
           year: 'numeric',
           month: 'long',
           day: 'numeric',
@@ -529,7 +611,8 @@ export class BerlinOpenDataMCPServer {
 
         details += `💡 **How to use**: You can download these resources directly from the URLs above, or use \`fetch_dataset_data\` with the Resource ID to download and analyze the data.\n`;
       } else {
-        details += 'No downloadable resources are available for this dataset.\n';
+        details +=
+          'No downloadable resources are available for this dataset.\n';
       }
 
       if (dataset.license_title || dataset.author || dataset.maintainer) {
@@ -548,13 +631,20 @@ export class BerlinOpenDataMCPServer {
       return { content: [{ type: 'text', text: details }] };
     } catch (error) {
       return {
-        content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }],
+        content: [
+          {
+            type: 'text',
+            text: `Error: ${error instanceof Error ? error.message : String(error)}`,
+          },
+        ],
         isError: true,
       };
     }
   }
 
-  private async handleListAllDatasets(params: z.infer<typeof ListAllDatasetsSchema>): Promise<CallToolResult> {
+  private async handleListAllDatasets(
+    params: z.infer<typeof ListAllDatasetsSchema>,
+  ): Promise<CallToolResult> {
     try {
       const { offset, limit } = params;
       const result = await this.api.listAllDatasets(offset, limit);
@@ -575,13 +665,20 @@ export class BerlinOpenDataMCPServer {
       return { content: [{ type: 'text', text: responseText }] };
     } catch (error) {
       return {
-        content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }],
+        content: [
+          {
+            type: 'text',
+            text: `Error: ${error instanceof Error ? error.message : String(error)}`,
+          },
+        ],
         isError: true,
       };
     }
   }
 
-  private async handleFetchDatasetData(params: z.infer<typeof FetchDatasetDataSchema>): Promise<CallToolResult> {
+  private async handleFetchDatasetData(
+    params: z.infer<typeof FetchDatasetDataSchema>,
+  ): Promise<CallToolResult> {
     try {
       const { dataset_id, resource_id, full_data } = params;
       const LARGE_DATASET_THRESHOLD = 1000;
@@ -615,11 +712,17 @@ export class BerlinOpenDataMCPServer {
       } else {
         const dataFormats = ['CSV', 'JSON', 'XLSX', 'XLS', 'XML', 'WMS', 'WFS'];
         resource =
-          dataset.resources.find((r) => dataFormats.includes(r.format?.toUpperCase())) || dataset.resources[0];
+          dataset.resources.find((r) =>
+            dataFormats.includes(r.format?.toUpperCase()),
+          ) || dataset.resources[0];
       }
 
       const formatUpper = resource.format?.toUpperCase() || '';
-      if (formatUpper === 'ZIP' || formatUpper.startsWith('ZIP:') || formatUpper.includes(':ZIP')) {
+      if (
+        formatUpper === 'ZIP' ||
+        formatUpper.startsWith('ZIP:') ||
+        formatUpper.includes(':ZIP')
+      ) {
         return {
           content: [
             {
@@ -630,7 +733,11 @@ export class BerlinOpenDataMCPServer {
         };
       }
 
-      let fetchedData = await this.dataFetcher.fetchResource(resource.url, resource.format, { fullData: false });
+      let fetchedData = await this.dataFetcher.fetchResource(
+        resource.url,
+        resource.format,
+        { fullData: false },
+      );
 
       if (fetchedData.error) {
         return {
@@ -663,7 +770,11 @@ export class BerlinOpenDataMCPServer {
       }
 
       if (full_data && isSampled) {
-        fetchedData = await this.dataFetcher.fetchResource(resource.url, resource.format, { fullData: true });
+        fetchedData = await this.dataFetcher.fetchResource(
+          resource.url,
+          resource.format,
+          { fullData: true },
+        );
         if (fetchedData.error) {
           return {
             content: [
@@ -680,19 +791,34 @@ export class BerlinOpenDataMCPServer {
         const lorInfo = this.lorLookup.hasLORColumns(fetchedData.columns);
         let enrichedRows = fetchedData.rows;
 
-        if (this.lorLookup.isLoaded() && (lorInfo.hasBEZ || lorInfo.hasRAUMID || lorInfo.hasLOR)) {
-          enrichedRows = fetchedData.rows.map((row) => this.lorLookup.enrichRow(row));
+        if (
+          this.lorLookup.isLoaded() &&
+          (lorInfo.hasBEZ || lorInfo.hasRAUMID || lorInfo.hasLOR)
+        ) {
+          enrichedRows = fetchedData.rows.map((row) =>
+            this.lorLookup.enrichRow(row),
+          );
         }
 
-        const GEOMETRY_COLS = new Set(['geometry_coordinates', 'geometry_type', 'geometry']);
-        const displayColumns = enrichedRows.length > 0 ? Object.keys(enrichedRows[0]) : fetchedData.columns;
+        const GEOMETRY_COLS = new Set([
+          'geometry_coordinates',
+          'geometry_type',
+          'geometry',
+        ]);
+        const displayColumns =
+          enrichedRows.length > 0
+            ? Object.keys(enrichedRows[0])
+            : fetchedData.columns;
         const sampledNote =
           isSampled && !full_data
             ? ` *(showing ${enrichedRows.length} of ${totalRows} — use \`full_data: true\` to fetch all)*`
             : '';
         responseText += `**Rows**: ${totalRows}${sampledNote} | **Columns (${displayColumns.length}):** ${displayColumns.join(', ')}\n\n`;
 
-        if (this.lorLookup.isLoaded() && (lorInfo.hasBEZ || lorInfo.hasRAUMID || lorInfo.hasLOR)) {
+        if (
+          this.lorLookup.isLoaded() &&
+          (lorInfo.hasBEZ || lorInfo.hasRAUMID || lorInfo.hasLOR)
+        ) {
           responseText += `**📍 LOR Enrichment:** Automatically enriched with Berlin administrative district names.\n`;
           if (lorInfo.hasBEZ || lorInfo.hasLOR)
             responseText += `- \`BEZIRK_NAME\`: Full bezirk name (e.g., "Marzahn-Hellersdorf")\n`;
@@ -714,7 +840,8 @@ export class BerlinOpenDataMCPServer {
         });
 
         if (attributeRows.length > 10) {
-          const attrCols = attributeRows.length > 0 ? Object.keys(attributeRows[0]) : [];
+          const attrCols =
+            attributeRows.length > 0 ? Object.keys(attributeRows[0]) : [];
           const distributions: Record<string, Record<string, number>> = {};
           for (const col of attrCols) {
             const counts: Record<string, number> = {};
@@ -741,7 +868,10 @@ export class BerlinOpenDataMCPServer {
         return { content: [{ type: 'text', text: responseText }] };
       }
 
-      const sample = this.dataSampler.generateSample(fetchedData.rows, fetchedData.columns);
+      const sample = this.dataSampler.generateSample(
+        fetchedData.rows,
+        fetchedData.columns,
+      );
 
       responseText += `Dataset has ${totalRows} rows. This is a **${sizeLabel} dataset** (${totalRows.toLocaleString()} rows).
 
@@ -771,13 +901,20 @@ ${JSON.stringify(sample.sampleRows, null, 2)}
       return { content: [{ type: 'text', text: responseText }] };
     } catch (error) {
       return {
-        content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }],
+        content: [
+          {
+            type: 'text',
+            text: `Error: ${error instanceof Error ? error.message : String(error)}`,
+          },
+        ],
         isError: true,
       };
     }
   }
 
-  private async handleAggregateDataset(params: z.infer<typeof AggregateDatasetSchema>): Promise<CallToolResult> {
+  private async handleAggregateDataset(
+    params: z.infer<typeof AggregateDatasetSchema>,
+  ): Promise<CallToolResult> {
     try {
       const {
         dataset_id,
@@ -792,7 +929,12 @@ ${JSON.stringify(sample.sampleRows, null, 2)}
       const dataset = await this.api.getDataset(dataset_id);
       if (!dataset.resources || dataset.resources.length === 0) {
         return {
-          content: [{ type: 'text', text: `❌ No resources available for dataset "${dataset_id}".` }],
+          content: [
+            {
+              type: 'text',
+              text: `❌ No resources available for dataset "${dataset_id}".`,
+            },
+          ],
         };
       }
 
@@ -801,17 +943,25 @@ ${JSON.stringify(sample.sampleRows, null, 2)}
         resource = dataset.resources.find((r) => r.id === resource_id);
         if (!resource) {
           return {
-            content: [{ type: 'text', text: `❌ Resource "${resource_id}" not found.` }],
+            content: [
+              { type: 'text', text: `❌ Resource "${resource_id}" not found.` },
+            ],
           };
         }
       } else {
         const dataFormats = ['CSV', 'JSON', 'XLSX', 'XLS', 'XML', 'WMS', 'WFS'];
         resource =
-          dataset.resources.find((r) => dataFormats.includes(r.format?.toUpperCase())) || dataset.resources[0];
+          dataset.resources.find((r) =>
+            dataFormats.includes(r.format?.toUpperCase()),
+          ) || dataset.resources[0];
       }
 
       const formatUpper = resource.format?.toUpperCase() || '';
-      if (formatUpper === 'ZIP' || formatUpper.startsWith('ZIP:') || formatUpper.includes(':ZIP')) {
+      if (
+        formatUpper === 'ZIP' ||
+        formatUpper.startsWith('ZIP:') ||
+        formatUpper.includes(':ZIP')
+      ) {
         return {
           content: [
             {
@@ -822,7 +972,11 @@ ${JSON.stringify(sample.sampleRows, null, 2)}
         };
       }
 
-      const fetchedData = await this.dataFetcher.fetchResource(resource.url, resource.format, { fullData: true });
+      const fetchedData = await this.dataFetcher.fetchResource(
+        resource.url,
+        resource.format,
+        { fullData: true },
+      );
       if (fetchedData.error) {
         return {
           content: [
@@ -834,10 +988,17 @@ ${JSON.stringify(sample.sampleRows, null, 2)}
         };
       }
 
-      const GEOMETRY_COLS = new Set(['geometry_coordinates', 'geometry_type', 'geometry']);
+      const GEOMETRY_COLS = new Set([
+        'geometry_coordinates',
+        'geometry_type',
+        'geometry',
+      ]);
       const lorInfo = this.lorLookup.hasLORColumns(fetchedData.columns);
       let rows = fetchedData.rows;
-      if (this.lorLookup.isLoaded() && (lorInfo.hasBEZ || lorInfo.hasRAUMID || lorInfo.hasLOR)) {
+      if (
+        this.lorLookup.isLoaded() &&
+        (lorInfo.hasBEZ || lorInfo.hasRAUMID || lorInfo.hasLOR)
+      ) {
         rows = rows.map((row) => this.lorLookup.enrichRow(row));
       }
 
@@ -855,7 +1016,10 @@ ${JSON.stringify(sample.sampleRows, null, 2)}
         return Number.isFinite(n) ? n : null;
       };
 
-      const matchesFilter = (row: Record<string, any>, filter: { column: string; op: string; value: any }): boolean => {
+      const matchesFilter = (
+        row: Record<string, any>,
+        filter: { column: string; op: string; value: any },
+      ): boolean => {
         const raw = row[filter.column];
         const rawStr = String(raw ?? '');
         const filterStr = String(filter.value ?? '');
@@ -870,23 +1034,35 @@ ${JSON.stringify(sample.sampleRows, null, 2)}
           case 'contains':
             return rawStr.toLowerCase().includes(filterStr.toLowerCase());
           case 'in': {
-            const values = Array.isArray(filter.value) ? filter.value.map((v: any) => String(v)) : [filterStr];
+            const values = Array.isArray(filter.value)
+              ? filter.value.map((v: any) => String(v))
+              : [filterStr];
             return values.includes(rawStr);
           }
           case 'gt':
-            return rawNum !== null && filterNum !== null ? rawNum > filterNum : rawStr > filterStr;
+            return rawNum !== null && filterNum !== null
+              ? rawNum > filterNum
+              : rawStr > filterStr;
           case 'gte':
-            return rawNum !== null && filterNum !== null ? rawNum >= filterNum : rawStr >= filterStr;
+            return rawNum !== null && filterNum !== null
+              ? rawNum >= filterNum
+              : rawStr >= filterStr;
           case 'lt':
-            return rawNum !== null && filterNum !== null ? rawNum < filterNum : rawStr < filterStr;
+            return rawNum !== null && filterNum !== null
+              ? rawNum < filterNum
+              : rawStr < filterStr;
           case 'lte':
-            return rawNum !== null && filterNum !== null ? rawNum <= filterNum : rawStr <= filterStr;
+            return rawNum !== null && filterNum !== null
+              ? rawNum <= filterNum
+              : rawStr <= filterStr;
           default:
             return false;
         }
       };
 
-      const filteredRows = rows.filter((row) => filters.every((f) => matchesFilter(row, f)));
+      const filteredRows = rows.filter((row) =>
+        filters.every((f) => matchesFilter(row, f)),
+      );
       const groupCols = group_by ?? [];
       const groupMap = new Map<string, any>();
       const metricName = (m: { op: string; column?: string; as?: string }) =>
@@ -894,7 +1070,9 @@ ${JSON.stringify(sample.sampleRows, null, 2)}
 
       const ensureGroup = (row: Record<string, any>) => {
         const groupKey =
-          groupCols.length > 0 ? JSON.stringify(groupCols.map((col) => row[col] ?? null)) : '__all__';
+          groupCols.length > 0
+            ? JSON.stringify(groupCols.map((col) => row[col] ?? null))
+            : '__all__';
 
         let agg = groupMap.get(groupKey);
         if (!agg) {
@@ -907,7 +1085,8 @@ ${JSON.stringify(sample.sampleRows, null, 2)}
               agg[name] = 0;
               if (m.op === 'avg') agg[`__avg_count_${name}`] = 0;
             } else if (m.op === 'min' || m.op === 'max') agg[name] = null;
-            else if (m.op === 'count_distinct') agg[`__distinct_${name}`] = new Set<string>();
+            else if (m.op === 'count_distinct')
+              agg[`__distinct_${name}`] = new Set<string>();
           }
           groupMap.set(groupKey, agg);
         }
@@ -934,10 +1113,12 @@ ${JSON.stringify(sample.sampleRows, null, 2)}
               }
               break;
             case 'min':
-              if (num !== null) agg[name] = agg[name] === null ? num : Math.min(agg[name], num);
+              if (num !== null)
+                agg[name] = agg[name] === null ? num : Math.min(agg[name], num);
               break;
             case 'max':
-              if (num !== null) agg[name] = agg[name] === null ? num : Math.max(agg[name], num);
+              if (num !== null)
+                agg[name] = agg[name] === null ? num : Math.max(agg[name], num);
               break;
             case 'count_distinct':
               agg[`__distinct_${name}`].add(String(value ?? ''));
@@ -966,13 +1147,15 @@ ${JSON.stringify(sample.sampleRows, null, 2)}
       if (sort.length > 0) {
         resultRows.sort((a, b) => {
           for (const s of sort) {
-            const dir = (s.direction || 'asc').toLowerCase() === 'desc' ? -1 : 1;
+            const dir =
+              (s.direction || 'asc').toLowerCase() === 'desc' ? -1 : 1;
             const av = a[s.column];
             const bv = b[s.column];
             if (av === bv) continue;
             if (av === null || av === undefined) return 1;
             if (bv === null || bv === undefined) return -1;
-            if (typeof av === 'number' && typeof bv === 'number') return (av - bv) * dir;
+            if (typeof av === 'number' && typeof bv === 'number')
+              return (av - bv) * dir;
             return String(av).localeCompare(String(bv)) * dir;
           }
           return 0;
@@ -1002,13 +1185,20 @@ ${JSON.stringify(sample.sampleRows, null, 2)}
       return { content: [{ type: 'text', text: responseText }] };
     } catch (error) {
       return {
-        content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }],
+        content: [
+          {
+            type: 'text',
+            text: `Error: ${error instanceof Error ? error.message : String(error)}`,
+          },
+        ],
         isError: true,
       };
     }
   }
 
-  private async handleDownloadDataset(params: z.infer<typeof DownloadDatasetSchema>): Promise<CallToolResult> {
+  private async handleDownloadDataset(
+    params: z.infer<typeof DownloadDatasetSchema>,
+  ): Promise<CallToolResult> {
     try {
       const { dataset_id, resource_id } = params;
 
@@ -1041,7 +1231,9 @@ ${JSON.stringify(sample.sampleRows, null, 2)}
       } else {
         const dataFormats = ['CSV', 'JSON', 'XLSX', 'XLS', 'XML', 'WMS', 'WFS'];
         resource =
-          dataset.resources.find((r) => dataFormats.includes(r.format?.toUpperCase())) || dataset.resources[0];
+          dataset.resources.find((r) =>
+            dataFormats.includes(r.format?.toUpperCase()),
+          ) || dataset.resources[0];
       }
 
       let directUrl = resource.url;
@@ -1062,7 +1254,12 @@ ${JSON.stringify(sample.sampleRows, null, 2)}
       };
     } catch (error) {
       return {
-        content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }],
+        content: [
+          {
+            type: 'text',
+            text: `Error: ${error instanceof Error ? error.message : String(error)}`,
+          },
+        ],
         isError: true,
       };
     }
@@ -1079,12 +1276,18 @@ ${JSON.stringify(sample.sampleRows, null, 2)}
 
       responseText += '\n💡 **Next steps**:\n';
       responseText += '- Use `list_all_datasets` to browse all datasets\n';
-      responseText += '- Use `search_berlin_datasets` to find specific topics\n';
+      responseText +=
+        '- Use `search_berlin_datasets` to find specific topics\n';
 
       return { content: [{ type: 'text', text: responseText }] };
     } catch (error) {
       return {
-        content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }],
+        content: [
+          {
+            type: 'text',
+            text: `Error: ${error instanceof Error ? error.message : String(error)}`,
+          },
+        ],
         isError: true,
       };
     }
@@ -1097,7 +1300,10 @@ ${JSON.stringify(sample.sampleRows, null, 2)}
   private wfsErrorResult(toolName: string, error: unknown): CallToolResult {
     console.error(`[${toolName}] WFS request failed:`, error);
     if (isClientSafeWFSError(error)) {
-      return { content: [{ type: 'text', text: `Error: ${error.message}` }], isError: true };
+      return {
+        content: [{ type: 'text', text: `Error: ${error.message}` }],
+        isError: true,
+      };
     }
     return {
       content: [
@@ -1110,12 +1316,16 @@ ${JSON.stringify(sample.sampleRows, null, 2)}
     };
   }
 
-  private async handleListGeoLayers(params: z.infer<typeof ListGeoLayersSchema>): Promise<CallToolResult> {
+  private async handleListGeoLayers(
+    params: z.infer<typeof ListGeoLayersSchema>,
+  ): Promise<CallToolResult> {
     try {
       const { dataset_id } = params;
 
       const dataset = await this.api.getDataset(dataset_id);
-      const wfsResource = dataset.resources?.find((r) => r.format?.toUpperCase() === 'WFS');
+      const wfsResource = dataset.resources?.find(
+        (r) => r.format?.toUpperCase() === 'WFS',
+      );
 
       if (!wfsResource || !wfsResource.url) {
         return {
@@ -1128,8 +1338,13 @@ ${JSON.stringify(sample.sampleRows, null, 2)}
         };
       }
 
-      const { baseUrl, preservedParams } = this.wfsClient.parseWFSUrl(wfsResource.url);
-      const capabilities = await this.wfsClient.getCapabilities(baseUrl, preservedParams);
+      const { baseUrl, preservedParams } = this.wfsClient.parseWFSUrl(
+        wfsResource.url,
+      );
+      const capabilities = await this.wfsClient.getCapabilities(
+        baseUrl,
+        preservedParams,
+      );
 
       // Keep non-WFS params (like energieatlas' nodeId), fetch_geo_features needs them
       const query = preservedParams.toString();
@@ -1145,7 +1360,11 @@ ${JSON.stringify(sample.sampleRows, null, 2)}
           responseText += `- **Abstract**: ${ft.abstract}\n`;
         }
 
-        const count = await this.wfsClient.getFeatureCount(baseUrl, ft.name, preservedParams);
+        const count = await this.wfsClient.getFeatureCount(
+          baseUrl,
+          ft.name,
+          preservedParams,
+        );
         responseText += `- **Feature Count**: ${count.toLocaleString()}\n\n`;
       }
 
@@ -1157,7 +1376,9 @@ ${JSON.stringify(sample.sampleRows, null, 2)}
     }
   }
 
-  private async handleFetchGeoFeatures(params: z.infer<typeof FetchGeoFeaturesSchema>): Promise<CallToolResult> {
+  private async handleFetchGeoFeatures(
+    params: z.infer<typeof FetchGeoFeaturesSchema>,
+  ): Promise<CallToolResult> {
     try {
       const { wfs_url, typename, limit, property_filter } = params;
 
@@ -1166,7 +1387,7 @@ ${JSON.stringify(sample.sampleRows, null, 2)}
         baseUrl,
         typename,
         { count: limit, cqlFilter: property_filter },
-        preservedParams
+        preservedParams,
       );
 
       let responseText = `# Geo Features: ${typename}\n\n`;

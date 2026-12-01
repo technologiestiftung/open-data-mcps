@@ -25,7 +25,9 @@ export class DataFetcher {
   private readonly useBrowserAutomation: boolean;
   private readonly wfsClient: WFSClient;
 
-  constructor(options: { useBrowserAutomation?: boolean; wfsClient?: WFSClient } = {}) {
+  constructor(
+    options: { useBrowserAutomation?: boolean; wfsClient?: WFSClient } = {},
+  ) {
     this.useBrowserAutomation = options.useBrowserAutomation !== false; // Default true
     this.wfsClient = options.wfsClient || new WFSClient();
   }
@@ -36,12 +38,18 @@ export class DataFetcher {
   }
 
   private shouldUseBrowser(url: string): boolean {
-    return this.useBrowserAutomation &&
-           this.needsBrowserFetch(url) &&
-           BrowserFetcher.isAvailable();
+    return (
+      this.useBrowserAutomation &&
+      this.needsBrowserFetch(url) &&
+      BrowserFetcher.isAvailable()
+    );
   }
 
-  async fetchResource(url: string, format: string, options?: { fullData?: boolean }): Promise<FetchedData> {
+  async fetchResource(
+    url: string,
+    format: string,
+    options?: { fullData?: boolean },
+  ): Promise<FetchedData> {
     // Check if this is a WFS service
     if (format.toUpperCase() === 'WFS' || WFSClient.isWFSUrl(url)) {
       return this.fetchWFS(url, options?.fullData ?? false);
@@ -57,7 +65,10 @@ export class DataFetcher {
     try {
       // Download the resource with timeout
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), this.REQUEST_TIMEOUT);
+      const timeoutId = setTimeout(
+        () => controller.abort(),
+        this.REQUEST_TIMEOUT,
+      );
 
       const response = await fetch(url, {
         signal: controller.signal,
@@ -75,17 +86,22 @@ export class DataFetcher {
       // Check content length
       const contentLength = response.headers.get('content-length');
       if (contentLength && parseInt(contentLength) > this.MAX_DOWNLOAD_SIZE) {
-        throw new Error(`File too large: ${contentLength} bytes (max: ${this.MAX_DOWNLOAD_SIZE})`);
+        throw new Error(
+          `File too large: ${contentLength} bytes (max: ${this.MAX_DOWNLOAD_SIZE})`,
+        );
       }
 
       const contentType = response.headers.get('content-type') || '';
 
       // Handle Excel files - need binary data
       const formatLower = format.toLowerCase();
-      if (formatLower === 'xls' || formatLower === 'xlsx' ||
-          contentType.includes('spreadsheet') ||
-          contentType.includes('excel') ||
-          contentType.includes('ms-excel')) {
+      if (
+        formatLower === 'xls' ||
+        formatLower === 'xlsx' ||
+        contentType.includes('spreadsheet') ||
+        contentType.includes('excel') ||
+        contentType.includes('ms-excel')
+      ) {
         const arrayBuffer = await response.arrayBuffer();
         return await this.parseExcel(Buffer.from(arrayBuffer), format);
       }
@@ -95,9 +111,14 @@ export class DataFetcher {
 
       // If we got HTML back for a direct file URL, try browser automation as a fallback
       const trimmed = text.trim().toLowerCase();
-      if ((trimmed.startsWith('<!doctype html') || trimmed.startsWith('<html')) &&
-          this.useBrowserAutomation && BrowserFetcher.isAvailable()) {
-        console.error('[DataFetcher] Direct fetch returned HTML, retrying with browser automation...');
+      if (
+        (trimmed.startsWith('<!doctype html') || trimmed.startsWith('<html')) &&
+        this.useBrowserAutomation &&
+        BrowserFetcher.isAvailable()
+      ) {
+        console.error(
+          '[DataFetcher] Direct fetch returned HTML, retrying with browser automation...',
+        );
         const browserResult = await this.fetchWithBrowser(url, format);
         if (browserResult) return browserResult;
       }
@@ -109,8 +130,12 @@ export class DataFetcher {
 
       if (error instanceof Error) {
         if (error.message.includes('timeout')) {
-          errorMessage = 'Download timeout - file may be too large or server is slow';
-        } else if (error.message.includes('ENOTFOUND') || error.message.includes('ECONNREFUSED')) {
+          errorMessage =
+            'Download timeout - file may be too large or server is slow';
+        } else if (
+          error.message.includes('ENOTFOUND') ||
+          error.message.includes('ECONNREFUSED')
+        ) {
           errorMessage = 'Could not connect to server - URL may be invalid';
         } else if (error.message.includes('Too large')) {
           errorMessage = error.message;
@@ -129,7 +154,11 @@ export class DataFetcher {
     }
   }
 
-  private parseData(text: string, format: string, contentType: string): FetchedData {
+  private parseData(
+    text: string,
+    format: string,
+    contentType: string,
+  ): FetchedData {
     const formatLower = format.toLowerCase();
 
     // Excel files should not reach here (handled as binary above)
@@ -144,8 +173,11 @@ export class DataFetcher {
     }
 
     // Try KML if format or content suggests it
-    if (formatLower === 'kml' || contentType.includes('kml') ||
-        text.trim().includes('<kml')) {
+    if (
+      formatLower === 'kml' ||
+      contentType.includes('kml') ||
+      text.trim().includes('<kml')
+    ) {
       return this.parseKML(text);
     }
 
@@ -155,7 +187,11 @@ export class DataFetcher {
     }
 
     // Try CSV - use papaparse for robust parsing
-    if (formatLower.includes('csv') || contentType.includes('csv') || contentType.includes('text')) {
+    if (
+      formatLower.includes('csv') ||
+      contentType.includes('csv') ||
+      contentType.includes('text')
+    ) {
       return this.parseCSV(text, format);
     }
 
@@ -189,7 +225,10 @@ export class DataFetcher {
       }
 
       // Extract columns from first row
-      const columns = rows.length > 0 && typeof rows[0] === 'object' ? Object.keys(rows[0]) : [];
+      const columns =
+        rows.length > 0 && typeof rows[0] === 'object'
+          ? Object.keys(rows[0])
+          : [];
 
       return {
         format: 'JSON',
@@ -219,9 +258,8 @@ export class DataFetcher {
   private parseGeoJSON(geojson: any): FetchedData {
     try {
       // Extract features array
-      const features = geojson.type === 'FeatureCollection'
-        ? geojson.features
-        : [geojson]; // Single Feature
+      const features =
+        geojson.type === 'FeatureCollection' ? geojson.features : [geojson]; // Single Feature
 
       if (!Array.isArray(features) || features.length === 0) {
         return {
@@ -244,7 +282,7 @@ export class DataFetcher {
 
         // Add properties as columns
         if (feature.properties && typeof feature.properties === 'object') {
-          Object.keys(feature.properties).forEach(key => {
+          Object.keys(feature.properties).forEach((key) => {
             row[key] = feature.properties[key];
             columnSet.add(key);
           });
@@ -257,7 +295,9 @@ export class DataFetcher {
 
           // Store coordinates as JSON string
           if (feature.geometry.coordinates) {
-            row['geometry_coordinates'] = JSON.stringify(feature.geometry.coordinates);
+            row['geometry_coordinates'] = JSON.stringify(
+              feature.geometry.coordinates,
+            );
             columnSet.add('geometry_coordinates');
           }
         }
@@ -320,7 +360,6 @@ export class DataFetcher {
         format: 'KML',
         originalGeoJSON: geojson, // Preserve GeoJSON for proper downloads
       };
-
     } catch (error) {
       return {
         format: 'KML',
@@ -368,8 +407,10 @@ export class DataFetcher {
     try {
       // Check if we got HTML instead of CSV
       const trimmedText = text.trim();
-      if (trimmedText.toLowerCase().startsWith('<!doctype html') ||
-          trimmedText.toLowerCase().startsWith('<html')) {
+      if (
+        trimmedText.toLowerCase().startsWith('<!doctype html') ||
+        trimmedText.toLowerCase().startsWith('<html')
+      ) {
         const hasPuppeteer = BrowserFetcher.isAvailable();
         const errorMsg = hasPuppeteer
           ? 'Server returned HTML instead of CSV. Browser automation failed to download the file. The resource may not be accessible programmatically.'
@@ -406,7 +447,8 @@ export class DataFetcher {
           rows: [],
           totalRows: 0,
           columns: [],
-          error: 'CSV parsing produced no valid data. The file may be malformed or in an unexpected format.',
+          error:
+            'CSV parsing produced no valid data. The file may be malformed or in an unexpected format.',
         };
       }
 
@@ -427,7 +469,10 @@ export class DataFetcher {
     }
   }
 
-  private async parseExcel(buffer: Buffer, format: string): Promise<FetchedData> {
+  private async parseExcel(
+    buffer: Buffer,
+    format: string,
+  ): Promise<FetchedData> {
     try {
       let workbook;
       try {
@@ -449,7 +494,8 @@ export class DataFetcher {
             rows: [],
             totalRows: 0,
             columns: [],
-            error: 'Could not parse Excel file — old .xls binary format is not supported. Please use the CSV version of this dataset if available.',
+            error:
+              'Could not parse Excel file — old .xls binary format is not supported. Please use the CSV version of this dataset if available.',
           };
         }
         return {
@@ -473,9 +519,11 @@ export class DataFetcher {
 
       const sheetName = workbook.SheetNames[0];
       const worksheet = workbook.Sheets[sheetName];
-      
-      const data = XLSX.utils.sheet_to_json(worksheet, { header: 1 }) as any[][];
-      
+
+      const data = XLSX.utils.sheet_to_json(worksheet, {
+        header: 1,
+      }) as any[][];
+
       if (!data || data.length === 0) {
         return {
           format,
@@ -486,8 +534,8 @@ export class DataFetcher {
         };
       }
 
-      const headers = data[0].map(h => String(h ?? ''));
-      
+      const headers = data[0].map((h) => String(h ?? ''));
+
       if (headers.length === 0) {
         return {
           format,
@@ -536,7 +584,10 @@ export class DataFetcher {
     }
   }
 
-  private async fetchWithBrowser(url: string, format: string): Promise<FetchedData | null> {
+  private async fetchWithBrowser(
+    url: string,
+    format: string,
+  ): Promise<FetchedData | null> {
     try {
       const fetcher = new BrowserFetcher();
       const result = await fetcher.fetchWithBrowser(url);
@@ -570,7 +621,10 @@ export class DataFetcher {
 
       // Get capabilities to discover feature types (with preserved params)
       console.error('[DataFetcher] Getting WFS capabilities...');
-      const capabilities = await wfsClient.getCapabilities(baseUrl, preservedParams);
+      const capabilities = await wfsClient.getCapabilities(
+        baseUrl,
+        preservedParams,
+      );
 
       if (capabilities.featureTypes.length === 0) {
         return {
@@ -584,10 +638,16 @@ export class DataFetcher {
 
       // Use first feature type (most Berlin WFS services have only one)
       const featureType = capabilities.featureTypes[0];
-      console.error(`[DataFetcher] Fetching features from type: ${featureType.name}`);
+      console.error(
+        `[DataFetcher] Fetching features from type: ${featureType.name}`,
+      );
 
       // Get total feature count (with preserved params)
-      const totalCount = await wfsClient.getFeatureCount(baseUrl, featureType.name, preservedParams);
+      const totalCount = await wfsClient.getFeatureCount(
+        baseUrl,
+        featureType.name,
+        preservedParams,
+      );
       console.error(`[DataFetcher] Total features available: ${totalCount}`);
 
       let allFeatures: any[] = [];
@@ -600,13 +660,15 @@ export class DataFetcher {
         let startIndex = 0;
 
         while (startIndex < featuresToFetch) {
-          console.error(`[DataFetcher] Fetching features ${startIndex} to ${Math.min(startIndex + batchSize, featuresToFetch)}...`);
+          console.error(
+            `[DataFetcher] Fetching features ${startIndex} to ${Math.min(startIndex + batchSize, featuresToFetch)}...`,
+          );
 
           const batch = await wfsClient.getFeatures(
             baseUrl,
             featureType.name,
             { count: batchSize, startIndex },
-            preservedParams
+            preservedParams,
           );
 
           allFeatures = allFeatures.concat(batch.features);
@@ -618,39 +680,49 @@ export class DataFetcher {
           }
         }
 
-        console.error(`[DataFetcher] Received ${allFeatures.length} features (limit: ${maxDownloadFeatures})`);
+        console.error(
+          `[DataFetcher] Received ${allFeatures.length} features (limit: ${maxDownloadFeatures})`,
+        );
       } else if (totalCount <= 500) {
         // For small datasets in analysis mode, fetch all features
-        console.error(`[DataFetcher] Small dataset (${totalCount} features), fetching all...`);
+        console.error(
+          `[DataFetcher] Small dataset (${totalCount} features), fetching all...`,
+        );
 
         const features = await wfsClient.getFeatures(
           baseUrl,
           featureType.name,
           { count: totalCount, startIndex: 0 },
-          preservedParams
+          preservedParams,
         );
 
         allFeatures = features.features;
-        console.error(`[DataFetcher] Received ${allFeatures.length} total features`);
+        console.error(
+          `[DataFetcher] Received ${allFeatures.length} total features`,
+        );
       } else {
         // Large dataset with known count — fetch a representative sample
-        console.error(`[DataFetcher] Large dataset (${totalCount} features), fetching sample of 10...`);
+        console.error(
+          `[DataFetcher] Large dataset (${totalCount} features), fetching sample of 10...`,
+        );
 
         const sample = await wfsClient.getFeatures(
           baseUrl,
           featureType.name,
           { count: 10, startIndex: 0 },
-          preservedParams
+          preservedParams,
         );
 
         allFeatures = sample.features;
-        console.error(`[DataFetcher] Received ${allFeatures.length} sample features`);
+        console.error(
+          `[DataFetcher] Received ${allFeatures.length} sample features`,
+        );
       }
 
       // Create combined GeoJSON
       const geojson: any = {
         type: 'FeatureCollection',
-        features: allFeatures
+        features: allFeatures,
       };
 
       // Use existing GeoJSON parser to convert to tabular format
