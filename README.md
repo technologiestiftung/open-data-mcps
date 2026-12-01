@@ -77,7 +77,10 @@ are supplied per tool call, not as server configuration.
 
 ### Continuous integration
 
-Pull requests and pushes to `main` run the application builds and regular tests.
+Pull requests, pushes to `main`, and Git tags run the application builds, regular
+tests, and both production Docker builds. The `Docker builds` check fails if either
+image fails to build. Repository maintainers can require this check for merging;
+the workflow does not configure branch protection.
 The live Berlin API tests run in a separate, non-blocking job because they depend
 on the portal's availability and firewall. No Datawrapper credentials are needed,
 and the tests do not create live charts.
@@ -100,6 +103,21 @@ gh actions-lock --verify
 ```
 
 ### Containers
+
+CI builds both images for Linux AMD64. Pull requests never publish images. After
+tests, action-lock verification, and both image builds succeed, pushes to `main`
+or Git tags publish to:
+
+- `ghcr.io/<repository-owner>/berlin-open-data-mcp`
+- `ghcr.io/<repository-owner>/datawrapper-mcp`
+
+The namespace follows the repository owner, so forks and the upstream repository
+publish to their own GHCR packages. Main pushes publish `main`, `latest`, and
+`sha-<full-commit>` tags. Git tags publish their Docker-normalized name and
+`sha-<full-commit>` without moving `latest`. Git tags named `main`, `latest`, or
+starting with `sha-` are reserved and rejected. Publishing reuses the successful
+builds' GitHub Actions caches and authenticates with `GITHUB_TOKEN`; no registry
+credentials are supplied to pull-request builds.
 
 Build each service with the repository root as the Docker build context:
 

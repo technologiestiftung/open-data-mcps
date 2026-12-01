@@ -1,13 +1,15 @@
-# ABOUTME: Builds and tests both MCP applications on pull requests and main pushes.
-# ABOUTME: Verifies action locks and runs live Berlin API tests independently.
+# ABOUTME: Tests applications and builds production images on pull requests and pushes.
+# ABOUTME: Publishes verified images on main and Git tags, with live API tests independent.
 
-name: Tests
+name: CI
 
 on:
   pull_request:
   push:
     branches:
       - main
+    tags:
+      - '*'
 
 permissions:
   contents: read
@@ -62,3 +64,93 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Run live Berlin API tests
         run: pnpm --filter berlin-opendata-mcp-server run test:integration
+
+  docker:
+    name: Docker (${{ matrix.app }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [berlin-open-data-mcp, datawrapper-mcp]
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@v4.4.1
+      - name: Build production image
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: .
+          file: apps/${{ matrix.app }}/Dockerfile
+          platforms: linux/amd64
+          push: false
+          cache-from: type=gha,scope=${{ matrix.app }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.app }}
+
+  docker-gate:
+    name: Docker builds
+    needs: docker
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every image build to succeed
+        env:
+          RESULT: ${{ needs.docker.result }}
+        run: test "$RESULT" = success
+
+  publish:
+    name: Publish (${{ matrix.app }})
+    needs: [lockfile, test, docker-gate]
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [berlin-open-data-mcp, datawrapper-mcp]
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@v4.4.1
+      - name: Resolve registry namespace
+        id: registry
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == tag && ( "$GITHUB_REF_NAME" == main || "$GITHUB_REF_NAME" == latest || "$GITHUB_REF_NAME" == sha-* ) ]]; then
+            echo "::error::Git tag conflicts with reserved image tags"
+            exit 1
+          fi
+          echo "namespace=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+      - name: Prepare image tags and labels
+        id: metadata
+        uses: docker/metadata-action@v6.2.0
+        with:
+          images: ghcr.io/${{ steps.registry.outputs.namespace }}/${{ matrix.app }}
+          flavor: latest=false
+          tags: |
+            type=raw,value=main,enable=${{ github.ref == 'refs/heads/main' }}
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+            type=ref,event=tag
+            type=sha,prefix=sha-,format=long
+      - name: Authenticate to GHCR
+        uses: docker/login-action@v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish verified image
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: .
+          file: apps/${{ matrix.app }}/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.metadata.outputs.tags }}
+          labels: ${{ steps.metadata.outputs.labels }}
+          annotations: ${{ steps.metadata.outputs.annotations }}
+          cache-from: type=gha,scope=${{ matrix.app }}
