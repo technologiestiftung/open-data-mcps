@@ -118,7 +118,7 @@ Connect from [Le Chat](https://chat.mistral.ai/) using Custom MCP Connectors:
 4. Click **Connect** to save
 5. Open a new chat, click **+**, then **Connectors**, and enable the connectors you want to use
 
-![Mistral Connector Picking GIF](media/choose-connectors.gif)
+![Mistral Connector Picking GIF](docs/media/choose-connectors.gif)
 
 ### ChatGPT 
 
@@ -139,7 +139,7 @@ Connect from [Le Chat](https://chat.mistral.ai/) using Custom MCP Connectors:
 5. Check the confirmation box, then click **Create**
 6. In a new chat, click **+** → **More** and select the app you want to use
 
-![ChatGPT MCP App Creation](media/create-mcp-chatgpt-app.gif)
+![ChatGPT MCP App Creation](docs/media/create-mcp-chatgpt-app.gif)
 
 ❗Make sure you activate the MCP for every new session.
 
@@ -343,7 +343,7 @@ Add to your User Settings or `.vscode/settings.json`:
     
     *Need help choosing?* Ask: *“What’s the best chart for my data?”*
     
-    ![Chart Recommendation](media/chart-recommendation.gif)
+    ![Chart Recommendation](docs/media/chart-recommendation.gif)
     
 - Why can’t I access datawrapper?
     
