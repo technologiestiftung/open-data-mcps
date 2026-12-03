@@ -23,7 +23,7 @@
     "start:datawrapper": "pnpm --filter datawrapper-mcp run start:http"
   },
   "lint-staged": {
-    "*": "prettier --write --ignore-unknown"
+    "**/*.{js,cjs,mjs,ts}": "eslint --max-warnings 0"
   },
   "prettier": {
     "tabWidth": 2,

@@ -72,7 +72,6 @@ The server implements the MCP protocol and provides these tools:
 ### Workflow Examples
 
 **Explore the portal:**
-
 ```
 User: "What's available in the Berlin Open Data Portal?"
 → Uses get_portal_stats
@@ -80,7 +79,6 @@ User: "What's available in the Berlin Open Data Portal?"
 ```
 
 **Find and analyze data:**
-
 ```
 User: "Wie viele Einwohner hat jeder Bezirk?"
 → Uses search_berlin_datasets for population data
@@ -89,7 +87,6 @@ User: "Wie viele Einwohner hat jeder Bezirk?"
 ```
 
 **Discover and fetch geodata (WFS):**
-
 ```
 User: "Show me all drinking fountains in Mitte"
 → Uses search_berlin_datasets for "drinking fountains"
@@ -99,7 +96,6 @@ User: "Show me all drinking fountains in Mitte"
 ```
 
 **Download data for local use:**
-
 ```
 User: "Lade die Zugriffsstatistik herunter" / "Download the traffic data"
 → Uses search_berlin_datasets to find dataset
@@ -117,7 +113,6 @@ The server supports server-side aggregations to enable analysis of large dataset
 4. Returns only the aggregated result rows to the client.
 
 **Example patterns:**
-
 - Sum population by district
 - Count number of schools per neighborhood
 - Find the latest measurement value across all stations
@@ -130,30 +125,26 @@ root `.env`; production runtimes must supply environment variables directly.
 Set `PORT` to override the default HTTP port of 3000.
 
 **Stdio mode** (for Claude Desktop integration):
-
 ```bash
 mise exec -- pnpm start
 ```
 
 **HTTP mode** (for remote access):
-
 ```bash
 mise exec -- pnpm run start:http
 ```
 
 The HTTP server exposes:
-
 - `/mcp` - MCP endpoint (Streamable HTTP transport)
 - `/health` - Health check endpoint
 
-**Deployed instance**:
+**Deployed instance**: 
 
 ## Geodata Support
 
 The server automatically handles geospatial data formats, converting them to tabular format for easy analysis:
 
 **Supported Formats:**
-
 - **GeoJSON**: JSON-based vector data (may be tagged as JSON, GeoJSON, or GEOJSON-Datei) - 39 datasets
 - **KML**: Keyhole Markup Language from Google Earth - 39 datasets
 - **WFS**: Web Feature Service (OGC standard) - 596 datasets hosted on gdi.berlin.de
@@ -162,7 +153,6 @@ The server automatically handles geospatial data formats, converting them to tab
   - Supports pagination for large datasets
 
 **How It Works:**
-
 - Each geographic feature becomes a table row
 - Feature properties become regular columns
 - Geometry is stored in special columns:
@@ -174,17 +164,15 @@ The server automatically handles geospatial data formats, converting them to tab
 **Example:**
 
 A GeoJSON with drinking fountains:
-
 ```json
 {
   "type": "Feature",
-  "geometry": { "type": "Point", "coordinates": [13.4, 52.5] },
-  "properties": { "name": "Trinkbrunnen", "category": "public" }
+  "geometry": {"type": "Point", "coordinates": [13.4, 52.5]},
+  "properties": {"name": "Trinkbrunnen", "category": "public"}
 }
 ```
 
 Becomes a table row:
-
 ```
 name: "Trinkbrunnen"
 category: "public"
@@ -218,7 +206,6 @@ The server uses a **three-tier search strategy** for optimal relevance:
 ## API Integration
 
 Connects to Berlin's open data portal at `daten.berlin.de` using the CKAN API:
-
 - Package search and filtering
 - Dataset metadata retrieval
 - Tag and organization browsing
@@ -229,13 +216,11 @@ Connects to Berlin's open data portal at `daten.berlin.de` using the CKAN API:
 The server works with any MCP-compatible client, but client behaviors vary:
 
 ### Claude.ai (Recommended)
-
 - Passes user queries directly to search tools
 - Maintains stable interaction with MCP tools
 - Best results for data discovery and analysis
 
 ### Le Chat (Mistral)
-
 - May reformulate queries before passing to tools
 - Examples observed:
   - User: "Wie viele Einwohner hat Berlin?" → Tool receives: "Bevölkerungszahl Berliner Bezirke aktuell"
@@ -244,7 +229,6 @@ The server works with any MCP-compatible client, but client behaviors vary:
 - The server includes synonym expansion (e.g., "Bevölkerungszahl" → "Einwohnerinnen") to mitigate this
 
 ### Claude Desktop
-
 - Direct MCP integration via stdio
 - Reliable query passthrough
 - See [Claude Desktop Setup Guide](docs/CLAUDE_DESKTOP_SETUP.md)
@@ -265,7 +249,6 @@ mise exec -- pnpm run build  # Production build
 The server uses a pre-generated vocabulary mapping to expand search queries. This mapping is based on the actual content of the Berlin Open Data Portal. When new datasets are added to the portal, the expansion list should be regenerated to include the new vocabulary.
 
 **When to regenerate:**
-
 - Monthly, or when deploying updates
 - When new datasets are added to the portal
 - When users report that certain search terms don't find expected datasets
@@ -285,9 +268,9 @@ For common user terms that don't appear in portal metadata (e.g., English terms 
 
 ```typescript
 const SEED_MAPPINGS: Record<string, string[]> = {
-  miete: ['mietspiegel'],
-  wohnung: ['wohnen', 'wohn'],
-  apartment: ['wohnen', 'wohn'], // English support
+  'miete': ['mietspiegel'],
+  'wohnung': ['wohnen', 'wohn'],
+  'apartment': ['wohnen', 'wohn'],  // English support
   // ... add new mappings here
 };
 ```

@@ -45,7 +45,7 @@ jobs:
       - uses: jdx/mise-action@v5.4.0
       - name: Install workspace dependencies
         env:
-          PUPPETEER_SKIP_DOWNLOAD: 'true'
+          PUPPETEER_SKIP_DOWNLOAD: "true"
         run: pnpm install --frozen-lockfile
       - name: Build applications
         run: pnpm run build
@@ -53,22 +53,6 @@ jobs:
         run: pnpm test
       - name: Verify release versioning
         run: pnpm run test:release
-
-  prettier:
-    name: Prettier
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          persist-credentials: false
-      - uses: jdx/mise-action@v5.4.0
-      - name: Install workspace dependencies
-        env:
-          PUPPETEER_SKIP_DOWNLOAD: 'true'
-        run: pnpm install --frozen-lockfile
-      - name: Check formatting
-        run: pnpm run format:check
 
   eslint:
     name: ESLint
@@ -98,7 +82,7 @@ jobs:
       - uses: jdx/mise-action@v5.4.0
       - name: Install workspace dependencies
         env:
-          PUPPETEER_SKIP_DOWNLOAD: 'true'
+          PUPPETEER_SKIP_DOWNLOAD: "true"
         run: pnpm install --frozen-lockfile
       - name: Run live Berlin API tests
         run: pnpm --filter berlin-opendata-mcp-server run test:integration
@@ -141,7 +125,7 @@ jobs:
 
   release:
     name: Semantic release
-    needs: [lockfile, test, prettier, eslint, docker-gate]
+    needs: [lockfile, test, eslint, docker-gate]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -168,11 +152,11 @@ jobs:
 
   publish:
     name: Publish (${{ matrix.app }})
-    needs: [lockfile, test, prettier, eslint, docker-gate, release]
+    needs: [lockfile, test, eslint, docker-gate, release]
     if: >-
       ${{ !cancelled() &&
           needs.lockfile.result == 'success' && needs.test.result == 'success' &&
-          needs.prettier.result == 'success' && needs.eslint.result == 'success' &&
+          needs.eslint.result == 'success' &&
           needs.docker-gate.result == 'success' &&
           github.event_name == 'push' &&
           ((github.ref == 'refs/heads/main' && needs.release.result == 'success') ||

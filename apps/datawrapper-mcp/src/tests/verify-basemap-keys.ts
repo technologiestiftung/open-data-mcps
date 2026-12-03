@@ -14,50 +14,23 @@ if (!API_TOKEN) {
 const client = axios.create({
   baseURL: 'https://api.datawrapper.de/v3',
   headers: {
-    Authorization: `Bearer ${API_TOKEN}`,
-    'Content-Type': 'application/json',
-  },
+    'Authorization': `Bearer ${API_TOKEN}`,
+    'Content-Type': 'application/json'
+  }
 });
 
 // Basemaps we want to use and their key attributes
 const BASEMAPS = [
-  {
-    id: 'berlin-boroughs',
-    nameKey: 'Gemeinde_n',
-    codeKey: 'Gemeinde_s',
-    lorColumn: 'BEZ',
-    lorIdColumn: 'BEZ_ID',
-  },
-  {
-    id: 'berlin-prognoseraume-2021',
-    nameKey: 'PGR_NAME',
-    codeKey: 'PGR_ID',
-    lorColumn: 'PGR',
-    lorIdColumn: 'PGR_ID',
-  },
-  {
-    id: 'berlin-bezreg-2021',
-    nameKey: 'BZR_NAME',
-    codeKey: 'BZR_ID',
-    lorColumn: 'BZR',
-    lorIdColumn: 'BZR_ID',
-  },
-  {
-    id: 'berlin-planungsraeume-2021',
-    nameKey: 'PLR_NAME',
-    codeKey: 'PLR_ID',
-    lorColumn: 'PLR',
-    lorIdColumn: 'PLR_ID',
-  },
+  { id: 'berlin-boroughs', nameKey: 'Gemeinde_n', codeKey: 'Gemeinde_s', lorColumn: 'BEZ', lorIdColumn: 'BEZ_ID' },
+  { id: 'berlin-prognoseraume-2021', nameKey: 'PGR_NAME', codeKey: 'PGR_ID', lorColumn: 'PGR', lorIdColumn: 'PGR_ID' },
+  { id: 'berlin-bezreg-2021', nameKey: 'BZR_NAME', codeKey: 'BZR_ID', lorColumn: 'BZR', lorIdColumn: 'BZR_ID' },
+  { id: 'berlin-planungsraeume-2021', nameKey: 'PLR_NAME', codeKey: 'PLR_ID', lorColumn: 'PLR', lorIdColumn: 'PLR_ID' },
 ];
 
 // Whether to test IDs instead of names
 const TEST_IDS = true;
 
-async function getBasemapKeys(
-  basemapId: string,
-  keyName: string,
-): Promise<string[]> {
+async function getBasemapKeys(basemapId: string, keyName: string): Promise<string[]> {
   try {
     const response = await client.get(`/basemaps/${basemapId}/${keyName}`);
     const data = response.data;
@@ -81,11 +54,7 @@ async function getBasemapKeys(
       // Return all values if it's a flat object
       return Object.values(data).map(String);
     }
-    console.log(
-      `  Unexpected response format for ${basemapId}/${keyName}:`,
-      typeof data,
-      data,
-    );
+    console.log(`  Unexpected response format for ${basemapId}/${keyName}:`, typeof data, data);
     return [];
   } catch (error: any) {
     console.error(`Error fetching ${basemapId}/${keyName}:`, error.message);
@@ -112,16 +81,7 @@ function loadLORData(): Map<string, Set<string>> {
 
   // Create sets for each column we care about
   const columnSets = new Map<string, Set<string>>();
-  for (const col of [
-    'BEZ',
-    'BEZ_ID',
-    'PGR',
-    'PGR_ID',
-    'BZR',
-    'BZR_ID',
-    'PLR',
-    'PLR_ID',
-  ]) {
+  for (const col of ['BEZ', 'BEZ_ID', 'PGR', 'PGR_ID', 'BZR', 'BZR_ID', 'PLR', 'PLR_ID']) {
     columnSets.set(col, new Set<string>());
   }
 
@@ -142,10 +102,7 @@ function loadLORData(): Map<string, Set<string>> {
   return columnSets;
 }
 
-async function verifyBasemap(
-  basemap: (typeof BASEMAPS)[0],
-  lorData: Map<string, Set<string>>,
-) {
+async function verifyBasemap(basemap: typeof BASEMAPS[0], lorData: Map<string, Set<string>>) {
   console.log(`\n${'='.repeat(60)}`);
   console.log(`Basemap: ${basemap.id}`);
   console.log('='.repeat(60));
@@ -161,9 +118,7 @@ async function verifyBasemap(
 
   // Get LOR values
   const lorNames = lorData.get(lorCol) || new Set();
-  console.log(
-    `  Found ${lorNames.size} unique values in LOR file (column: ${lorCol})`,
-  );
+  console.log(`  Found ${lorNames.size} unique values in LOR file (column: ${lorCol})`);
 
   if (dwNames.length === 0) {
     console.log(`  ⚠️ Could not fetch Datawrapper values`);
@@ -173,7 +128,7 @@ async function verifyBasemap(
       totalDW: 0,
       totalLOR: lorNames.size,
       onlyInDW: [],
-      onlyInLOR: [...lorNames],
+      onlyInLOR: [...lorNames]
     };
   }
 
@@ -181,9 +136,9 @@ async function verifyBasemap(
   const dwNameSet = new Set(dwNames);
   const lorNameSet = lorNames;
 
-  const inBothNames = [...dwNameSet].filter((n) => lorNameSet.has(n));
-  const onlyInDW = [...dwNameSet].filter((n) => !lorNameSet.has(n));
-  const onlyInLOR = [...lorNameSet].filter((n) => !dwNameSet.has(n));
+  const inBothNames = [...dwNameSet].filter(n => lorNameSet.has(n));
+  const onlyInDW = [...dwNameSet].filter(n => !lorNameSet.has(n));
+  const onlyInLOR = [...lorNameSet].filter(n => !dwNameSet.has(n));
 
   console.log(`\n  NAME COMPARISON:`);
   console.log(`    Matching: ${inBothNames.length}`);
@@ -228,7 +183,7 @@ async function verifyBasemap(
     totalDW: dwNames.length,
     totalLOR: lorNames.size,
     onlyInDW,
-    onlyInLOR,
+    onlyInLOR
   };
 }
 
@@ -256,15 +211,9 @@ async function main() {
   console.log('='.repeat(60));
 
   for (const r of results) {
-    const status =
-      r.onlyInDW.length === 0 && r.onlyInLOR.length === 0
-        ? '✅'
-        : r.matchingNames > 0
-          ? '⚠️'
-          : '❌';
-    console.log(
-      `${status} ${r.basemap}: ${r.matchingNames}/${r.totalDW} DW values matched, ${r.totalLOR} LOR values`,
-    );
+    const status = r.onlyInDW.length === 0 && r.onlyInLOR.length === 0 ? '✅' :
+                   r.matchingNames > 0 ? '⚠️' : '❌';
+    console.log(`${status} ${r.basemap}: ${r.matchingNames}/${r.totalDW} DW values matched, ${r.totalLOR} LOR values`);
   }
 }
 

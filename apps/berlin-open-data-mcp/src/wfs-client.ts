@@ -28,9 +28,7 @@ export const ALLOWED_WFS_HOSTS = ['gdi.berlin.de', 'energieatlas.berlin.de'];
 
 export class WFSUrlNotAllowedError extends Error {
   constructor() {
-    super(
-      `WFS URL not allowed. Only https URLs on these hosts are supported: ${ALLOWED_WFS_HOSTS.join(', ')}`,
-    );
+    super(`WFS URL not allowed. Only https URLs on these hosts are supported: ${ALLOWED_WFS_HOSTS.join(', ')}`);
     this.name = 'WFSUrlNotAllowedError';
   }
 }
@@ -51,9 +49,7 @@ export class WFSServiceError extends Error {
  * should only be logged.
  */
 export function isClientSafeWFSError(error: unknown): error is Error {
-  return (
-    error instanceof WFSUrlNotAllowedError || error instanceof WFSServiceError
-  );
+  return error instanceof WFSUrlNotAllowedError || error instanceof WFSServiceError;
 }
 
 /**
@@ -115,21 +111,17 @@ export class WFSClient {
   private toServiceError(error: unknown, requestType: string): Error {
     if (axios.isAxiosError(error)) {
       if (error.code === 'ECONNABORTED') {
-        return new WFSServiceError(
-          `${requestType} request timeout - WFS service may be slow or unavailable`,
-        );
+        return new WFSServiceError(`${requestType} request timeout - WFS service may be slow or unavailable`);
       }
       if (error.response) {
         const exceptionText = extractOGCExceptionText(error.response.data);
         return new WFSServiceError(
-          `${requestType} failed with HTTP ${error.response.status}${exceptionText ? `: ${exceptionText}` : ''}`,
+          `${requestType} failed with HTTP ${error.response.status}${exceptionText ? `: ${exceptionText}` : ''}`
         );
       }
       return new Error(`Network error: ${error.message}`);
     }
-    return error instanceof Error
-      ? error
-      : new Error(`Unknown error during ${requestType} request`);
+    return error instanceof Error ? error : new Error(`Unknown error during ${requestType} request`);
   }
 
   /**
@@ -137,19 +129,14 @@ export class WFSClient {
    * gdi.berlin.de only application/json.
    */
   private getFeatureOutputFormat(url: URL): string {
-    return url.hostname === 'energieatlas.berlin.de'
-      ? 'application/geo+json'
-      : 'application/json';
+    return url.hostname === 'energieatlas.berlin.de' ? 'application/geo+json' : 'application/json';
   }
 
   /**
    * Parse WFS URL to extract base service URL and preserve non-WFS parameters
    * Preserves parameters like nodeId while stripping WFS-specific params
    */
-  parseWFSUrl(url: string): {
-    baseUrl: string;
-    preservedParams: URLSearchParams;
-  } {
+  parseWFSUrl(url: string): { baseUrl: string; preservedParams: URLSearchParams } {
     if (!isAllowedWFSUrl(url)) {
       throw new WFSUrlNotAllowedError();
     }
@@ -191,10 +178,7 @@ export class WFSClient {
   /**
    * Execute GetCapabilities request to discover available feature types
    */
-  async getCapabilities(
-    baseUrl: string,
-    preservedParams?: URLSearchParams,
-  ): Promise<WFSCapabilities> {
+  async getCapabilities(baseUrl: string, preservedParams?: URLSearchParams): Promise<WFSCapabilities> {
     const url = new URL(baseUrl);
 
     // Add preserved params first (like nodeId)
@@ -234,10 +218,7 @@ export class WFSClient {
 
     // Extract feature types (try with namespace first, then without)
     const featureTypes: WFSCapabilities['featureTypes'] = [];
-    let featureTypeElements = doc.getElementsByTagNameNS(
-      'http://www.opengis.net/wfs/2.0',
-      'FeatureType',
-    );
+    let featureTypeElements = doc.getElementsByTagNameNS('http://www.opengis.net/wfs/2.0', 'FeatureType');
 
     // Fallback to non-namespaced search if namespace search returns nothing
     if (featureTypeElements.length === 0) {
@@ -248,25 +229,17 @@ export class WFSClient {
       const ft = featureTypeElements[i];
 
       // Try with namespace first, then without
-      const name =
-        ft.getElementsByTagNameNS('http://www.opengis.net/wfs/2.0', 'Name')[0]
-          ?.textContent ||
-        ft.getElementsByTagName('Name')[0]?.textContent ||
-        ft.getElementsByTagName('wfs:Name')[0]?.textContent;
+      const name = ft.getElementsByTagNameNS('http://www.opengis.net/wfs/2.0', 'Name')[0]?.textContent ||
+                   ft.getElementsByTagName('Name')[0]?.textContent ||
+                   ft.getElementsByTagName('wfs:Name')[0]?.textContent;
 
-      const title =
-        ft.getElementsByTagNameNS('http://www.opengis.net/wfs/2.0', 'Title')[0]
-          ?.textContent ||
-        ft.getElementsByTagName('Title')[0]?.textContent ||
-        ft.getElementsByTagName('wfs:Title')[0]?.textContent;
+      const title = ft.getElementsByTagNameNS('http://www.opengis.net/wfs/2.0', 'Title')[0]?.textContent ||
+                    ft.getElementsByTagName('Title')[0]?.textContent ||
+                    ft.getElementsByTagName('wfs:Title')[0]?.textContent;
 
-      const abstract =
-        ft.getElementsByTagNameNS(
-          'http://www.opengis.net/wfs/2.0',
-          'Abstract',
-        )[0]?.textContent ||
-        ft.getElementsByTagName('Abstract')[0]?.textContent ||
-        ft.getElementsByTagName('wfs:Abstract')[0]?.textContent;
+      const abstract = ft.getElementsByTagNameNS('http://www.opengis.net/wfs/2.0', 'Abstract')[0]?.textContent ||
+                       ft.getElementsByTagName('Abstract')[0]?.textContent ||
+                       ft.getElementsByTagName('wfs:Abstract')[0]?.textContent;
 
       if (name && title) {
         featureTypes.push({
@@ -279,7 +252,7 @@ export class WFSClient {
 
     if (featureTypes.length === 0) {
       throw new WFSServiceError(
-        `No feature types found in GetCapabilities response${exceptionSuffix(xml)}`,
+        `No feature types found in GetCapabilities response${exceptionSuffix(xml)}`
       );
     }
 
@@ -304,7 +277,7 @@ export class WFSClient {
     baseUrl: string,
     typeName: string,
     options: WFSFeatureOptions = {},
-    preservedParams?: URLSearchParams,
+    preservedParams?: URLSearchParams
   ): Promise<FeatureCollection> {
     const { count = 1000, startIndex = 0, cqlFilter } = options;
 
@@ -330,7 +303,7 @@ export class WFSClient {
       url.searchParams.set('CQL_FILTER', cqlFilter);
     }
 
-    // Request WGS84 coordinates directly for services that support it
+    // Request WGS84 coordinates directly for services that support it 
     // gdi.berlin.de supports srsName parameter, energieatlas.berlin.de returns WGS84 by default
     if (baseUrl.includes('gdi.berlin.de')) {
       url.searchParams.set('srsName', 'EPSG:4326');
@@ -344,7 +317,7 @@ export class WFSClient {
       // Some services (e.g. energieatlas.berlin.de) report errors as HTTP 200 with an XML exception report
       if (typeof contentType !== 'string' || !contentType.includes('json')) {
         throw new WFSServiceError(
-          `GetFeature returned ${contentType || 'unknown content type'} instead of JSON${exceptionSuffix(response.data)}`,
+          `GetFeature returned ${contentType || 'unknown content type'} instead of JSON${exceptionSuffix(response.data)}`
         );
       }
 
@@ -352,9 +325,7 @@ export class WFSClient {
 
       // Validate GeoJSON structure
       if (geojson?.type !== 'FeatureCollection') {
-        throw new WFSServiceError(
-          'Invalid GeoJSON: expected FeatureCollection',
-        );
+        throw new WFSServiceError('Invalid GeoJSON: expected FeatureCollection');
       }
 
       return geojson;
@@ -366,11 +337,7 @@ export class WFSClient {
   /**
    * Get total feature count without fetching all features
    */
-  async getFeatureCount(
-    baseUrl: string,
-    typeName: string,
-    preservedParams?: URLSearchParams,
-  ): Promise<number> {
+  async getFeatureCount(baseUrl: string, typeName: string, preservedParams?: URLSearchParams): Promise<number> {
     const url = new URL(baseUrl);
 
     // Add preserved params first (like nodeId)

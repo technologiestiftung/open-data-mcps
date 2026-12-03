@@ -79,15 +79,12 @@ describe('QueryProcessor.buildQuery', () => {
 
   describe('natural language with parentheses and hyphens', () => {
     it('expands queries with parentheses instead of passing them through', () => {
-      expect(qp.buildQuery('Wahlergebnisse 2021 (Abgeordnetenhaus)')).toBe(
-        '(wahlergebnisse OR "2021" OR abgeordnetenhaus)',
-      );
+      expect(qp.buildQuery('Wahlergebnisse 2021 (Abgeordnetenhaus)'))
+        .toBe('(wahlergebnisse OR "2021" OR abgeordnetenhaus)');
     });
 
     it('keeps hyphenated words and strips a trailing colon', () => {
-      expect(qp.buildQuery('E-Scooter: Unfälle')).toBe(
-        '(e-scooter OR unfälle)',
-      );
+      expect(qp.buildQuery('E-Scooter: Unfälle')).toBe('(e-scooter OR unfälle)');
     });
 
     it('treats lowercase and/or/not as words, not operators', () => {

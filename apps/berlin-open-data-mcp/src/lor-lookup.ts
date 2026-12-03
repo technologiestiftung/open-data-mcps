@@ -84,7 +84,7 @@ export class LORLookupService {
             BZR_ID: parts[6].trim(),
             BZR: parts[7].trim(),
             PLR_ID: plrId,
-            PLR: parts[9].trim(),
+            PLR: parts[9].trim()
           };
           if (plrId) {
             this.lorMap.set(plrId, mapping);
@@ -93,9 +93,7 @@ export class LORLookupService {
       }
 
       this.loaded = true;
-      console.log(
-        `[LOR Lookup] Loaded ${this.bezirkMap.size} bezirke and ${this.lorMap.size} planungsräume`,
-      );
+      console.log(`[LOR Lookup] Loaded ${this.bezirkMap.size} bezirke and ${this.lorMap.size} planungsräume`);
     } catch (error) {
       console.error('[LOR Lookup] Failed to load lookup tables:', error);
       this.loaded = false;
@@ -119,11 +117,7 @@ export class LORLookupService {
   /**
    * Check if dataset has LOR columns that can be enriched
    */
-  hasLORColumns(columns: string[]): {
-    hasBEZ: boolean;
-    hasRAUMID: boolean;
-    hasLOR: boolean;
-  } {
+  hasLORColumns(columns: string[]): { hasBEZ: boolean; hasRAUMID: boolean; hasLOR: boolean;} {
     return {
       hasBEZ: columns.includes('BEZ'),
       hasRAUMID: columns.includes('RAUMID'),
@@ -171,7 +165,7 @@ export class LORLookupService {
   getAllBezirke(): Array<{ code: string; name: string }> {
     return Array.from(this.bezirkMap.entries(), ([code, name]) => ({
       code,
-      name,
+      name
     }));
   }
 

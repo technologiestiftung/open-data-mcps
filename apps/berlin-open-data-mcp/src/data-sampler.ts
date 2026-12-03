@@ -21,16 +21,10 @@ export class DataSampler {
     const sampleRows = rows.slice(0, this.DEFAULT_SAMPLE_SIZE);
 
     // Generate minimal column statistics (name and type only)
-    const columnStats = columns.map((colName) =>
-      this.analyzeColumn(colName, rows),
-    );
+    const columnStats = columns.map(colName => this.analyzeColumn(colName, rows));
 
     // Generate summary text
-    const summary = this.generateSummary(
-      rows.length,
-      columns.length,
-      columnStats,
-    );
+    const summary = this.generateSummary(rows.length, columns.length, columnStats);
 
     return {
       sampleRows,
@@ -42,8 +36,8 @@ export class DataSampler {
   }
 
   private analyzeColumn(columnName: string, rows: any[]): ColumnStats {
-    const values = rows.map((row) => row[columnName]);
-    const nonNullValues = values.filter((v) => v != null && v !== '');
+    const values = rows.map(row => row[columnName]);
+    const nonNullValues = values.filter(v => v != null && v !== '');
 
     // Infer type
     const type = this.inferType(nonNullValues);
@@ -54,9 +48,7 @@ export class DataSampler {
     };
   }
 
-  private inferType(
-    values: any[],
-  ): 'number' | 'string' | 'boolean' | 'date' | 'unknown' {
+  private inferType(values: any[]): 'number' | 'string' | 'boolean' | 'date' | 'unknown' {
     if (values.length === 0) return 'unknown';
 
     // Sample first 100 non-null values
@@ -70,33 +62,23 @@ export class DataSampler {
     if (numericCount / sample.length > 0.8) return 'number';
 
     // Check if all are booleans
-    const boolCount = sample.filter(
-      (v) =>
-        v === true ||
-        v === false ||
-        v === 'true' ||
-        v === 'false' ||
-        v === '0' ||
-        v === '1',
+    const boolCount = sample.filter(v =>
+      v === true || v === false || v === 'true' || v === 'false' || v === '0' || v === '1'
     ).length;
     if (boolCount / sample.length > 0.8) return 'boolean';
 
     // Check if looks like dates
-    const dateCount = sample.filter((v) => {
+    const dateCount = sample.filter(v => {
       const str = String(v);
       return /^\d{4}-\d{2}-\d{2}/.test(str) || /^\d{2}\/\d{2}\/\d{4}/.test(str);
     }).length;
     return dateCount / sample.length > 0.8 ? 'date' : 'string';
   }
 
-  private generateSummary(
-    totalRows: number,
-    totalColumns: number,
-    columns: ColumnStats[],
-  ): string {
+  private generateSummary(totalRows: number, totalColumns: number, columns: ColumnStats[]): string {
     let summary = `Dataset contains ${totalRows} rows and ${totalColumns} columns.\n\n`;
     summary += '**Columns:**\n';
-    summary += columns.map((col) => `- ${col.name} (${col.type})`).join('\n');
+    summary += columns.map(col => `- ${col.name} (${col.type})`).join('\n');
     return summary;
   }
 }
