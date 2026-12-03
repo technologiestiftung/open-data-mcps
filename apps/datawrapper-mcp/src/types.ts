@@ -84,12 +84,6 @@ export interface CreateVisualizationParams extends ChartStyleParams {
   source_dataset_id?: string;
 }
 
-export interface PublishVisualizationParams {
-  api_key: string;
-  chart_id: string;
-  preview?: boolean;
-}
-
 export type ListOrderBy = 'createdAt' | 'lastModifiedAt' | 'publishedAt' | 'title' | 'type';
 
 export type SortOrder = 'ASC' | 'DESC';
@@ -205,15 +199,6 @@ export interface DatawrapperChart {
   organizationId?: string | null;
   language?: string;
   theme?: string;
-}
-
-/**
- * Normalized response of POST /charts/{id}/publish ({ data: Chart, version, url })
- */
-export interface DatawrapperPublishResult {
-  chart: DatawrapperChart;
-  version?: number;
-  url?: string;
 }
 
 /**
