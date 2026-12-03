@@ -1,6 +1,6 @@
 {
   "name": "@technologiestiftung/berlin-soda",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Berlin Simple Open Data (Soda)",
   "private": true,
   "type": "module",
