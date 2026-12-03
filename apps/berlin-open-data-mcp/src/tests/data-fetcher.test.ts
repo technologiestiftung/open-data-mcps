@@ -35,14 +35,12 @@ function createHeadersOnlyXlsxBuffer(): Buffer {
 
 function createCorruptedBuffer(): Buffer {
   // Create a buffer that looks like a ZIP/XLSX but is invalid
-  return Buffer.from([
-    0x50, 0x4b, 0x03, 0x04, 0x00, 0x00, 0x00, 0x00, 0x99, 0x42,
-  ]);
+  return Buffer.from([0x50, 0x4b, 0x03, 0x04, 0x00, 0x00, 0x00, 0x00, 0x99, 0x42]);
 }
 
 function createOldXlsBuffer(): Buffer {
   // Create a buffer with XLS/BIFF signature
-  return Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]);
+  return Buffer.from([0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1]);
 }
 
 describe('DataFetcher.parseExcel', () => {
@@ -66,9 +64,7 @@ describe('DataFetcher.parseExcel', () => {
     const buffer = createEmptySheetXlsxBuffer();
     const result = await (fetcher as any).parseExcel(buffer, 'xlsx');
 
-    expect(result.error).toBe(
-      'Excel file appears to be empty or has no headers',
-    );
+    expect(result.error).toBe('Excel file appears to be empty or has no headers');
     expect(result.rows).toHaveLength(0);
     expect(result.totalRows).toBe(0);
   });
@@ -77,9 +73,7 @@ describe('DataFetcher.parseExcel', () => {
     const buffer = createHeadersOnlyXlsxBuffer();
     const result = await (fetcher as any).parseExcel(buffer, 'xlsx');
 
-    expect(result.error).toBe(
-      'Excel file appears to be empty or has no data rows',
-    );
+    expect(result.error).toBe('Excel file appears to be empty or has no data rows');
     expect(result.rows).toHaveLength(0);
     expect(result.totalRows).toBe(0);
   });
@@ -106,16 +100,13 @@ describe('DataFetcher.parseExcel', () => {
     const workbook = XLSX.utils.book_new();
     let buffer: Buffer;
     try {
-      const xlsxBuffer = XLSX.write(workbook, {
-        type: 'buffer',
-        bookType: 'xlsx',
-      });
+      const xlsxBuffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
       buffer = Buffer.from(xlsxBuffer);
     } catch {
       // If XLSX.write throws on empty workbook, parseExcel should handle empty/invalid buffer
       buffer = Buffer.from('');
     }
-
+    
     const result = await (fetcher as any).parseExcel(buffer, 'xlsx');
 
     expect(result.error).toBeDefined();

@@ -22,23 +22,18 @@ The Berlin Open Data Portal's CKAN API returns outdated URLs for some dataset re
 Dataset: `simple_search_wwwberlindesenwirtschaftse_a1231c093a437a2b36e43239076cac66_gerweihnachtsmaerkte` (Brandenburger Weihnachtsmärkte)
 
 **Portal metadata URL (broken):**
-
 ```
 http://www.berlin.de/sen/wirtschaft/service/maerkte-feste/weihnachtsmaerkte/brandenburger-weihnachtsmaerkte/index.php/index/all.csv?q=
 ```
-
 Returns: HTTP 404 Not Found
 
 **Actual working URL:**
-
 ```
 https://www.berlin.de/sen/web/service/maerkte-feste/weihnachtsmaerkte/index.php/index/all.csv?q=
 ```
-
 Returns: 75 rows of valid CSV data
 
 **Differences:**
-
 1. Protocol: `http` → `https`
 2. Path: `/sen/wirtschaft/service/` → `/sen/web/service/`
 3. Removed path segment: `/brandenburger-weihnachtsmaerkte/` no longer present
@@ -79,7 +74,6 @@ When Claude Desktop encounters download failures for large datasets, it may fabr
 **Example:**
 
 Dataset: Kitas in Berlin (2,930 rows)
-
 - MCP server correctly returned 10-row preview with warning about large dataset
 - Download URL provided: https://www.berlin.de/sen/bildung/service/daten/kitaliste_aug-2025.xlsx
 - Claude Desktop attempted automated download with Python requests library
@@ -95,7 +89,6 @@ Dataset: Kitas in Berlin (2,930 rows)
 **Root cause:**
 
 Claude Desktop's autonomous behavior when faced with:
-
 1. A clear analysis request from the user
 2. Tool response indicating large dataset with download instructions
 3. Failed download attempt
@@ -152,26 +145,24 @@ The Berlin Open Data Portal's CKAN API performs extremely literal text matching 
 
 **Examples of the problem:**
 
-| Search Term                      | Results | Reason                                          |
-| -------------------------------- | ------- | ----------------------------------------------- |
-| "Miete" (rent)                   | 0       | Exact word not in any dataset title/description |
-| "Mietspiegel" (rent index)       | 39      | ✓ Compound word exists in datasets              |
-| "Wohnung" (apartment, singular)  | 0       | Only plural form exists in datasets             |
-| "Wohnungen" (apartments, plural) | 11      | ✓ Exact plural form matches                     |
-| "housing" (English)              | 0       | Portal contains German data                     |
-| "Wohnraum" (living space)        | 14      | ✓ Exact compound word matches                   |
+| Search Term | Results | Reason |
+|-------------|---------|---------|
+| "Miete" (rent) | 0 | Exact word not in any dataset title/description |
+| "Mietspiegel" (rent index) | 39 | ✓ Compound word exists in datasets |
+| "Wohnung" (apartment, singular) | 0 | Only plural form exists in datasets |
+| "Wohnungen" (apartments, plural) | 11 | ✓ Exact plural form matches |
+| "housing" (English) | 0 | Portal contains German data |
+| "Wohnraum" (living space) | 14 | ✓ Exact compound word matches |
 
 **Critical bugs discovered:**
 
 **Bug #1: Word Truncation in Query Processing**
-
 - Query: "housing rent"
 - Processed as: "housg rent" ← "housing" truncated!
 - **Root cause:** Regex `/in|for|the/` matched "in" **inside** "housing"
 - **Fix:** Use word boundaries: `/\b(in|for|the)\b/`
 
 **Bug #2: German Inflections Not Matched**
-
 - German has many word forms: Wohnung, Wohnungen, Wohnraum, Wohnlage, Wohnfläche
 - CKAN doesn't recognize these as related
 - Result: Searching "Wohnung" misses datasets titled "Wohnungen"
@@ -186,7 +177,6 @@ The Berlin Open Data Portal's CKAN API performs extremely literal text matching 
 **Mitigation implemented:**
 
 **Solution #1: Word Boundary Regex (Bug #1)**
-
 ```typescript
 // BEFORE (broken):
 .replace(/in|for|the/gi, '')
@@ -200,10 +190,9 @@ The Berlin Open Data Portal's CKAN API performs extremely literal text matching 
 **Solution #2: Stemming + Wildcard Search (Bug #2)**
 
 **Initial naive approach (FAILED):**
-
 ```typescript
 // Simply adding wildcards to full words
-const wildcardTerms = words.map((word) => `${word}*`);
+const wildcardTerms = words.map(word => `${word}*`);
 
 // Problem: German compound words drop letters
 // "Miete" → "Miete*" does NOT match "Mietspiegel" (e is dropped in compound!)
@@ -211,7 +200,6 @@ const wildcardTerms = words.map((word) => `${word}*`);
 ```
 
 **Testing revealed CKAN wildcard limitations:**
-
 - "Wohn*" → 9 results ✓ (some matches)
 - "Miet*" → 0 results ❌ (despite "Mietspiegel" returning 39!)
 - Wildcard support is inconsistent and unreliable
@@ -236,20 +224,17 @@ curl '.../package_search?q=Wohn'  → 9 results ❌
 ```
 
 **CRITICAL DISCOVERY:** Berlin's CKAN instance does NOT support:
-
 - ❌ Wildcards (Miet* → 0 results, despite Mietspiegel existing)
 - ❌ Stemming (Miet → 0 results)
 - ❌ Fuzzy matching
 
 **What DOES work:**
-
 - ✓ Exact word matching: Terms must appear verbatim in dataset metadata
 - ✓ CKAN's internal partial matching: "Wohnen" finds datasets with "Wohnungsmarkt", "Wohnlagen", etc.
 - ✓ Multi-word searches: Each term searched separately, results merged
 
 **Why wildcards failed:**
 Berlin's CKAN Solr configuration is either:
-
 1. Missing wildcard query parser
 2. Has wildcards disabled for security/performance
 3. Uses different wildcard syntax than standard Solr
@@ -301,11 +286,11 @@ Berlin's CKAN Solr configuration is either:
 
    **Quality improvement examples:**
 
-   | Before (Naive)                                                                                                                                                                                                          | After (Improved)                                                                                                                                                        |
-   | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | Before (Naive) | After (Improved) |
+   |----------------|------------------|
    | 20+ "wohn*" entries:<br>• "wohn": [..., "Nichtwohngebäude", ...]<br>• "wohnen": ["Wohnen"]<br>• "wohngebäude": [..., "Nichtwohngebäude", ...]<br>• "wohngebäuden": [...]<br>• "wohnlage": [...]<br>• "wohnlagen": [...] | 1 "wohn" entry:<br>• "wohn": ["Wohngebäudebestand", "Wohn- und nichtwohngebäude", "Neue wohngebäude...", "Wohngebäude"]<br><br>✓ No negations<br>✓ No redundant entries |
-   | "wohnbebauung": ["Wohnbebauung"]<br>(useless self-reference)                                                                                                                                                            | Skipped<br>(insufficient expansion)                                                                                                                                     |
-   | Expansions up to 10 terms                                                                                                                                                                                               | Max 5 terms<br>(top PMI scores only)                                                                                                                                    |
+   | "wohnbebauung": ["Wohnbebauung"]<br>(useless self-reference) | Skipped<br>(insufficient expansion) |
+   | Expansions up to 10 terms | Max 5 terms<br>(top PMI scores only) |
 
 3. **Hybrid merging** (constructor in `QueryProcessor`):
    - Seed mappings recursively expand using generated map
@@ -313,7 +298,6 @@ Berlin's CKAN Solr configuration is either:
    - Result: User terms automatically map to comprehensive portal vocabulary
 
 **How to regenerate:**
-
 ```bash
 npm run generate-expansions  # Re-analyzes portal, updates src/generated-expansions.ts
 npm run build                 # Rebuild with new expansions
@@ -321,13 +305,13 @@ npm run build                 # Rebuild with new expansions
 
 **Actual results:**
 
-| Query         | Before Hybrid      | After Hybrid                          |
-| ------------- | ------------------ | ------------------------------------- |
-| "Wohnen"      | **1347 results** ✓ | **1347 results** ✓                    |
-| "Mietspiegel" | **39 results** ✓   | **39 results** ✓                      |
-| "Wohnung"     | **0 results** ❌   | **~1347 results** ✓ (via wohnen/wohn) |
-| "Miete"       | **0 results** ❌   | **39 results** ✓ (via mietspiegel)    |
-| "Polizei"     | **13 results** ✓   | **13 results** ✓ (auto-generated)     |
+| Query | Before Hybrid | After Hybrid |
+|-------|---------------|--------------|
+| "Wohnen" | **1347 results** ✓ | **1347 results** ✓ |
+| "Mietspiegel" | **39 results** ✓ | **39 results** ✓ |
+| "Wohnung" | **0 results** ❌ | **~1347 results** ✓ (via wohnen/wohn) |
+| "Miete" | **0 results** ❌ | **39 results** ✓ (via mietspiegel) |
+| "Polizei" | **13 results** ✓ | **13 results** ✓ (auto-generated) |
 
 **Benefits:**
 
@@ -348,13 +332,11 @@ npm run build                 # Rebuild with new expansions
 **Maintenance:**
 
 When to regenerate expansions:
-
 - Portal adds significant new datasets with new terminology
 - User reports search term not working despite being in portal
 - Every 6-12 months to capture evolving vocabulary
 
 How to regenerate:
-
 ```bash
 npm run generate-expansions  # Analyzes portal, generates src/generated-expansions.ts
 npm run build                 # Rebuild with new expansions
@@ -362,7 +344,6 @@ npm run build                 # Rebuild with new expansions
 ```
 
 Manual seed mapping updates (no regeneration needed):
-
 - Edit `src/query-processor.ts` SEED_MAPPINGS constant
 - Add common user terms that map to portal-native terms
 - Example: Add `"apartment": ["wohnen", "wohn"]` for English support
@@ -387,11 +368,11 @@ Different MCP clients (Claude.ai, Le Chat/Mistral, Claude Desktop) exhibit diffe
 
 **Observed differences:**
 
-| Behavior            | Claude.ai                            | Le Chat/Mistral                               | Claude Desktop       |
-| ------------------- | ------------------------------------ | --------------------------------------------- | -------------------- |
-| Session persistence | ❌ Creates new session per tool call | ❌ Creates new session per tool call          | ✅ Maintains session |
-| Query modification  | Searches as-is                       | Appends current year (e.g., "2026")           | Searches as-is       |
-| Tool selection      | Uses MCP tools                       | Uses MCP tools, then falls back to web search | Uses MCP tools       |
+| Behavior | Claude.ai | Le Chat/Mistral | Claude Desktop |
+|----------|-----------|-----------------|----------------|
+| Session persistence | ❌ Creates new session per tool call | ❌ Creates new session per tool call | ✅ Maintains session |
+| Query modification | Searches as-is | Appends current year (e.g., "2026") | Searches as-is |
+| Tool selection | Uses MCP tools | Uses MCP tools, then falls back to web search | Uses MCP tools |
 
 **Issue #4a: Session Not Maintained Between Tool Calls**
 
@@ -400,7 +381,6 @@ Different MCP clients (Claude.ai, Le Chat/Mistral, Claude Desktop) exhibit diffe
 **Problem:** When `fetch_dataset_data` caches data in session memory, a subsequent `execute_code` call fails because it runs in a different session with empty cache.
 
 **Example flow:**
-
 ```
 1. fetch_dataset_data → Session A → Caches 542 rows ✓
 2. execute_code      → Session B → "No cached data found" ❌
@@ -415,7 +395,6 @@ Different MCP clients (Claude.ai, Le Chat/Mistral, Claude Desktop) exhibit diffe
 **Problem:** Le Chat automatically appends the current year to search queries, even when users don't specify a year. This causes searches to miss datasets when data for that year doesn't exist yet.
 
 **Example:**
-
 ```
 User query: "Was ist die Bevölkerungszahl der einzelnen Berliner Bezirke?"
 
@@ -430,7 +409,6 @@ Le Chat searched: "Bevölkerungszahl der Berliner Bezirke 2026"
 **Root cause:** Le Chat sees the system date (2026-01-13) and assumes users want current year data. Statistical data typically lags by 1-2 years, so the most recent population data is from 31.12.2024.
 
 **Impact:**
-
 - Users get inconsistent results depending on which client they use
 - Le Chat users may not find datasets that Claude.ai users find easily
 - Le Chat falls back to web search instead of using the MCP tools
@@ -445,7 +423,6 @@ Le Chat searched: "Bevölkerungszahl der Berliner Bezirke 2026"
 **Workaround for users:**
 
 When using Le Chat, explicitly specify the data year or avoid year-specific queries:
-
 - ❌ "Bevölkerungszahl 2026" (data doesn't exist)
 - ✅ "Bevölkerungszahl 2024" (data exists)
 - ✅ "Bevölkerungszahl" (no year, finds latest)
@@ -467,7 +444,6 @@ The MCP server does not support combining data from multiple datasets for analys
 **Impact:**
 
 Users cannot perform analyses that require joining or combining data from different sources, such as:
-
 - Population density (requires population dataset + area dataset)
 - Correlations between different metrics (e.g., income vs. education levels)
 - Time-series comparisons across different data sources
@@ -478,7 +454,6 @@ Users cannot perform analyses that require joining or combining data from differ
 User: "Berechne die Bevölkerungsdichte pro Bezirk" (Calculate population density per district)
 
 This requires:
-
 1. Population data (available on portal)
 2. District area data (not on portal, but even if it were...)
 
@@ -502,7 +477,6 @@ execute_code(...)                       → only has access to area rows
 **Workaround:**
 
 For now, users must:
-
 1. Fetch and analyze each dataset separately
 2. Manually combine results outside the system
 3. Or provide one dataset's values directly in the conversation for Claude to use
@@ -538,7 +512,6 @@ District-level area data (Bezirksflächen in km²) is not available on the Berli
 **Where the data actually lives:**
 
 The official district area statistics are published by Amt für Statistik Berlin-Brandenburg:
-
 - URL: https://www.statistik-berlin-brandenburg.de/a-v-3-j
 - Title: "Flächenerhebung nach Art der tatsächlichen Nutzung" (Area Survey by Type of Actual Land Use)
 - Format: XLSX, PDF
@@ -547,7 +520,6 @@ The official district area statistics are published by Amt für Statistik Berlin
 **Current mitigation:**
 
 System prompt instructs Claude to:
-
 1. Inform users that district area data is not on the portal
 2. Provide link to Statistik Berlin-Brandenburg
 3. Offer to perform calculations if user provides the area values
@@ -561,14 +533,14 @@ System prompt instructs Claude to:
 
 **District areas for reference (2024 data):**
 
-| Bezirk                   | Fläche (ha) | % of Berlin |
-| ------------------------ | ----------- | ----------- |
-| Treptow-Köpenick         | 16,773      | 18.8%       |
-| Pankow                   | 10,315      | 11.6%       |
-| Steglitz-Zehlendorf      | 10,265      | 11.5%       |
-| ...                      | ...         | ...         |
-| Friedrichshain-Kreuzberg | 2,040       | 2.3%        |
-| **Berlin gesamt**        | **89,112**  | **100%**    |
+| Bezirk | Fläche (ha) | % of Berlin |
+|--------|-------------|-------------|
+| Treptow-Köpenick | 16,773 | 18.8% |
+| Pankow | 10,315 | 11.6% |
+| Steglitz-Zehlendorf | 10,265 | 11.5% |
+| ... | ... | ... |
+| Friedrichshain-Kreuzberg | 2,040 | 2.3% |
+| **Berlin gesamt** | **89,112** | **100%** |
 
 (Full data available at the Statistik Berlin-Brandenburg link above)
 
