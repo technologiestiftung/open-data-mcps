@@ -2,6 +2,12 @@
 # ABOUTME: Excludes environment files and repository metadata from images.
 
 .git
+**/.agents
+**/.claude
+**/.pi
+**/AGENTS.md
+**/CLAUDE.md
+**/HANDOFF.md
 **/node_modules
 **/dist
 **/.env
