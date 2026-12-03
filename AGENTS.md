@@ -77,7 +77,7 @@ CI checks action locking, builds, regular tests, release verification, formattin
 
 Use Conventional Commits. After blocking CI checks on `main`, semantic-release determines one repository-wide version: `fix` produces a patch, `feat` a minor, and breaking changes a major. Documentation/chore commits alone do not release; documentation-only commits use `[skip ci]`.
 
-Release configuration lives in `release.config.mjs` and `scripts/release*.mjs`. Releases update only the root package version, create a `vX.Y.Z` tag, and publish GitHub release notes, not npm packages. `pnpm run release` requires GitHub Actions context; use `test:release` for local verification instead.
+Release configuration lives in `release.config.mjs` and `scripts/release*.mjs`. Releases synchronize the root and both app package versions, create a `vX.Y.Z` tag, and publish GitHub release notes, not npm packages. `pnpm run release` requires GitHub Actions context; use `test:release` for local verification instead.
 
 PRs build images without publishing them. Verified main/tag pushes publish both images to GHCR; main updates `main`/`latest` aliases. Docker builds use the repository root as context, both runtime images listen on port 8080, and Berlin's Chrome image targets Linux AMD64. See the root README for build commands and publishing/retry details.
 

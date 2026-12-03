@@ -121,8 +121,9 @@ repository-wide version from Conventional Commits: `fix:` produces a patch,
 `feat:` a minor, and `!` or a `BREAKING CHANGE` footer a major release. Commits
 such as `chore:` and `docs:` do not trigger a release on their own.
 
-The release commit updates only the root `package.json` version and is tagged
-`vX.Y.Z`; release notes are published on GitHub. Nothing is published to npm.
+The release commit synchronizes the root and both app `package.json` versions
+and is tagged `vX.Y.Z`; release notes are published on GitHub. Nothing is
+published to npm.
 The workflow uses `GITHUB_TOKEN` with `contents: write` only for the release job;
 issue comments and labels are disabled. The token must be allowed to push the
 version commit to `main`. No branch-protection bypass is configured.
