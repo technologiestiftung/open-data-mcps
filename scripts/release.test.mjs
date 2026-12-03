@@ -1,4 +1,4 @@
-// ABOUTME: Exercises version calculation and root-version commits with real Git.
+// ABOUTME: Exercises version calculation and workspace-version commits with real Git.
 // ABOUTME: Publishes only to a temporary bare repository, never GitHub or npm.
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
@@ -23,6 +23,11 @@ import { releaseTarget } from './release-target.mjs';
 
 const exec = promisify(execFile);
 const projectRoot = path.resolve(import.meta.dirname, '..');
+const packagePaths = [
+  'package.json',
+  'apps/berlin-open-data-mcp/package.json',
+  'apps/datawrapper-mcp/package.json',
+];
 
 test('releases patch, minor, and major versions with matching package and Git tags', async (t) => {
   const fixture = await mkdtemp(path.join(os.tmpdir(), 'mcp-release-'));
@@ -47,9 +52,16 @@ test('releases patch, minor, and major versions with matching package and Git ta
     env,
   });
   await git('init', '--initial-branch=main');
+  for (const packagePath of packagePaths) {
+    await mkdir(path.dirname(path.join(cwd, packagePath)), { recursive: true });
+    await writeFile(
+      path.join(cwd, packagePath),
+      `${JSON.stringify({ name: packagePath === 'package.json' ? 'release-checks' : path.basename(path.dirname(packagePath)), version: '1.0.0', private: true }, null, 2)}\n`,
+    );
+  }
   await writeFile(
-    path.join(cwd, 'package.json'),
-    `${JSON.stringify({ name: 'release-checks', version: '1.0.0', private: true }, null, 2)}\n`,
+    path.join(cwd, 'pnpm-workspace.yaml'),
+    "# ABOUTME: Includes both applications in the release fixture workspace.\n# ABOUTME: Exercises frozen installs across prepared application versions.\npackages:\n  - 'apps/*'\n",
   );
   await writeFile(
     path.join(cwd, '.gitignore'),
@@ -57,9 +69,15 @@ test('releases patch, minor, and major versions with matching package and Git ta
   );
   await writeFile(
     path.join(cwd, 'pnpm-lock.yaml'),
-    "# ABOUTME: Locks the dependency-free release fixture.\n# ABOUTME: Verifies version commits remain compatible with frozen installs.\nlockfileVersion: '9.0'\nimporters:\n  .: {}\n",
+    "# ABOUTME: Locks the dependency-free release fixture.\n# ABOUTME: Verifies version commits remain compatible with frozen installs.\nlockfileVersion: '9.0'\nimporters:\n  .: {}\n  apps/berlin-open-data-mcp: {}\n  apps/datawrapper-mcp: {}\n",
   );
-  await git('add', 'package.json', '.gitignore', 'pnpm-lock.yaml');
+  await git(
+    'add',
+    ...packagePaths,
+    '.gitignore',
+    'pnpm-lock.yaml',
+    'pnpm-workspace.yaml',
+  );
   await git('commit', '-m', 'chore: initialize release fixture');
   await git('tag', 'v1.0.0');
   await git('remote', 'add', 'origin', pathToFileURL(remote).href);
@@ -104,15 +122,27 @@ test('releases patch, minor, and major versions with matching package and Git ta
     const sha = await git('rev-parse', 'HEAD');
     assert.equal(result.nextRelease.gitHead, sha);
     assert.equal(await git('rev-parse', `v${version}`), sha);
-    assert.equal(
-      JSON.parse(await readFile(path.join(cwd, 'package.json'), 'utf8'))
-        .version,
-      version,
+    for (const packagePath of packagePaths) {
+      assert.equal(
+        JSON.parse(await readFile(path.join(cwd, packagePath), 'utf8')).version,
+        version,
+        `prepared ${packagePath}`,
+      );
+      assert.equal(
+        JSON.parse(await git('show', `v${version}:${packagePath}`)).version,
+        version,
+        `tagged ${packagePath}`,
+      );
+    }
+    assert.deepEqual(
+      new Set(
+        (
+          await git('diff-tree', '--no-commit-id', '--name-only', '-r', sha)
+        ).split('\n'),
+      ),
+      new Set(packagePaths),
     );
-    assert.equal(
-      JSON.parse(await git('show', `v${version}:package.json`)).version,
-      version,
-    );
+    assert.equal(await git('status', '--porcelain'), '');
     assert.equal(
       await git('ls-remote', 'origin', `refs/tags/v${version}`),
       `${sha}\trefs/tags/v${version}`,
