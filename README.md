@@ -50,9 +50,9 @@ shell, you can run `pnpm` directly instead of prefixing commands with `mise exec
 Production deployments must supply environment variables through their runtime.
 
 Local dependency installs configure a Husky pre-commit hook. Before each commit,
-lint-staged checks staged JavaScript and TypeScript files with ESLint without
-rewriting them. Hook setup is skipped in CI and production installs.
-Prettier remains available for manual, explicitly selected formatting.
+lint-staged formats supported staged files with Prettier and checks staged
+JavaScript and TypeScript files with ESLint. Hook setup is skipped in CI and
+production installs.
 
 Relative TypeScript imports use `.ts` extensions. Development commands execute
 TypeScript directly with Node.js, while builds rewrite those imports to `.js`
@@ -76,7 +76,7 @@ are supplied per tool call, not as server configuration.
 ### Continuous integration
 
 Pull requests, pushes to `main`, and Git tags run the application builds, regular
-tests, ESLint, and both production Docker builds. The `Docker builds`
+tests, ESLint, Prettier formatting checks, and both production Docker builds. The `Docker builds`
 check fails if either
 image fails to build. Repository maintainers can require this check for merging;
 the workflow does not configure branch protection.
@@ -93,6 +93,7 @@ Run the quality checks locally:
 
 ```bash
 mise exec -- pnpm run lint
+mise exec -- pnpm run format:check
 ```
 
 Run the regular tests locally with `mise exec -- pnpm test`, or run the live tests

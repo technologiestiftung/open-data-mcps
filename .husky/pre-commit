@@ -1,4 +1,4 @@
-# ABOUTME: Checks staged JavaScript and TypeScript files before a commit is created.
+# ABOUTME: Formats staged files and lints JavaScript and TypeScript before a commit.
 # ABOUTME: Runs lint-staged with the tools pinned by mise.
 
 mise exec -- pnpm exec lint-staged

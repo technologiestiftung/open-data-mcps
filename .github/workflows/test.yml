@@ -69,6 +69,8 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Lint source files
         run: pnpm run lint
+      - name: Check formatting
+        run: pnpm run format:check
 
   integration:
     name: Live Berlin API (non-blocking)

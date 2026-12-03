@@ -366,9 +366,7 @@ export class BerlinOpenDataAPI {
     };
   }
 
-  async listDatasetResources(
-    datasetId: string,
-  ): Promise<
+  async listDatasetResources(datasetId: string): Promise<
     Array<{
       id: string;
       name: string;
