@@ -211,7 +211,7 @@ export const CreateVisualizationSchema = z.object({
   source_dataset_id: z
     .string()
     .optional()
-    .describe('Optional Berlin dataset ID for tracking'),
+    .describe('Optional Berlin dataset ID for chart source attribution'),
   ...StyleFields,
   preview: PreviewSchema,
 });

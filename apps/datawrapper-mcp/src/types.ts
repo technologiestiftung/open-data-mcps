@@ -268,21 +268,6 @@ export interface DatawrapperChartUpdate {
   metadata?: DatawrapperChartMetadata;
 }
 
-export interface ChartLogEntry {
-  chartId: string;
-  editUrl: string;
-  chartType?: ChartType;
-  title?: string;
-  createdAt?: string;
-  sourceDatasetId?: string;
-  sourceDatasetUrl?: string;
-  dataRowCount?: number;
-  published: boolean;
-  url?: string;
-  embedCode?: string;
-  publishedAt?: string;
-}
-
 export interface ChartConfig {
   title: string;
   xAxis?: string;

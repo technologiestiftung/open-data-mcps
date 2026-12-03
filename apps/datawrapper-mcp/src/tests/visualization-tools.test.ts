@@ -2,8 +2,6 @@
 // ABOUTME: DatawrapperClient methods are stubbed, so no real Datawrapper API calls are made
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import * as os from 'node:os';
-import path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { DatawrapperMCPServer } from '../index.ts';
@@ -11,7 +9,6 @@ import {
   DatawrapperApiError,
   DatawrapperClient,
 } from '../datawrapper-client.ts';
-import { ChartLogger } from '../chart-logger.ts';
 import type { DatawrapperChart } from '../types.ts';
 
 const API_KEY = 'test-token';
@@ -19,9 +16,7 @@ const API_KEY = 'test-token';
 const PNG_BYTES = Buffer.from('89504e470d0a1a0a', 'hex');
 
 async function setup(): Promise<Client> {
-  const server = new DatawrapperMCPServer(
-    path.join(os.tmpdir(), `dw-test-${Date.now()}.ndjson`),
-  );
+  const server = new DatawrapperMCPServer();
   const [clientTransport, serverTransport] =
     InMemoryTransport.createLinkedPair();
   await server.connect(serverTransport);
@@ -79,7 +74,6 @@ let client: Client;
 
 beforeEach(async () => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
-  vi.spyOn(ChartLogger.prototype, 'logChart').mockResolvedValue();
   // Never hit the network for previews; individual tests override this
   vi.spyOn(DatawrapperClient.prototype, 'exportPng').mockResolvedValue(
     PNG_BYTES,
