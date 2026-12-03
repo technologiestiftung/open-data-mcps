@@ -123,7 +123,8 @@ such as `chore:` and `docs:` do not trigger a release on their own.
 
 The release commit synchronizes the root and both app `package.json` versions
 and is tagged `vX.Y.Z`; release notes are published on GitHub. Nothing is
-published to npm.
+published to npm. Each MCP server advertises its app's package version during
+initialization, in both source and compiled execution.
 The workflow uses `GITHUB_TOKEN` with `contents: write` only for the release job;
 issue comments and labels are disabled. The token must be allowed to push the
 version commit to `main`. No branch-protection bypass is configured.

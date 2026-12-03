@@ -2,6 +2,7 @@
 // ABOUTME: MCP server implementation for Berlin Open Data Portal
 // ABOUTME: Handles tool registration and request routing for dataset discovery and data fetching
 
+import { createRequire } from 'node:module';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
@@ -28,6 +29,8 @@ import {
   FetchGeoFeaturesSchema,
 } from './schemas.ts';
 
+const { version } = createRequire(import.meta.url)('../package.json');
+
 export interface BerlinOpenDataMCPServerOptions {}
 
 export class BerlinOpenDataMCPServer {
@@ -44,7 +47,7 @@ export class BerlinOpenDataMCPServer {
     this.server = new McpServer(
       {
         name: 'berlin-opendata-mcp-server',
-        version: '1.0.0',
+        version,
       },
       {
         capabilities: {

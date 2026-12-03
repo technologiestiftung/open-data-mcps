@@ -2,6 +2,7 @@
 // ABOUTME: MCP server for Datawrapper visualization integration
 // ABOUTME: Exposes tools to create, list, inspect, update, publish and delete charts via the Datawrapper API
 
+import { createRequire } from 'node:module';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
@@ -46,6 +47,8 @@ import {
   DeleteVisualizationSchema,
   ExportVisualizationPngSchema,
 } from './schemas.ts';
+
+const { version } = createRequire(import.meta.url)('../package.json');
 
 // list_visualizations paging defaults (Datawrapper allows up to 500, we cap to keep responses compact)
 const DEFAULT_LIST_LIMIT = 25;
@@ -343,7 +346,7 @@ export class DatawrapperMCPServer {
     this.server = new McpServer(
       {
         name: 'datawrapper-mcp',
-        version: '1.0.0',
+        version,
       },
       {
         capabilities: {
