@@ -1,0 +1,9 @@
+# ABOUTME: Pins the development tools used by the MCP workspace.
+# ABOUTME: Loads local environment variables from the repository root.
+
+[tools]
+node = "26.14.0"
+pnpm = "12.25.1"
+
+[env]
+_.file = ".env"

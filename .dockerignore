@@ -1,0 +1,10 @@
+# ABOUTME: Keeps local build artifacts out of container build contexts.
+# ABOUTME: Excludes environment files and repository metadata from images.
+
+.git
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+**/*.log
+.DS_Store

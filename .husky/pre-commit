@@ -1,0 +1,4 @@
+# ABOUTME: Formats supported staged files before a commit is created.
+# ABOUTME: Runs lint-staged with the tools pinned by mise.
+
+mise exec -- pnpm exec lint-staged
