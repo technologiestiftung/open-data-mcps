@@ -10,18 +10,29 @@ import {
 
 const featureCollection = { type: 'FeatureCollection', features: [] };
 
-function mockGet(response: { data: unknown; headers?: Record<string, string> }) {
-  return vi.spyOn(axios, 'get').mockResolvedValue({ status: 200, headers: {}, ...response });
+function mockGet(response: {
+  data: unknown;
+  headers?: Record<string, string>;
+}) {
+  return vi
+    .spyOn(axios, 'get')
+    .mockResolvedValue({ status: 200, headers: {}, ...response });
 }
 
 function httpError(status: number, data: string): AxiosError {
-  return new AxiosError('Request failed', 'ERR_BAD_REQUEST', undefined, undefined, {
-    status,
-    statusText: '',
-    data,
-    headers: {},
-    config: { headers: new AxiosHeaders() },
-  });
+  return new AxiosError(
+    'Request failed',
+    'ERR_BAD_REQUEST',
+    undefined,
+    undefined,
+    {
+      status,
+      statusText: '',
+      data,
+      headers: {},
+      config: { headers: new AxiosHeaders() },
+    },
+  );
 }
 
 afterEach(() => {
@@ -30,9 +41,19 @@ afterEach(() => {
 
 describe('isAllowedWFSUrl', () => {
   it('allows https URLs on allowlisted hosts', () => {
-    expect(isAllowedWFSUrl('https://gdi.berlin.de/services/wfs/kita?REQUEST=GetCapabilities')).toBe(true);
-    expect(isAllowedWFSUrl('https://energieatlas.berlin.de/public/ogcsl.ashx?nodeId=255')).toBe(true);
-    expect(isAllowedWFSUrl('https://GDI.BERLIN.DE/services/wfs/kita')).toBe(true);
+    expect(
+      isAllowedWFSUrl(
+        'https://gdi.berlin.de/services/wfs/kita?REQUEST=GetCapabilities',
+      ),
+    ).toBe(true);
+    expect(
+      isAllowedWFSUrl(
+        'https://energieatlas.berlin.de/public/ogcsl.ashx?nodeId=255',
+      ),
+    ).toBe(true);
+    expect(isAllowedWFSUrl('https://GDI.BERLIN.DE/services/wfs/kita')).toBe(
+      true,
+    );
   });
 
   it('rejects other hosts, schemes, ports and credentials', () => {
@@ -58,32 +79,52 @@ describe('isAllowedWFSUrl', () => {
 describe('WFSClient', () => {
   it('parseWFSUrl rejects non-allowlisted URLs', () => {
     const client = new WFSClient();
-    expect(() => client.parseWFSUrl('http://127.0.0.1:8765/x')).toThrow(WFSUrlNotAllowedError);
+    expect(() => client.parseWFSUrl('http://127.0.0.1:8765/x')).toThrow(
+      WFSUrlNotAllowedError,
+    );
   });
 
   it('does not send requests to non-allowlisted base URLs', async () => {
     const client = new WFSClient();
-    await expect(client.getFeatures('http://127.0.0.1:8765/x', 'test')).rejects.toThrow(WFSUrlNotAllowedError);
+    await expect(
+      client.getFeatures('http://127.0.0.1:8765/x', 'test'),
+    ).rejects.toThrow(WFSUrlNotAllowedError);
   });
 });
 
 describe('WFSClient.getFeatures requests', () => {
   it('requests application/json from gdi.berlin.de without following redirects', async () => {
-    const get = mockGet({ data: featureCollection, headers: { 'content-type': 'application/json' } });
-    await new WFSClient().getFeatures('https://gdi.berlin.de/services/wfs/kita', 'kita:kita');
+    const get = mockGet({
+      data: featureCollection,
+      headers: { 'content-type': 'application/json' },
+    });
+    await new WFSClient().getFeatures(
+      'https://gdi.berlin.de/services/wfs/kita',
+      'kita:kita',
+    );
 
     const [url, config] = get.mock.calls[0];
-    expect(new URL(url as string).searchParams.get('OUTPUTFORMAT')).toBe('application/json');
+    expect(new URL(url as string).searchParams.get('OUTPUTFORMAT')).toBe(
+      'application/json',
+    );
     expect(config?.maxRedirects).toBe(0);
   });
 
   it('requests application/geo+json from energieatlas.berlin.de', async () => {
-    const get = mockGet({ data: featureCollection, headers: { 'content-type': 'application/geo+json' } });
+    const get = mockGet({
+      data: featureCollection,
+      headers: { 'content-type': 'application/geo+json' },
+    });
     const client = new WFSClient();
     const { baseUrl, preservedParams } = client.parseWFSUrl(
-      'https://energieatlas.berlin.de/public/ogcsl.ashx?nodeId=255&Service=WFS&request=GetCapabilities'
+      'https://energieatlas.berlin.de/public/ogcsl.ashx?nodeId=255&Service=WFS&request=GetCapabilities',
     );
-    const result = await client.getFeatures(baseUrl, 'cls:L185', {}, preservedParams);
+    const result = await client.getFeatures(
+      baseUrl,
+      'cls:L185',
+      {},
+      preservedParams,
+    );
 
     const url = new URL(get.mock.calls[0][0] as string);
     expect(url.searchParams.get('OUTPUTFORMAT')).toBe('application/geo+json');
@@ -99,8 +140,8 @@ describe('WFSClient error handling', () => {
     vi.spyOn(axios, 'get').mockRejectedValue(
       httpError(
         400,
-        '<ows:ExceptionReport><ows:Exception><ows:ExceptionText>Feature type kita:nope unknown</ows:ExceptionText></ows:Exception></ows:ExceptionReport>'
-      )
+        '<ows:ExceptionReport><ows:Exception><ows:ExceptionText>Feature type kita:nope unknown</ows:ExceptionText></ows:Exception></ows:ExceptionReport>',
+      ),
     );
     let error;
     try {

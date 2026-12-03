@@ -2,7 +2,7 @@
 # ABOUTME: Allows the dependency build scripts needed for browser automation and tests.
 
 packages:
-  - "apps/*"
+  - 'apps/*'
 
 saveExact: true
 

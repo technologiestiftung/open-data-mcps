@@ -46,9 +46,9 @@ export class DatawrapperClient {
     this.client = axios.create({
       baseURL: 'https://api.datawrapper.de/v3',
       headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json'
-      }
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
     });
   }
 
@@ -69,7 +69,9 @@ export class DatawrapperClient {
    */
   private assertChartId(chartId: string): void {
     if (typeof chartId !== 'string' || !CHART_ID_PATTERN.test(chartId)) {
-      throw new DatawrapperApiError(`Invalid chart ID "${chartId}": a Datawrapper chart ID has exactly 5 letters or digits.`);
+      throw new DatawrapperApiError(
+        `Invalid chart ID "${chartId}": a Datawrapper chart ID has exactly 5 letters or digits.`,
+      );
     }
   }
 
@@ -77,17 +79,31 @@ export class DatawrapperClient {
    * Translate an axios error into a user-facing DatawrapperApiError.
    * 401/403/404/429 get specific messages; everything else keeps the "Failed to <action>" form.
    */
-  private toApiError(error: any, action: string, options: { scope?: string; chartId?: string } = {}): DatawrapperApiError {
+  private toApiError(
+    error: any,
+    action: string,
+    options: { scope?: string; chartId?: string } = {},
+  ): DatawrapperApiError {
     const status: number | undefined = error?.response?.status;
     const { scope, chartId } = options;
 
     switch (status) {
       case 401:
-        return new DatawrapperApiError('Datawrapper authentication failed. Please check your API token.', 401);
+        return new DatawrapperApiError(
+          'Datawrapper authentication failed. Please check your API token.',
+          401,
+        );
       case 403: {
-        const scopeHint = scope ? ` Make sure your API token has the ${scope} scope` : ' Make sure your API token has the required scopes';
-        const accessHint = chartId ? ` and that you have access to chart ${chartId}.` : '.';
-        return new DatawrapperApiError(`Permission denied: could not ${action}.${scopeHint}${accessHint}`, 403);
+        const scopeHint = scope
+          ? ` Make sure your API token has the ${scope} scope`
+          : ' Make sure your API token has the required scopes';
+        const accessHint = chartId
+          ? ` and that you have access to chart ${chartId}.`
+          : '.';
+        return new DatawrapperApiError(
+          `Permission denied: could not ${action}.${scopeHint}${accessHint}`,
+          403,
+        );
       }
       case 404:
         return new DatawrapperApiError(
@@ -97,10 +113,19 @@ export class DatawrapperClient {
           404,
         );
       case 429:
-        return new DatawrapperApiError('Rate limit exceeded. Please try again in a few moments.', 429);
+        return new DatawrapperApiError(
+          'Rate limit exceeded. Please try again in a few moments.',
+          429,
+        );
       default: {
-        const apiMessage = typeof error?.response?.data?.message === 'string' ? ` (${error.response.data.message})` : '';
-        return new DatawrapperApiError(`Failed to ${action}: ${error?.message ?? String(error)}${apiMessage}`, status);
+        const apiMessage =
+          typeof error?.response?.data?.message === 'string'
+            ? ` (${error.response.data.message})`
+            : '';
+        return new DatawrapperApiError(
+          `Failed to ${action}: ${error?.message ?? String(error)}${apiMessage}`,
+          status,
+        );
       }
     }
   }
@@ -127,7 +152,7 @@ export class DatawrapperClient {
     type: string,
     metadata?: DatawrapperChartMetadata,
     title?: string,
-    options: { language?: string; folderId?: number } = {}
+    options: { language?: string; folderId?: number } = {},
   ): Promise<DatawrapperChart> {
     try {
       const response = await this.getClient().post('/charts', {
@@ -150,7 +175,9 @@ export class DatawrapperClient {
    * Undefined options are left out of the query string. The API only knows published=true
    * ("published charts only"); published=false is ignored by the API, so it is not sent either.
    */
-  async listCharts(options: ListChartsOptions = {}): Promise<DatawrapperChartList> {
+  async listCharts(
+    options: ListChartsOptions = {},
+  ): Promise<DatawrapperChartList> {
     const params: Record<string, string | number | boolean> = {};
     for (const [key, value] of Object.entries(options)) {
       if (key === 'published' && value !== true) {
@@ -177,11 +204,14 @@ export class DatawrapperClient {
     try {
       await this.getClient().put(`/charts/${chartId}/data`, data, {
         headers: {
-          'Content-Type': 'text/csv'
-        }
+          'Content-Type': 'text/csv',
+        },
       });
     } catch (error: any) {
-      throw this.toApiError(error, 'upload data', { scope: SCOPE_WRITE, chartId });
+      throw this.toApiError(error, 'upload data', {
+        scope: SCOPE_WRITE,
+        chartId,
+      });
     }
   }
 
@@ -194,8 +224,8 @@ export class DatawrapperClient {
       const response = await this.getClient().get(`/charts/${chartId}/data`, {
         responseType: 'text',
         headers: {
-          'Accept': 'text/csv, application/json;q=0.9, */*;q=0.8'
-        }
+          Accept: 'text/csv, application/json;q=0.9, */*;q=0.8',
+        },
       });
       const data = response.data;
       if (data === null || data === undefined) {
@@ -203,22 +233,31 @@ export class DatawrapperClient {
       }
       return typeof data === 'string' ? data : JSON.stringify(data);
     } catch (error: any) {
-      throw this.toApiError(error, 'get chart data', { scope: SCOPE_READ, chartId });
+      throw this.toApiError(error, 'get chart data', {
+        scope: SCOPE_READ,
+        chartId,
+      });
     }
   }
 
   /**
    * Update chart metadata
    */
-  async updateMetadata(chartId: string, metadata: DatawrapperChartMetadata): Promise<DatawrapperChart> {
+  async updateMetadata(
+    chartId: string,
+    metadata: DatawrapperChartMetadata,
+  ): Promise<DatawrapperChart> {
     this.assertChartId(chartId);
     try {
       const response = await this.getClient().patch(`/charts/${chartId}`, {
-        metadata
+        metadata,
       });
       return response.data;
     } catch (error: any) {
-      throw this.toApiError(error, 'update metadata', { scope: SCOPE_WRITE, chartId });
+      throw this.toApiError(error, 'update metadata', {
+        scope: SCOPE_WRITE,
+        chartId,
+      });
     }
   }
 
@@ -228,13 +267,22 @@ export class DatawrapperClient {
    * Objects (e.g. custom-colors) are merged key by key; arrays and plain values replace the stored value.
    * Per the archived API source, an empty object {} replaces (clears) the stored object, and null is stored as null.
    */
-  async updateChart(chartId: string, update: DatawrapperChartUpdate): Promise<DatawrapperChart> {
+  async updateChart(
+    chartId: string,
+    update: DatawrapperChartUpdate,
+  ): Promise<DatawrapperChart> {
     this.assertChartId(chartId);
     try {
-      const response = await this.getClient().patch(`/charts/${chartId}`, update);
+      const response = await this.getClient().patch(
+        `/charts/${chartId}`,
+        update,
+      );
       return response.data;
     } catch (error: any) {
-      throw this.toApiError(error, 'update chart', { scope: SCOPE_WRITE, chartId });
+      throw this.toApiError(error, 'update chart', {
+        scope: SCOPE_WRITE,
+        chartId,
+      });
     }
   }
 
@@ -247,14 +295,20 @@ export class DatawrapperClient {
     try {
       await this.getClient().delete(`/charts/${chartId}`);
     } catch (error: any) {
-      throw this.toApiError(error, 'delete chart', { scope: SCOPE_WRITE, chartId });
+      throw this.toApiError(error, 'delete chart', {
+        scope: SCOPE_WRITE,
+        chartId,
+      });
     }
   }
 
   /**
    * Render a chart (its current, possibly unpublished state) as PNG via GET /charts/{id}/export/png
    */
-  async exportPng(chartId: string, options: ExportPngOptions = {}): Promise<Buffer> {
+  async exportPng(
+    chartId: string,
+    options: ExportPngOptions = {},
+  ): Promise<Buffer> {
     this.assertChartId(chartId);
     const { timeoutMs, ...query } = options;
     const params: Record<string, string | number | boolean> = { unit: 'px' };
@@ -265,15 +319,21 @@ export class DatawrapperClient {
     }
 
     try {
-      const response = await this.getClient().get(`/charts/${chartId}/export/png`, {
-        params,
-        responseType: 'arraybuffer',
-        headers: { 'Accept': 'image/png' },
-        ...(timeoutMs ? { timeout: timeoutMs } : {}),
-      });
+      const response = await this.getClient().get(
+        `/charts/${chartId}/export/png`,
+        {
+          params,
+          responseType: 'arraybuffer',
+          headers: { Accept: 'image/png' },
+          ...(timeoutMs ? { timeout: timeoutMs } : {}),
+        },
+      );
       return Buffer.from(response.data);
     } catch (error: any) {
-      throw this.toApiError(error, 'export chart as PNG', { scope: SCOPE_READ, chartId });
+      throw this.toApiError(error, 'export chart as PNG', {
+        scope: SCOPE_READ,
+        chartId,
+      });
     }
   }
 
@@ -286,14 +346,21 @@ export class DatawrapperClient {
       const response = await this.getClient().get(`/charts/${chartId}`);
       return response.data;
     } catch (error: any) {
-      throw this.toApiError(error, 'get chart info', { scope: SCOPE_READ, chartId });
+      throw this.toApiError(error, 'get chart info', {
+        scope: SCOPE_READ,
+        chartId,
+      });
     }
   }
 
   /**
    * Get embed code for a published chart
    */
-  getEmbedCode(publicId: string, width: number = 600, height: number = 400): string {
+  getEmbedCode(
+    publicId: string,
+    width: number = 600,
+    height: number = 400,
+  ): string {
     // Use responsive embed with aspect ratio
     return `<iframe title="" aria-label="Map" id="datawrapper-chart-${publicId}" src="https://datawrapper.dwcdn.net/${publicId}/" scrolling="no" frameborder="0" style="width: 0; min-width: 100% !important; border: none;" height="${height}" data-external="1"></iframe><script type="text/javascript">!function(){"use strict";window.addEventListener("message",(function(a){if(void 0!==a.data["datawrapper-height"]){var e=document.querySelectorAll("iframe");for(var t in a.data["datawrapper-height"])for(var r=0;r<e.length;r++)if(e[r].contentWindow===a.source){var i=a.data["datawrapper-height"][t]+"px";e[r].style.height=i}}}))}();</script>`;
   }

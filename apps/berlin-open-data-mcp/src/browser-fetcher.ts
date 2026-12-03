@@ -58,7 +58,8 @@ export class BrowserFetcher {
             contentType.includes('application/csv') ||
             contentType.includes('application/octet-stream') ||
             contentType.includes('application/vnd') ||
-            (responseUrl.match(/\.(csv|xlsx?|json|geojson|kml)(\?.*)?$/i) && !contentType.includes('text/html'));
+            (responseUrl.match(/\.(csv|xlsx?|json|geojson|kml)(\?.*)?$/i) &&
+              !contentType.includes('text/html'));
 
           if (!(looksLikeFile && response.status() === 200)) {
             return;
@@ -90,7 +91,7 @@ export class BrowserFetcher {
       try {
         await page.goto(url, {
           waitUntil: 'networkidle2',
-          timeout: this.DOWNLOAD_TIMEOUT
+          timeout: this.DOWNLOAD_TIMEOUT,
         });
       } catch {
         // Navigation might timeout, but we may have captured the download URL
@@ -118,10 +119,12 @@ export class BrowserFetcher {
           console.error(`[Browser] Downloaded ${text.length} characters`);
 
           const trimmed = text.trim();
-          if (!trimmed.toLowerCase().startsWith('<!doctype') &&
-              !trimmed.toLowerCase().startsWith('<html') &&
-              trimmed.length > 0 &&
-              (trimmed.includes(',') || trimmed.includes(';'))) {
+          if (
+            !trimmed.toLowerCase().startsWith('<!doctype') &&
+            !trimmed.toLowerCase().startsWith('<html') &&
+            trimmed.length > 0 &&
+            (trimmed.includes(',') || trimmed.includes(';'))
+          ) {
             console.error('[Browser] CSV download successful');
             return {
               success: true,
@@ -142,7 +145,6 @@ export class BrowserFetcher {
         success: false,
         error: 'Could not capture download URL from JavaScript-rendered page.',
       };
-
     } catch (error) {
       if (page) {
         try {

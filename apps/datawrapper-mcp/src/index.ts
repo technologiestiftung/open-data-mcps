@@ -79,7 +79,9 @@ const KEY_VISUALIZE_SETTINGS = [
 /**
  * A chart counts as published once it has a publish timestamp or a public version
  */
-function isPublished(chart: Pick<DatawrapperChart, 'publishedAt' | 'publicVersion'>): boolean {
+function isPublished(
+  chart: Pick<DatawrapperChart, 'publishedAt' | 'publicVersion'>,
+): boolean {
   return Boolean(chart.publishedAt) || (chart.publicVersion ?? 0) > 0;
 }
 
@@ -118,17 +120,20 @@ function errorResult(message: string): CallToolResult {
     content: [
       {
         type: 'text',
-        text: `❌ ${message}`
-      }
+        text: `❌ ${message}`,
+      },
     ],
-    isError: true
+    isError: true,
   };
 }
 
 /**
  * Get default visualize settings for chart types that need them
  */
-function getDefaultVisualizeSettings(chartType: ChartType, variant?: ChartVariant): Record<string, any> {
+function getDefaultVisualizeSettings(
+  chartType: ChartType,
+  variant?: ChartVariant,
+): Record<string, any> {
   switch (chartType) {
     case 'range':
     case 'arrow':
@@ -147,7 +152,11 @@ function getDefaultVisualizeSettings(chartType: ChartType, variant?: ChartVarian
       };
     case 'bar':
     case 'column':
-      if (variant === 'stacked' || variant === 'grouped' || variant === 'split') {
+      if (
+        variant === 'stacked' ||
+        variant === 'grouped' ||
+        variant === 'split'
+      ) {
         return {
           'show-color-key': true,
         };
@@ -176,8 +185,14 @@ function getDefaultVisualizeSettings(chartType: ChartType, variant?: ChartVarian
 function buildStyleMetadata(
   dwType: string,
   params: ChartStyleParams & { base_color?: string },
-  numericColumns: string[]
-): { visualize: Record<string, any>; data: Record<string, any>; annotate: Record<string, any>; warnings: string[]; changes: string[] } {
+  numericColumns: string[],
+): {
+  visualize: Record<string, any>;
+  data: Record<string, any>;
+  annotate: Record<string, any>;
+  warnings: string[];
+  changes: string[];
+} {
   const { visualize, warnings } = buildColorSettings(dwType, params);
   const data: Record<string, any> = {};
   const annotate: Record<string, any> = {};
@@ -191,7 +206,9 @@ function buildStyleMetadata(
   if (hasNumberFormat(params)) {
     const columns = params.number_columns ?? numericColumns;
     if (columns.length === 0) {
-      warnings.push('No numeric columns found for number_prepend/number_append/number_divisor; pass number_columns to choose the columns.');
+      warnings.push(
+        'No numeric columns found for number_prepend/number_append/number_divisor; pass number_columns to choose the columns.',
+      );
     } else {
       data['column-format'] = buildColumnFormat(columns, params);
       const parts = [
@@ -205,7 +222,9 @@ function buildStyleMetadata(
           ? ''
           : `divisor 10^${params.number_divisor}`,
       ].filter(Boolean);
-      changes.push(`Number format (${parts.join(', ')}) for column(s): ${columns.join(', ')}`);
+      changes.push(
+        `Number format (${parts.join(', ')}) for column(s): ${columns.join(', ')}`,
+      );
     }
   }
 
@@ -215,25 +234,41 @@ function buildStyleMetadata(
 /**
  * Numeric columns of tabular data, or of the feature properties of a GeoJSON FeatureCollection
  */
-function numericColumnsOf(chartBuilder: ChartBuilder, data: Array<Record<string, any>> | GeoJSON): string[] {
+function numericColumnsOf(
+  chartBuilder: ChartBuilder,
+  data: Array<Record<string, any>> | GeoJSON,
+): string[] {
   if (Array.isArray(data)) {
     return chartBuilder.analyzeColumns(data).numeric;
   }
   const properties = data?.features?.[0]?.properties || {};
-  return Object.keys(properties).filter(key => typeof properties[key] === 'number');
+  return Object.keys(properties).filter(
+    (key) => typeof properties[key] === 'number',
+  );
 }
 
 /**
  * Explain 403/404 errors of requests that name a folder or team. The client maps these to
  * "chart not found" / missing scope, which is misleading when the folder or team is the problem.
  */
-function withFolderOrTeamContext(error: any, context: { folderId?: number; teamId?: string; action?: string }): any {
-  if (!(error instanceof DatawrapperApiError) || (error.status !== 403 && error.status !== 404)) {
+function withFolderOrTeamContext(
+  error: any,
+  context: { folderId?: number; teamId?: string; action?: string },
+): any {
+  if (
+    !(error instanceof DatawrapperApiError) ||
+    (error.status !== 403 && error.status !== 404)
+  ) {
     return error;
   }
   if (context.folderId !== undefined) {
-    const consequence = context.action ? `, so the chart was not ${context.action}` : '';
-    return new DatawrapperApiError(`Folder ${context.folderId} was not found or your API token has no access to it${consequence}. Check the folder ID: it is the number at the end of the folder URL in the Datawrapper archive.`, error.status);
+    const consequence = context.action
+      ? `, so the chart was not ${context.action}`
+      : '';
+    return new DatawrapperApiError(
+      `Folder ${context.folderId} was not found or your API token has no access to it${consequence}. Check the folder ID: it is the number at the end of the folder URL in the Datawrapper archive.`,
+      error.status,
+    );
   }
   return context.teamId === undefined
     ? error
@@ -247,10 +282,15 @@ function withFolderOrTeamContext(error: any, context: { folderId?: number; teamI
  * True if any symbol-map-only option is set
  */
 function hasSymbolColumnOptions(params: ChartStyleParams): boolean {
-  return params.color_column !== undefined || params.category_colors !== undefined || params.size_column !== undefined;
+  return (
+    params.color_column !== undefined ||
+    params.category_colors !== undefined ||
+    params.size_column !== undefined
+  );
 }
 
-const SYMBOL_OPTIONS_IGNORED = 'color_column, category_colors and size_column only apply to symbol maps and were ignored.';
+const SYMBOL_OPTIONS_IGNORED =
+  'color_column, category_colors and size_column only apply to symbol maps and were ignored.';
 
 /**
  * Format detection response for choropleth map auto-detection
@@ -309,7 +349,7 @@ export class DatawrapperMCPServer {
         capabilities: {
           tools: {},
         },
-      }
+      },
     );
 
     this.chartBuilder = new ChartBuilder();
@@ -331,82 +371,125 @@ export class DatawrapperMCPServer {
       'create_visualization',
       {
         title: 'Create Datawrapper chart',
-        description: 'Create a NEW data visualization using the Datawrapper API. To change an existing chart (colors, title, description, data, type), use `update_visualization` instead - it keeps the chart ID. The chart is NOT published automatically. Supports bar, column, line, area, scatter, dot, range, arrow, pie, donut, election-donut, table, and map charts. Use "variant" for bar (basic/stacked/split) and column (basic/grouped/stacked) charts. **For maps, map_type is REQUIRED**: "d3-maps-symbols" (points with GeoJSON) or "d3-maps-choropleth" (regions with tabular data). **For symbol maps**: pass a GeoJSON FeatureCollection of Point features; all feature properties are kept as data columns, so points can be colored by a property with color_column (text = categories with legend, colors via category_colors; numeric = gradient) and sized with size_column. **For choropleth maps**: provide tabular data with Berlin region identifiers (Bezirke, Prognoseräume, Bezirksregionen, or Planungsräume). If basemap is not specified, the tool will auto-detect and return available options. Optional styling: base_color (also colors map points / the choropleth gradient), secondary_color (range end), color_scale (choropleth), language (e.g. "de-DE" for German number formatting), notes, number_prepend/number_append/number_divisor, folder_id. Returns an edit URL where the user can preview and adjust the chart before publishing.',
+        description:
+          'Create a NEW data visualization using the Datawrapper API. To change an existing chart (colors, title, description, data, type), use `update_visualization` instead - it keeps the chart ID. The chart is NOT published automatically. Supports bar, column, line, area, scatter, dot, range, arrow, pie, donut, election-donut, table, and map charts. Use "variant" for bar (basic/stacked/split) and column (basic/grouped/stacked) charts. **For maps, map_type is REQUIRED**: "d3-maps-symbols" (points with GeoJSON) or "d3-maps-choropleth" (regions with tabular data). **For symbol maps**: pass a GeoJSON FeatureCollection of Point features; all feature properties are kept as data columns, so points can be colored by a property with color_column (text = categories with legend, colors via category_colors; numeric = gradient) and sized with size_column. **For choropleth maps**: provide tabular data with Berlin region identifiers (Bezirke, Prognoseräume, Bezirksregionen, or Planungsräume). If basemap is not specified, the tool will auto-detect and return available options. Optional styling: base_color (also colors map points / the choropleth gradient), secondary_color (range end), color_scale (choropleth), language (e.g. "de-DE" for German number formatting), notes, number_prepend/number_append/number_divisor, folder_id. Returns an edit URL where the user can preview and adjust the chart before publishing.',
         inputSchema: CreateVisualizationSchema,
-        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+        annotations: {
+          readOnlyHint: false,
+          destructiveHint: false,
+          idempotentHint: false,
+          openWorldHint: true,
+        },
       },
       async (args) => {
-        return await this.handleCreateVisualization(args as CreateVisualizationParams);
-      }
+        return await this.handleCreateVisualization(
+          args as CreateVisualizationParams,
+        );
+      },
     );
 
     this.server.registerTool(
       'list_visualizations',
       {
         title: 'List Datawrapper charts',
-        description: 'List charts in the Datawrapper account of the API token (newest first by default). Returns ID, title, type, publish status, public URL and edit URL per chart, plus the total count. Supports search, folder/team filters, sorting and pagination via limit/offset. Use this to find chart IDs for `get_visualization`, `update_visualization` or `delete_visualization`.',
+        description:
+          'List charts in the Datawrapper account of the API token (newest first by default). Returns ID, title, type, publish status, public URL and edit URL per chart, plus the total count. Supports search, folder/team filters, sorting and pagination via limit/offset. Use this to find chart IDs for `get_visualization`, `update_visualization` or `delete_visualization`.',
         inputSchema: ListVisualizationsSchema,
         annotations: { readOnlyHint: true, openWorldHint: true },
       },
       async (args) => {
-        return await this.handleListVisualizations(args as ListVisualizationsParams);
-      }
+        return await this.handleListVisualizations(
+          args as ListVisualizationsParams,
+        );
+      },
     );
 
     this.server.registerTool(
       'get_visualization',
       {
         title: 'Get Datawrapper chart',
-        description: 'Get details of an existing Datawrapper chart by ID: title, type, publish status, public URL and embed code (if published), edit URL, timestamps, folder, description/byline/source, key style settings (e.g. base-color) and axes. Optionally includes the current dataset (include_data) and the raw metadata JSON (include_metadata).',
+        description:
+          'Get details of an existing Datawrapper chart by ID: title, type, publish status, public URL and embed code (if published), edit URL, timestamps, folder, description/byline/source, key style settings (e.g. base-color) and axes. Optionally includes the current dataset (include_data) and the raw metadata JSON (include_metadata).',
         inputSchema: GetVisualizationSchema,
-        annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: true },
+        annotations: {
+          readOnlyHint: true,
+          idempotentHint: true,
+          openWorldHint: true,
+        },
       },
       async (args) => {
-        return await this.handleGetVisualization(args as GetVisualizationParams);
-      }
+        return await this.handleGetVisualization(
+          args as GetVisualizationParams,
+        );
+      },
     );
 
     this.server.registerTool(
       'update_visualization',
       {
         title: 'Update Datawrapper chart',
-        description: 'Modify an existing Datawrapper chart in place - the chart keeps its ID, edit URL and embed codes. Use this for small changes such as colors (base_color, secondary_color for range ends, color_scale for choropleth maps, visualize_overrides e.g. custom-colors), title, description, byline, source, notes, symbol map color/size columns (color_column, category_colors, size_column), language/locale (e.g. "de-DE" for German number formatting), number prefix/suffix/divisor, value label format, folder, chart type/variant, transpose, or to replace the dataset (data). Provide at least one change; only the given fields change. Changes are NOT published automatically.',
+        description:
+          'Modify an existing Datawrapper chart in place - the chart keeps its ID, edit URL and embed codes. Use this for small changes such as colors (base_color, secondary_color for range ends, color_scale for choropleth maps, visualize_overrides e.g. custom-colors), title, description, byline, source, notes, symbol map color/size columns (color_column, category_colors, size_column), language/locale (e.g. "de-DE" for German number formatting), number prefix/suffix/divisor, value label format, folder, chart type/variant, transpose, or to replace the dataset (data). Provide at least one change; only the given fields change. Changes are NOT published automatically.',
         inputSchema: UpdateVisualizationSchema,
-        annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
+        annotations: {
+          readOnlyHint: false,
+          destructiveHint: true,
+          idempotentHint: true,
+          openWorldHint: true,
+        },
       },
       async (args) => {
-        return await this.handleUpdateVisualization(args as UpdateVisualizationParams);
-      }
+        return await this.handleUpdateVisualization(
+          args as UpdateVisualizationParams,
+        );
+      },
     );
 
     this.server.registerTool(
       'export_visualization_png',
       {
         title: 'Export Datawrapper chart as PNG',
-        description: 'Export a Datawrapper chart as a PNG image and show it inline. Shows the current state, including unpublished changes. Use it when the user asks to see or download the chart as an image (e.g. for slides or print: zoom 2-4, plain for the graphic only, transparent background). create and update already attach a small preview, so you do not need this just to check a change.',
+        description:
+          'Export a Datawrapper chart as a PNG image and show it inline. Shows the current state, including unpublished changes. Use it when the user asks to see or download the chart as an image (e.g. for slides or print: zoom 2-4, plain for the graphic only, transparent background). create and update already attach a small preview, so you do not need this just to check a change.',
         inputSchema: ExportVisualizationPngSchema,
-        annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: true },
+        annotations: {
+          readOnlyHint: true,
+          idempotentHint: true,
+          openWorldHint: true,
+        },
       },
       async (args) => {
-        return await this.handleExportVisualizationPng(args as ExportVisualizationPngParams);
-      }
+        return await this.handleExportVisualizationPng(
+          args as ExportVisualizationPngParams,
+        );
+      },
     );
 
     this.server.registerTool(
       'delete_visualization',
       {
         title: 'Delete Datawrapper chart',
-        description: 'Delete a Datawrapper chart by ID. **Before calling this tool you MUST show the user the chart title and ID (e.g. from `get_visualization` or `list_visualizations`) and get their explicit confirmation to delete it.** Never delete charts on your own initiative or as a cleanup step. Datawrapper moves deleted charts to its trash, where they are kept for 30 days before being deleted permanently.',
+        description:
+          'Delete a Datawrapper chart by ID. **Before calling this tool you MUST show the user the chart title and ID (e.g. from `get_visualization` or `list_visualizations`) and get their explicit confirmation to delete it.** Never delete charts on your own initiative or as a cleanup step. Datawrapper moves deleted charts to its trash, where they are kept for 30 days before being deleted permanently.',
         inputSchema: DeleteVisualizationSchema,
-        annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
+        annotations: {
+          readOnlyHint: false,
+          destructiveHint: true,
+          idempotentHint: true,
+          openWorldHint: true,
+        },
       },
       async (args) => {
-        return await this.handleDeleteVisualization(args as DeleteVisualizationParams);
-      }
+        return await this.handleDeleteVisualization(
+          args as DeleteVisualizationParams,
+        );
+      },
     );
   }
 
-  private async handleCreateVisualization(params: CreateVisualizationParams): Promise<CallToolResult> {
+  private async handleCreateVisualization(
+    params: CreateVisualizationParams,
+  ): Promise<CallToolResult> {
     try {
       const datawrapperClient = this.getAuthenticatedClient(params.api_key);
       const {
@@ -428,7 +511,9 @@ export class DatawrapperMCPServer {
 
       // Validate map_type is provided for maps
       if (chart_type === 'map' && !map_type) {
-        throw new Error('map_type is required when chart_type is "map". Choose: (1) "d3-maps-symbols" for point locations (requires GeoJSON), or (2) "d3-maps-choropleth" for region comparison (requires tabular data with Berlin region identifiers).');
+        throw new Error(
+          'map_type is required when chart_type is "map". Choose: (1) "d3-maps-symbols" for point locations (requires GeoJSON), or (2) "d3-maps-choropleth" for region comparison (requires tabular data with Berlin region identifiers).',
+        );
       }
 
       // Handle choropleth maps separately
@@ -437,7 +522,9 @@ export class DatawrapperMCPServer {
       }
 
       if (chart_type === 'map' && Array.isArray(data)) {
-        throw new Error('Symbol maps need a GeoJSON FeatureCollection of Point features (with all attributes as properties), not an array of rows.');
+        throw new Error(
+          'Symbol maps need a GeoJSON FeatureCollection of Point features (with all attributes as properties), not an array of rows.',
+        );
       }
 
       // Validate data structure for the chart type
@@ -445,38 +532,59 @@ export class DatawrapperMCPServer {
         this.chartBuilder.validateData(data, chart_type);
       } else {
         const dataArray = data as Array<Record<string, any>>;
-        const validation = this.chartBuilder.validateDataForChartType(dataArray, chart_type, variant);
+        const validation = this.chartBuilder.validateDataForChartType(
+          dataArray,
+          chart_type,
+          variant,
+        );
         if (!validation.valid) {
           throw new Error(validation.error);
         }
       }
 
       // Infer chart configuration
-      const config = this.chartBuilder.inferChartConfig(data, chart_type, title);
+      const config = this.chartBuilder.inferChartConfig(
+        data,
+        chart_type,
+        title,
+      );
 
       // Get Datawrapper chart type
-      const dwChartType = chart_type === 'map' ? map_type! : this.chartBuilder.getDatawrapperType(chart_type, variant);
+      const dwChartType =
+        chart_type === 'map'
+          ? map_type!
+          : this.chartBuilder.getDatawrapperType(chart_type, variant);
 
       // Get chart-type-specific visualize settings
-      const typeSpecificSettings = getDefaultVisualizeSettings(chart_type, variant);
+      const typeSpecificSettings = getDefaultVisualizeSettings(
+        chart_type,
+        variant,
+      );
 
       // Colors, notes and number formats in the keys this chart type reads
-      const style = buildStyleMetadata(dwChartType, params, numericColumnsOf(this.chartBuilder, data));
+      const style = buildStyleMetadata(
+        dwChartType,
+        params,
+        numericColumnsOf(this.chartBuilder, data),
+      );
 
       // Create initial chart metadata with clean, modern styling
       const metadata: any = {
         visualize: {
           'base-color': base_color || '#2A7FFF',
-          'thick': thick ?? false,
+          thick: thick ?? false,
           'value-label-format': value_label_format || '0,0.[00]',
           ...typeSpecificSettings,
           ...style.visualize,
           ...visualize_overrides,
         },
-        publish: chart_type === 'map' ? {
-          'embed-width': 600,
-          'embed-height': 600
-        } : undefined
+        publish:
+          chart_type === 'map'
+            ? {
+                'embed-width': 600,
+                'embed-height': 600,
+              }
+            : undefined,
       };
 
       // Grouped/stacked column charts draw rows as series unless transposed: make the first column the x-axis
@@ -502,7 +610,8 @@ export class DatawrapperMCPServer {
         }
         if (source_dataset_id) {
           metadata.describe['source-name'] = 'Berlin Open Data';
-          metadata.describe['source-url'] = `https://daten.berlin.de/datensaetze/${source_dataset_id}`;
+          metadata.describe['source-url'] =
+            `https://daten.berlin.de/datensaetze/${source_dataset_id}`;
         }
       }
 
@@ -510,7 +619,7 @@ export class DatawrapperMCPServer {
       if (['bar', 'column', 'line', 'area'].includes(chart_type)) {
         if (config.xAxis) {
           metadata.axes = {
-            x: config.xAxis
+            x: config.xAxis,
           };
         }
       } else if (chart_type === 'scatter') {
@@ -520,10 +629,14 @@ export class DatawrapperMCPServer {
           metadata.axes = {
             x: cols.numeric[0],
             y: cols.numeric[1],
-            labels: cols.categorical[0]
+            labels: cols.categorical[0],
           };
         }
-      } else if (chart_type === 'map' && map_type === 'd3-maps-symbols' && config.basemap) {
+      } else if (
+        chart_type === 'map' &&
+        map_type === 'd3-maps-symbols' &&
+        config.basemap
+      ) {
         metadata.visualize.basemap = config.basemap;
         metadata.visualize['map-type'] = 'map-symbol';
         metadata.visualize['fitcontent'] = false;
@@ -541,15 +654,21 @@ export class DatawrapperMCPServer {
         };
         style.warnings.push(...symbol.warnings);
         if (table.skipped > 0) {
-          style.warnings.push(`${table.skipped} non-point feature(s) were skipped: symbol maps only show Point geometries.`);
+          style.warnings.push(
+            `${table.skipped} non-point feature(s) were skipped: symbol maps only show Point geometries.`,
+          );
         }
       } else if (hasSymbolColumnOptions(params)) {
         style.warnings.push(SYMBOL_OPTIONS_IGNORED);
       }
 
       // Create chart
-      const variantLabel = variant && variant !== 'basic' ? ` (${variant})` : '';
-      const chartTypeLabel = chart_type === 'map' ? `${map_type} map` : `${chart_type}${variantLabel} chart`;
+      const variantLabel =
+        variant && variant !== 'basic' ? ` (${variant})` : '';
+      const chartTypeLabel =
+        chart_type === 'map'
+          ? `${map_type} map`
+          : `${chart_type}${variantLabel} chart`;
       console.error(`Creating ${chartTypeLabel}...`);
       const chart = await (async () => {
         try {
@@ -580,8 +699,14 @@ export class DatawrapperMCPServer {
         if (map_type === 'd3-maps-symbols') {
           dataString = this.chartBuilder.processGeoJSON(geojson, map_type);
         } else {
-          const strippedGeoJSON = this.chartBuilder.stripGeoJSONProperties(geojson, map_type!);
-          dataString = this.chartBuilder.processGeoJSON(strippedGeoJSON, map_type!);
+          const strippedGeoJSON = this.chartBuilder.stripGeoJSONProperties(
+            geojson,
+            map_type!,
+          );
+          dataString = this.chartBuilder.processGeoJSON(
+            strippedGeoJSON,
+            map_type!,
+          );
         }
       } else {
         const dataArray = data as Array<Record<string, any>>;
@@ -604,7 +729,7 @@ export class DatawrapperMCPServer {
 Open the edit link to review the chart and publish it manually in Datawrapper.`;
 
       if (style.warnings.length > 0) {
-        responseText += `\n\n⚠️ **Warnings:**\n${style.warnings.map(w => `- ${w}`).join('\n')}`;
+        responseText += `\n\n⚠️ **Warnings:**\n${style.warnings.map((w) => `- ${w}`).join('\n')}`;
       }
 
       if (chart_type === 'map' && sampleFeature) {
@@ -618,7 +743,12 @@ ${JSON.stringify(sampleFeature, null, 2)}
 \`\`\``;
       }
 
-      return await this.withPreview(responseText, datawrapperClient, chart.id, preview);
+      return await this.withPreview(
+        responseText,
+        datawrapperClient,
+        chart.id,
+        preview,
+      );
     } catch (error: any) {
       console.error('Error creating visualization:', error);
 
@@ -626,10 +756,10 @@ ${JSON.stringify(sampleFeature, null, 2)}
         content: [
           {
             type: 'text',
-            text: `❌ ${error.message}`
-          }
+            text: `❌ ${error.message}`,
+          },
         ],
-        isError: true
+        isError: true,
       };
     }
   }
@@ -677,40 +807,50 @@ ${JSON.stringify(sampleFeature, null, 2)}
         content: [
           {
             type: 'text',
-            text: formatDetectionResponse(detection)
-          }
-        ]
+            text: formatDetectionResponse(detection),
+          },
+        ],
       };
     }
 
     // Validate specified basemap
     const level = this.basemapMatcher.getLevelByBasemap(basemap);
     if (!level) {
-      throw new Error(`Unknown basemap: ${basemap}. Valid options: berlin-boroughs, berlin-prognoseraume-2021, berlin-bezreg-2021, berlin-planungsraeume-2021`);
+      throw new Error(
+        `Unknown basemap: ${basemap}. Valid options: berlin-boroughs, berlin-prognoseraume-2021, berlin-bezreg-2021, berlin-planungsraeume-2021`,
+      );
     }
 
     // Determine region column
     const regionCol = region_column || detection.regionColumn;
     if (!regionCol) {
-      throw new Error(`Could not detect region column for ${level.label}. Please specify region_column parameter.`);
+      throw new Error(
+        `Could not detect region column for ${level.label}. Please specify region_column parameter.`,
+      );
     }
 
     // Determine value column
     const valueCol = value_column || detection.valueColumn;
     if (!valueCol) {
-      throw new Error('Choropleth maps require at least one numeric column for visualization. Please specify value_column parameter.');
+      throw new Error(
+        'Choropleth maps require at least one numeric column for visualization. Please specify value_column parameter.',
+      );
     }
 
     // Check if using IDs or names
-    const usingIds = this.basemapMatcher.isUsingIds(dataArray, regionCol, level);
+    const usingIds = this.basemapMatcher.isUsingIds(
+      dataArray,
+      regionCol,
+      level,
+    );
     const keyAttr = usingIds ? level.idKey : level.nameKey;
 
     // Prepare data - transform region column if needed (BEZ_ID padding)
     let processedData = dataArray;
     if (usingIds && basemap === 'berlin-boroughs') {
-      processedData = dataArray.map(row => ({
+      processedData = dataArray.map((row) => ({
         ...row,
-        [regionCol]: this.basemapMatcher.padBezirkId(String(row[regionCol]))
+        [regionCol]: this.basemapMatcher.padBezirkId(String(row[regionCol])),
       }));
     }
 
@@ -728,7 +868,7 @@ ${JSON.stringify(sampleFeature, null, 2)}
       },
       visualize: {
         'base-color': base_color || '#2A7FFF',
-        'thick': thick ?? false,
+        thick: thick ?? false,
         'value-label-format': value_label_format || '0,0.[00]',
         ...style.visualize,
         ...visualize_overrides,
@@ -739,18 +879,18 @@ ${JSON.stringify(sampleFeature, null, 2)}
           title: `{{ ${regionCol} }}`,
           fields: {
             [regionCol]: regionCol,
-            [valueCol]: valueCol
-          }
-        }
+            [valueCol]: valueCol,
+          },
+        },
       },
       axes: {
         keys: regionCol,
-        values: valueCol
+        values: valueCol,
       },
       publish: {
         'embed-width': 600,
-        'embed-height': 600
-      }
+        'embed-height': 600,
+      },
     };
 
     // Add description and source
@@ -759,7 +899,8 @@ ${JSON.stringify(sampleFeature, null, 2)}
     }
     if (source_dataset_id) {
       metadata.describe['source-name'] = 'Berlin Open Data';
-      metadata.describe['source-url'] = `https://daten.berlin.de/datensaetze/${source_dataset_id}`;
+      metadata.describe['source-url'] =
+        `https://daten.berlin.de/datensaetze/${source_dataset_id}`;
     }
     if (Object.keys(style.data).length > 0) {
       metadata.data = style.data;
@@ -808,15 +949,30 @@ ${JSON.stringify(sampleFeature, null, 2)}
 Open the edit link to review the map and publish it manually in Datawrapper.`;
 
     if (style.warnings.length > 0) {
-      responseText += `\n\n⚠️ **Warnings:**\n${style.warnings.map(w => `- ${w}`).join('\n')}`;
+      responseText += `\n\n⚠️ **Warnings:**\n${style.warnings.map((w) => `- ${w}`).join('\n')}`;
     }
 
-    return await this.withPreview(responseText, datawrapperClient, chart.id, preview);
+    return await this.withPreview(
+      responseText,
+      datawrapperClient,
+      chart.id,
+      preview,
+    );
   }
 
-  private async handleListVisualizations(params: ListVisualizationsParams): Promise<CallToolResult> {
+  private async handleListVisualizations(
+    params: ListVisualizationsParams,
+  ): Promise<CallToolResult> {
     try {
-      const { api_key, search, folder_id, team_id, published, order_by, order } = params;
+      const {
+        api_key,
+        search,
+        folder_id,
+        team_id,
+        published,
+        order_by,
+        order,
+      } = params;
       const datawrapperClient = this.getAuthenticatedClient(api_key);
 
       const requestedLimit = params.limit ?? DEFAULT_LIST_LIMIT;
@@ -846,26 +1002,35 @@ Open the edit link to review the map and publish it manually in Datawrapper.`;
       })();
 
       const pageCharts = Array.isArray(result?.list) ? result.list : [];
-      const total = typeof result?.total === 'number' ? result.total : offset + pageCharts.length;
+      const total =
+        typeof result?.total === 'number'
+          ? result.total
+          : offset + pageCharts.length;
       const filterLocally = published === false;
-      const charts = filterLocally ? pageCharts.filter(chart => !isPublished(chart)) : pageCharts;
+      const charts = filterLocally
+        ? pageCharts.filter((chart) => !isPublished(chart))
+        : pageCharts;
       const localFilterNote = filterLocally
         ? `\n\nℹ️ The Datawrapper API cannot filter for unpublished charts, so \`published: false\` was applied locally to this page only: ${charts.length} of the ${pageCharts.length} charts on this page (positions ${offset + 1}-${offset + pageCharts.length} of ${total} in total) are unpublished.`
         : '';
 
       if (charts.length === 0) {
-        const hint = offset > 0 && total > 0
-          ? `\n\nThe offset (${offset}) is past the end of the list. Try a smaller offset.`
-          : (search || folder_id !== undefined || team_id || published !== undefined)
-            ? '\n\nNo charts match the given filters. Try removing some filters.'
-            : '\n\nIf you expected team charts, pass `team_id`.';
+        const hint =
+          offset > 0 && total > 0
+            ? `\n\nThe offset (${offset}) is past the end of the list. Try a smaller offset.`
+            : search ||
+                folder_id !== undefined ||
+                team_id ||
+                published !== undefined
+              ? '\n\nNo charts match the given filters. Try removing some filters.'
+              : '\n\nIf you expected team charts, pass `team_id`.';
         return {
           content: [
             {
               type: 'text',
-              text: `📊 No charts found (total: ${total}).${hint}${localFilterNote}`
-            }
-          ]
+              text: `📊 No charts found (total: ${total}).${hint}${localFilterNote}`,
+            },
+          ],
         };
       }
 
@@ -876,7 +1041,9 @@ Open the edit link to review the map and publish it manually in Datawrapper.`;
         const editUrl = datawrapperClient.getEditUrl(chart.id);
         let status: string;
         if (isPublished(chart)) {
-          const publicUrl = chart.publicUrl || datawrapperClient.getPublicUrl(chart.publicId || chart.id);
+          const publicUrl =
+            chart.publicUrl ||
+            datawrapperClient.getPublicUrl(chart.publicId || chart.id);
           status = `🌍 Published: ${publicUrl}`;
         } else {
           status = '📝 Not published';
@@ -911,18 +1078,24 @@ Open the edit link to review the map and publish it manually in Datawrapper.`;
         content: [
           {
             type: 'text',
-            text: responseText
-          }
-        ]
+            text: responseText,
+          },
+        ],
       };
     } catch (error: any) {
       console.error('Error listing visualizations:', error);
       // DatawrapperApiError messages are already complete ("Failed to list charts: ..." or a specific hint)
-      return errorResult(error instanceof DatawrapperApiError ? error.message : `Failed to list charts: ${error.message}`);
+      return errorResult(
+        error instanceof DatawrapperApiError
+          ? error.message
+          : `Failed to list charts: ${error.message}`,
+      );
     }
   }
 
-  private async handleGetVisualization(params: GetVisualizationParams): Promise<CallToolResult> {
+  private async handleGetVisualization(
+    params: GetVisualizationParams,
+  ): Promise<CallToolResult> {
     try {
       const datawrapperClient = this.getAuthenticatedClient(params.api_key);
       const { chart_id, include_data, include_metadata } = params;
@@ -957,14 +1130,19 @@ Open the edit link to review the map and publish it manually in Datawrapper.`;
 
       if (published) {
         const publicId = chart.publicId || chart.id || chart_id;
-        const publicUrl = chart.publicUrl || datawrapperClient.getPublicUrl(publicId);
+        const publicUrl =
+          chart.publicUrl || datawrapperClient.getPublicUrl(publicId);
         // Prefer the official embed code Datawrapper stores for published charts
         const embedCodes = metadata.publish?.['embed-codes'] || {};
-        const officialEmbed = embedCodes['embed-method-responsive'] || embedCodes['embed-method-iframe'];
-        const embedHeight = Number(metadata.publish?.['embed-height']) || undefined;
-        const embedCode = typeof officialEmbed === 'string' && officialEmbed.trim()
-          ? officialEmbed
-          : datawrapperClient.getEmbedCode(publicId, undefined, embedHeight);
+        const officialEmbed =
+          embedCodes['embed-method-responsive'] ||
+          embedCodes['embed-method-iframe'];
+        const embedHeight =
+          Number(metadata.publish?.['embed-height']) || undefined;
+        const embedCode =
+          typeof officialEmbed === 'string' && officialEmbed.trim()
+            ? officialEmbed
+            : datawrapperClient.getEmbedCode(publicId, undefined, embedHeight);
         responseText += `
 
 🌍 **Status**: Published (version ${chart.publicVersion ?? '?'}, ${formatTimestamp(chart.publishedAt)})
@@ -982,21 +1160,31 @@ ${embedCode}
 
       const describe = metadata.describe || {};
       const describeLines: string[] = [];
-      if (describe.intro) describeLines.push(`- **Description**: ${describe.intro}`);
-      if (describe.byline) describeLines.push(`- **Byline**: ${describe.byline}`);
+      if (describe.intro)
+        describeLines.push(`- **Description**: ${describe.intro}`);
+      if (describe.byline)
+        describeLines.push(`- **Byline**: ${describe.byline}`);
       if (describe['source-name'] || describe['source-url']) {
-        const sourceUrl = describe['source-url'] ? ` (${describe['source-url']})` : '';
-        describeLines.push(`- **Source**: ${describe['source-name'] || ''}${sourceUrl}`.trim());
+        const sourceUrl = describe['source-url']
+          ? ` (${describe['source-url']})`
+          : '';
+        describeLines.push(
+          `- **Source**: ${describe['source-name'] || ''}${sourceUrl}`.trim(),
+        );
       }
-      if (metadata.annotate?.notes) describeLines.push(`- **Notes**: ${metadata.annotate.notes}`);
+      if (metadata.annotate?.notes)
+        describeLines.push(`- **Notes**: ${metadata.annotate.notes}`);
       if (describeLines.length > 0) {
         responseText += `\n\n**Description & source:**\n${describeLines.join('\n')}`;
       }
 
       const visualize = metadata.visualize || {};
-      const visualizeLines = KEY_VISUALIZE_SETTINGS
-        .filter(key => visualize[key] !== undefined)
-        .map(key => `- \`${key}\`: ${truncate(JSON.stringify(visualize[key]), 300)}`);
+      const visualizeLines = KEY_VISUALIZE_SETTINGS.filter(
+        (key) => visualize[key] !== undefined,
+      ).map(
+        (key) =>
+          `- \`${key}\`: ${truncate(JSON.stringify(visualize[key]), 300)}`,
+      );
       if (visualizeLines.length > 0) {
         responseText += `\n\n**Key visualize settings:**\n${visualizeLines.join('\n')}`;
       }
@@ -1008,7 +1196,12 @@ ${embedCode}
         responseText += `\n**Data transposed:** yes (rows and columns swapped)`;
       }
       const columnFormat = metadata.data?.['column-format'];
-      if (columnFormat && typeof columnFormat === 'object' && !Array.isArray(columnFormat) && Object.keys(columnFormat).length > 0) {
+      if (
+        columnFormat &&
+        typeof columnFormat === 'object' &&
+        !Array.isArray(columnFormat) &&
+        Object.keys(columnFormat).length > 0
+      ) {
         responseText += `\n**Column formats:** ${truncate(JSON.stringify(columnFormat), 500)}`;
       }
 
@@ -1040,9 +1233,9 @@ ${embedCode}
         content: [
           {
             type: 'text',
-            text: responseText
-          }
-        ]
+            text: responseText,
+          },
+        ],
       };
     } catch (error: any) {
       console.error('Error getting visualization:', error);
@@ -1050,7 +1243,9 @@ ${embedCode}
     }
   }
 
-  private async handleUpdateVisualization(params: UpdateVisualizationParams): Promise<CallToolResult> {
+  private async handleUpdateVisualization(
+    params: UpdateVisualizationParams,
+  ): Promise<CallToolResult> {
     try {
       const datawrapperClient = this.getAuthenticatedClient(params.api_key);
       const {
@@ -1088,24 +1283,56 @@ ${embedCode}
         throw new Error('chart_id is required');
       }
 
-      const hasOverrides = visualize_overrides !== undefined && Object.keys(visualize_overrides).length > 0;
-      const hasChanges = [
-        title, description, byline, source_name, source_url, base_color, thick, value_label_format, chart_type, variant, map_type, data,
-        secondary_color, color_scale, language, notes, number_prepend, number_append, number_divisor, folder_id, transpose,
-        color_column, category_colors, size_column,
-      ].some(value => value !== undefined) || hasOverrides;
+      const hasOverrides =
+        visualize_overrides !== undefined &&
+        Object.keys(visualize_overrides).length > 0;
+      const hasChanges =
+        [
+          title,
+          description,
+          byline,
+          source_name,
+          source_url,
+          base_color,
+          thick,
+          value_label_format,
+          chart_type,
+          variant,
+          map_type,
+          data,
+          secondary_color,
+          color_scale,
+          language,
+          notes,
+          number_prepend,
+          number_append,
+          number_divisor,
+          folder_id,
+          transpose,
+          color_column,
+          category_colors,
+          size_column,
+        ].some((value) => value !== undefined) || hasOverrides;
       if (!hasChanges) {
-        throw new Error('No changes specified. Provide at least one of: title, description, byline, source_name, source_url, notes, language, folder_id, base_color, secondary_color, color_scale, thick, value_label_format, number_prepend, number_append, number_divisor, color_column, category_colors, size_column, visualize_overrides, chart_type (+ variant / map_type), transpose, data.');
+        throw new Error(
+          'No changes specified. Provide at least one of: title, description, byline, source_name, source_url, notes, language, folder_id, base_color, secondary_color, color_scale, thick, value_label_format, number_prepend, number_append, number_divisor, color_column, category_colors, size_column, visualize_overrides, chart_type (+ variant / map_type), transpose, data.',
+        );
       }
       if (number_columns !== undefined && !hasNumberFormat(params)) {
-        throw new Error('number_columns needs at least one of number_prepend, number_append or number_divisor.');
+        throw new Error(
+          'number_columns needs at least one of number_prepend, number_append or number_divisor.',
+        );
       }
 
       if (variant && !chart_type) {
-        throw new Error('variant requires chart_type (e.g. chart_type: "bar", variant: "stacked").');
+        throw new Error(
+          'variant requires chart_type (e.g. chart_type: "bar", variant: "stacked").',
+        );
       }
       if (chart_type === 'map' && !map_type) {
-        throw new Error('map_type is required when chart_type is "map" ("d3-maps-symbols" or "d3-maps-choropleth").');
+        throw new Error(
+          'map_type is required when chart_type is "map" ("d3-maps-symbols" or "d3-maps-choropleth").',
+        );
       }
       if (map_type && chart_type && chart_type !== 'map') {
         throw new Error('map_type can only be used with chart_type "map".');
@@ -1122,28 +1349,59 @@ ${embedCode}
         newType = map_type;
       } else if (chart_type) {
         // Keep the current variant (e.g. stacked) when the same chart family is passed without a variant
-        const currentFamily = current.type ? this.chartBuilder.getChartTypeFromDatawrapperType(current.type) : null;
-        const effectiveVariant = variant ?? (currentFamily?.chartType === chart_type ? currentFamily.variant : undefined);
-        newType = this.chartBuilder.getDatawrapperType(chart_type, effectiveVariant);
+        const currentFamily = current.type
+          ? this.chartBuilder.getChartTypeFromDatawrapperType(current.type)
+          : null;
+        const effectiveVariant =
+          variant ??
+          (currentFamily?.chartType === chart_type
+            ? currentFamily.variant
+            : undefined);
+        newType = this.chartBuilder.getDatawrapperType(
+          chart_type,
+          effectiveVariant,
+        );
       }
-      if (newType && current.type && isMapType(newType) !== isMapType(current.type)) {
-        throw new Error(`Cannot convert a ${isMapType(current.type) ? 'map' : 'chart'} (${current.type}) into ${newType}. Create a new visualization with create_visualization instead.`);
+      if (
+        newType &&
+        current.type &&
+        isMapType(newType) !== isMapType(current.type)
+      ) {
+        throw new Error(
+          `Cannot convert a ${isMapType(current.type) ? 'map' : 'chart'} (${current.type}) into ${newType}. Create a new visualization with create_visualization instead.`,
+        );
       }
-      if (newType && current.type && isMapType(current.type) && newType !== current.type) {
-        throw new Error(`Cannot change the map type from ${current.type} to ${newType}: symbol, choropleth and locator maps need different data and settings. Create a new map with create_visualization instead.`);
+      if (
+        newType &&
+        current.type &&
+        isMapType(current.type) &&
+        newType !== current.type
+      ) {
+        throw new Error(
+          `Cannot change the map type from ${current.type} to ${newType}: symbol, choropleth and locator maps need different data and settings. Create a new map with create_visualization instead.`,
+        );
       }
       const targetType = newType || current.type;
 
       // Validate and prepare replacement data before writing anything
-      let dataUpload: { dataString: string; rowCount: number; warnings: string[] } | undefined;
+      let dataUpload:
+        | { dataString: string; rowCount: number; warnings: string[] }
+        | undefined;
       if (data !== undefined) {
-        dataUpload = this.prepareReplacementData(data, targetType, currentMetadata);
+        dataUpload = this.prepareReplacementData(
+          data,
+          targetType,
+          currentMetadata,
+        );
       }
 
       // Columns that number formats apply to by default: numeric columns of the new or the stored data
       let numericColumns: string[] = [];
       if (hasNumberFormat(params) && number_columns === undefined) {
-        if (targetType === 'd3-maps-choropleth' && typeof currentMetadata.axes?.values === 'string') {
+        if (
+          targetType === 'd3-maps-choropleth' &&
+          typeof currentMetadata.axes?.values === 'string'
+        ) {
           numericColumns = [currentMetadata.axes.values];
         } else if (data === undefined) {
           numericColumns = detectNumericColumnsFromCsv(
@@ -1170,10 +1428,21 @@ ${embedCode}
               ? parseDelimited(await datawrapperClient.getChartData(chart_id))
               : this.chartBuilder.geoJSONToRows(data as GeoJSON);
           try {
-            symbol = buildSymbolColumnSettings({ color_column: colorColumn, category_colors, size_column, color_scale, base_color }, table);
+            symbol = buildSymbolColumnSettings(
+              {
+                color_column: colorColumn,
+                category_colors,
+                size_column,
+                color_scale,
+                base_color,
+              },
+              table,
+            );
           } catch (error: any) {
             if (data === undefined && /is not a column/.test(error.message)) {
-              throw new Error(`${error.message} If the column exists in your source data, pass the full GeoJSON as \`data\` in the same call: maps created with an earlier version of this server only stored name and coordinates.`);
+              throw new Error(
+                `${error.message} If the column exists in your source data, pass the full GeoJSON as \`data\` in the same call: maps created with an earlier version of this server only stored name and coordinates.`,
+              );
             }
             throw error;
           }
@@ -1248,9 +1517,15 @@ ${embedCode}
       if (transpose !== undefined) {
         dataSettings.transpose = transpose;
         changes.push(`Transpose → ${transpose}`);
-      } else if (newType && newType !== current.type && usesTransposedLayout(newType) !== usesTransposedLayout(current.type)) {
+      } else if (
+        newType &&
+        newType !== current.type &&
+        usesTransposedLayout(newType) !== usesTransposedLayout(current.type)
+      ) {
         dataSettings.transpose = usesTransposedLayout(newType);
-        changes.push(`Transpose → ${dataSettings.transpose} (to match ${newType})`);
+        changes.push(
+          `Transpose → ${dataSettings.transpose} (to match ${newType})`,
+        );
       }
 
       const metadataPatch: DatawrapperChartMetadata = {};
@@ -1297,7 +1572,9 @@ ${embedCode}
       }
 
       if (dataUpload) {
-        console.error(`Uploading replacement data (${dataUpload.rowCount} rows)...`);
+        console.error(
+          `Uploading replacement data (${dataUpload.rowCount} rows)...`,
+        );
         try {
           await datawrapperClient.uploadData(chart_id, dataUpload.dataString);
         } catch (uploadError: any) {
@@ -1306,7 +1583,7 @@ ${embedCode}
             throw uploadError;
           }
           return errorResult(`Chart ${chart_id} was only partly updated. These changes WERE saved:
-${changes.map(change => `- ${change}`).join('\n')}
+${changes.map((change) => `- ${change}`).join('\n')}
 
 The data was NOT replaced: ${uploadError.message}
 Retry \`update_visualization\` with only \`chart_id\` and \`data\` to upload the data again.`);
@@ -1315,7 +1592,8 @@ Retry \`update_visualization\` with only \`chart_id\` and \`data\` to upload the
       }
 
       const editUrl = datawrapperClient.getEditUrl(chart_id);
-      const chartTitle = (updated.title ?? current.title)?.trim() || '(untitled)';
+      const chartTitle =
+        (updated.title ?? current.title)?.trim() || '(untitled)';
 
       let responseText = `✅ Chart updated in place: **${chartTitle}**
 
@@ -1323,23 +1601,30 @@ Retry \`update_visualization\` with only \`chart_id\` and \`data\` to upload the
 🆔 **Chart ID**: ${chart_id} (unchanged)
 
 **Changes:**
-${changes.map(change => `- ${change}`).join('\n')}`;
+${changes.map((change) => `- ${change}`).join('\n')}`;
 
       if (dataUpload && dataUpload.warnings.length > 0) {
-        responseText += `\n\n⚠️ **Data warnings:**\n${dataUpload.warnings.map(w => `- ${w}`).join('\n')}`;
+        responseText += `\n\n⚠️ **Data warnings:**\n${dataUpload.warnings.map((w) => `- ${w}`).join('\n')}`;
       }
       if (style.warnings.length > 0) {
-        responseText += `\n\n⚠️ **Warnings:**\n${style.warnings.map(w => `- ${w}`).join('\n')}`;
+        responseText += `\n\n⚠️ **Warnings:**\n${style.warnings.map((w) => `- ${w}`).join('\n')}`;
       }
 
       if (isPublished(current)) {
-        const publicUrl = current.publicUrl || datawrapperClient.getPublicUrl(current.publicId || chart_id);
+        const publicUrl =
+          current.publicUrl ||
+          datawrapperClient.getPublicUrl(current.publicId || chart_id);
         responseText += `
 
 ⚠️ **This chart is already published.** The public version (${publicUrl}) and all embeds still show the previous state until the chart is republished.
 `;
       }
-      return await this.withPreview(responseText, datawrapperClient, chart_id, preview);
+      return await this.withPreview(
+        responseText,
+        datawrapperClient,
+        chart_id,
+        preview,
+      );
     } catch (error: any) {
       console.error('Error updating visualization:', error);
       return errorResult(error.message);
@@ -1352,10 +1637,12 @@ ${changes.map(change => `- ${change}`).join('\n')}`;
   private prepareReplacementData(
     data: Array<Record<string, any>> | GeoJSON,
     targetType: string,
-    currentMetadata: DatawrapperChartMetadata
+    currentMetadata: DatawrapperChartMetadata,
   ): { dataString: string; rowCount: number; warnings: string[] } {
     if (data === null || typeof data !== 'object') {
-      throw new Error('data must be an array of data objects (or a GeoJSON FeatureCollection for symbol maps).');
+      throw new Error(
+        'data must be an array of data objects (or a GeoJSON FeatureCollection for symbol maps).',
+      );
     }
 
     const warnings: string[] = [];
@@ -1372,10 +1659,15 @@ ${changes.map(change => `- ${change}`).join('\n')}`;
       this.chartBuilder.inferChartConfig(geojson, 'map');
       const { skipped } = this.chartBuilder.geoJSONToRows(geojson);
       if (skipped > 0) {
-        warnings.push(`${skipped} non-point feature(s) were skipped: symbol maps only show Point geometries.`);
+        warnings.push(
+          `${skipped} non-point feature(s) were skipped: symbol maps only show Point geometries.`,
+        );
       }
       return {
-        dataString: this.chartBuilder.processGeoJSON(geojson, 'd3-maps-symbols'),
+        dataString: this.chartBuilder.processGeoJSON(
+          geojson,
+          'd3-maps-symbols',
+        ),
         rowCount: geojson.features.length,
         warnings,
       };
@@ -1386,10 +1678,13 @@ ${changes.map(change => `- ${change}`).join('\n')}`;
         `Replacement data for ${targetType} must be an array of data objects.`,
       );
     }
-    const resolved = this.chartBuilder.getChartTypeFromDatawrapperType(targetType);
+    const resolved =
+      this.chartBuilder.getChartTypeFromDatawrapperType(targetType);
     if (!resolved) {
       // e.g. locator maps (marker JSON) or chart types this server does not create: uploading CSV could break them
-      throw new Error(`Replacing data is not supported for ${targetType} charts. Edit the data in the Datawrapper editor instead.`);
+      throw new Error(
+        `Replacing data is not supported for ${targetType} charts. Edit the data in the Datawrapper editor instead.`,
+      );
     }
     this.chartBuilder.validateData(
       data,
@@ -1402,31 +1697,51 @@ ${changes.map(change => `- ${change}`).join('\n')}`;
       // The existing map is bound to its region and value columns
       const regionCol = currentMetadata.axes?.keys;
       const valueCol = currentMetadata.axes?.values;
-      const missing = [regionCol, valueCol].filter((col): col is string => typeof col === 'string' && !columns.includes(col));
+      const missing = [regionCol, valueCol].filter(
+        (col): col is string =>
+          typeof col === 'string' && !columns.includes(col),
+      );
       if (missing.length > 0) {
-        throw new Error(`Replacement data for this choropleth map must contain the column(s): ${missing.join(', ')}. Found: ${columns.join(', ')}.`);
+        throw new Error(
+          `Replacement data for this choropleth map must contain the column(s): ${missing.join(', ')}. Found: ${columns.join(', ')}.`,
+        );
       }
 
       // Same BEZ_ID padding as in create_visualization when the map matches Bezirke by ID
       const visualize = currentMetadata.visualize || {};
-      const level = visualize.basemap ? this.basemapMatcher.getLevelByBasemap(visualize.basemap) : undefined;
-      if (level && visualize.basemap === 'berlin-boroughs' && visualize['map-key-attr'] === level.idKey && typeof regionCol === 'string') {
-        rows = rows.map(row => ({
+      const level = visualize.basemap
+        ? this.basemapMatcher.getLevelByBasemap(visualize.basemap)
+        : undefined;
+      if (
+        level &&
+        visualize.basemap === 'berlin-boroughs' &&
+        visualize['map-key-attr'] === level.idKey &&
+        typeof regionCol === 'string'
+      ) {
+        rows = rows.map((row) => ({
           ...row,
-          [regionCol]: this.basemapMatcher.padBezirkId(String(row[regionCol]))
+          [regionCol]: this.basemapMatcher.padBezirkId(String(row[regionCol])),
         }));
       }
     } else {
-      const validation = this.chartBuilder.validateDataForChartType(rows, resolved.chartType, resolved.variant);
+      const validation = this.chartBuilder.validateDataForChartType(
+        rows,
+        resolved.chartType,
+        resolved.variant,
+      );
       if (!validation.valid) {
         throw new Error(validation.error);
       }
 
       // Warn when existing axis settings point to columns that no longer exist
-      const axisColumns = Object.values(currentMetadata.axes || {}).filter((col): col is string => typeof col === 'string');
-      const missingAxes = axisColumns.filter(col => !columns.includes(col));
+      const axisColumns = Object.values(currentMetadata.axes || {}).filter(
+        (col): col is string => typeof col === 'string',
+      );
+      const missingAxes = axisColumns.filter((col) => !columns.includes(col));
       if (missingAxes.length > 0) {
-        warnings.push(`The chart's axis settings reference column(s) not in the new data: ${missingAxes.join(', ')}. Check the axes in the Datawrapper editor.`);
+        warnings.push(
+          `The chart's axis settings reference column(s) not in the new data: ${missingAxes.join(', ')}. Check the axes in the Datawrapper editor.`,
+        );
       }
     }
 
@@ -1437,7 +1752,9 @@ ${changes.map(change => `- ${change}`).join('\n')}`;
     };
   }
 
-  private async handleDeleteVisualization(params: DeleteVisualizationParams): Promise<CallToolResult> {
+  private async handleDeleteVisualization(
+    params: DeleteVisualizationParams,
+  ): Promise<CallToolResult> {
     try {
       const datawrapperClient = this.getAuthenticatedClient(params.api_key);
       const { chart_id } = params;
@@ -1466,16 +1783,19 @@ Datawrapper moves deleted charts to the trash and deletes them permanently after
         content: [
           {
             type: 'text',
-            text: responseText
-          }
-        ]
+            text: responseText,
+          },
+        ],
       };
     } catch (error: any) {
       console.error('Error deleting visualization:', error);
       // DatawrapperApiError messages are already complete ("Failed to delete chart: ..." or a specific hint)
       let message: string;
       if (error instanceof DatawrapperApiError) {
-        message = error.status === 404 ? `${error.message} Nothing was deleted.` : error.message;
+        message =
+          error.status === 404
+            ? `${error.message} Nothing was deleted.`
+            : error.message;
       } else {
         message = `Failed to delete: ${error.message}`;
       }
@@ -1487,27 +1807,52 @@ Datawrapper moves deleted charts to the trash and deletes them permanently after
    * Build a tool result with the response text and, unless disabled, a PNG preview of the chart.
    * The preview is best-effort: if the export fails or is too large, a short note replaces it.
    */
-  private async withPreview(responseText: string, datawrapperClient: DatawrapperClient, chartId: string, enabled: boolean = true): Promise<CallToolResult> {
-    const content: CallToolResult['content'] = [{ type: 'text', text: responseText }];
+  private async withPreview(
+    responseText: string,
+    datawrapperClient: DatawrapperClient,
+    chartId: string,
+    enabled: boolean = true,
+  ): Promise<CallToolResult> {
+    const content: CallToolResult['content'] = [
+      { type: 'text', text: responseText },
+    ];
     if (!enabled) {
       return { content };
     }
 
     try {
-      const png = await datawrapperClient.exportPng(chartId, { zoom: 1, timeoutMs: PREVIEW_TIMEOUT_MS });
+      const png = await datawrapperClient.exportPng(chartId, {
+        zoom: 1,
+        timeoutMs: PREVIEW_TIMEOUT_MS,
+      });
       if (png.length > MAX_PREVIEW_BYTES) {
-        content[0] = { type: 'text', text: `${responseText}\n\n_(No preview image: the PNG is too large to attach. Use \`export_visualization_png\` with a smaller width.)_` };
+        content[0] = {
+          type: 'text',
+          text: `${responseText}\n\n_(No preview image: the PNG is too large to attach. Use \`export_visualization_png\` with a smaller width.)_`,
+        };
       } else {
-        content.push({ type: 'image', data: png.toString('base64'), mimeType: 'image/png' });
+        content.push({
+          type: 'image',
+          data: png.toString('base64'),
+          mimeType: 'image/png',
+        });
       }
     } catch (error: any) {
-      console.error(`Preview export failed for chart ${chartId}:`, error.message);
-      content[0] = { type: 'text', text: `${responseText}\n\n_(No preview image: ${error.message})_` };
+      console.error(
+        `Preview export failed for chart ${chartId}:`,
+        error.message,
+      );
+      content[0] = {
+        type: 'text',
+        text: `${responseText}\n\n_(No preview image: ${error.message})_`,
+      };
     }
     return { content };
   }
 
-  private async handleExportVisualizationPng(params: ExportVisualizationPngParams): Promise<CallToolResult> {
+  private async handleExportVisualizationPng(
+    params: ExportVisualizationPngParams,
+  ): Promise<CallToolResult> {
     try {
       const datawrapperClient = this.getAuthenticatedClient(params.api_key);
       const {
@@ -1540,14 +1885,14 @@ Datawrapper moves deleted charts to the trash and deletes them permanently after
         content: [
           {
             type: 'text',
-            text: `🖼️ PNG export of chart ${chart_id} (${Math.round(png.length / 1024)} KB). It shows the chart's current state, including unpublished changes.`
+            text: `🖼️ PNG export of chart ${chart_id} (${Math.round(png.length / 1024)} KB). It shows the chart's current state, including unpublished changes.`,
           },
           {
             type: 'image',
             data: png.toString('base64'),
-            mimeType: 'image/png'
-          }
-        ]
+            mimeType: 'image/png',
+          },
+        ],
       };
     } catch (error: any) {
       console.error('Error exporting visualization:', error);

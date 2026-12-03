@@ -22,34 +22,53 @@ describe('full pipeline: natural language → buildQuery → searchDatasets', ()
   it('English term "bicycle" surfaces cycling datasets via SEED_MAPPINGS', async () => {
     const result = await search('bicycle infrastructure');
     expect(result.count).toBeGreaterThan(0);
-    const titles = result.results.map(d => d.title.toLowerCase());
-    const found = titles.some(t => t.includes('radverkehr') || t.includes('fahrrad'));
-    expect(found, `Expected cycling datasets. Got: ${titles.slice(0, 5).join(', ')}`).toBe(true);
+    const titles = result.results.map((d) => d.title.toLowerCase());
+    const found = titles.some(
+      (t) => t.includes('radverkehr') || t.includes('fahrrad'),
+    );
+    expect(
+      found,
+      `Expected cycling datasets. Got: ${titles.slice(0, 5).join(', ')}`,
+    ).toBe(true);
   }, 15_000);
 
   it('"Wie viele Einwohner hat Berlin?" (stop words + punctuation) surfaces population datasets', async () => {
     const result = await search('Wie viele Einwohner hat Berlin?');
     expect(result.count).toBeGreaterThan(0);
-    const titles = result.results.map(d => d.title.toLowerCase());
-    const found = titles.some(t => t.includes('einwohner') || t.includes('bevölkerung'));
-    expect(found, `Expected population datasets. Got: ${titles.slice(0, 5).join(', ')}`).toBe(true);
+    const titles = result.results.map((d) => d.title.toLowerCase());
+    const found = titles.some(
+      (t) => t.includes('einwohner') || t.includes('bevölkerung'),
+    );
+    expect(
+      found,
+      `Expected population datasets. Got: ${titles.slice(0, 5).join(', ')}`,
+    ).toBe(true);
   }, 15_000);
 
   it('"wie viele einwohner hat berlin pro bezirk" surfaces population-by-district datasets', async () => {
     const result = await search('wie viele einwohner hat berlin pro bezirk');
     expect(result.count).toBeGreaterThan(0);
-    const titles = result.results.map(d => d.title.toLowerCase());
-    const found = titles.some(t =>
-      t.includes('einwohner') || t.includes('bevölkerung') || t.includes('bezirk')
+    const titles = result.results.map((d) => d.title.toLowerCase());
+    const found = titles.some(
+      (t) =>
+        t.includes('einwohner') ||
+        t.includes('bevölkerung') ||
+        t.includes('bezirk'),
     );
-    expect(found, `Expected population/district datasets. Got: ${titles.slice(0, 5).join(', ')}`).toBe(true);
+    expect(
+      found,
+      `Expected population/district datasets. Got: ${titles.slice(0, 5).join(', ')}`,
+    ).toBe(true);
   }, 15_000);
 
   it('"Miete" surfaces Mietspiegel datasets via SEED_MAPPINGS', async () => {
     const result = await search('Miete');
-    const titles = result.results.map(d => d.title.toLowerCase());
-    const found = titles.some(t => t.includes('mietspiegel'));
-    expect(found, `Expected Mietspiegel. Got: ${titles.slice(0, 5).join(', ')}`).toBe(true);
+    const titles = result.results.map((d) => d.title.toLowerCase());
+    const found = titles.some((t) => t.includes('mietspiegel'));
+    expect(
+      found,
+      `Expected Mietspiegel. Got: ${titles.slice(0, 5).join(', ')}`,
+    ).toBe(true);
   }, 15_000);
 
   it('"Kriminalität" surfaces crime datasets without police station noise', async () => {
@@ -62,7 +81,7 @@ describe('full pipeline: natural language → buildQuery → searchDatasets', ()
   it('structured query "title:Radverkehr" passes through unchanged and returns results', async () => {
     const result = await search('title:Radverkehr');
     expect(result.count).toBeGreaterThan(0);
-    const titles = result.results.map(d => d.title.toLowerCase());
-    expect(titles.every(t => t.includes('radverkehr'))).toBe(true);
+    const titles = result.results.map((d) => d.title.toLowerCase());
+    expect(titles.every((t) => t.includes('radverkehr'))).toBe(true);
   }, 15_000);
 });

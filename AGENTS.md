@@ -28,18 +28,18 @@ mise exec -- pnpm install --frozen-lockfile
 
 Mise loads the root `.env`, including for commands run from app directories. The applications do not load environment files themselves; production runtimes must supply environment variables. Keep credentials out of tracked files.
 
-| Task                        | Command after `mise exec --`                    |
-| --------------------------- | ----------------------------------------------- |
-| Build both apps             | `pnpm run build`                                |
-| Build Berlin only           | `pnpm run build:bod-mcp`                        |
-| Build Datawrapper only      | `pnpm run build:datawrapper`                    |
-| Regular app tests           | `pnpm test`                                     |
-| Berlin regular tests        | `pnpm --filter berlin-opendata-mcp-server test` |
-| Datawrapper regular tests   | `pnpm --filter datawrapper-mcp test`            |
-| Release verification        | `pnpm run test:release`                         |
-| Lint                        | `pnpm run lint`                                 |
-| Manual formatting check     | `pnpm run format:check`                         |
-| Check a documentation file  | `pnpm exec prettier --check AGENTS.md`          |
+| Task                       | Command after `mise exec --`                    |
+| -------------------------- | ----------------------------------------------- |
+| Build both apps            | `pnpm run build`                                |
+| Build Berlin only          | `pnpm run build:bod-mcp`                        |
+| Build Datawrapper only     | `pnpm run build:datawrapper`                    |
+| Regular app tests          | `pnpm test`                                     |
+| Berlin regular tests       | `pnpm --filter berlin-opendata-mcp-server test` |
+| Datawrapper regular tests  | `pnpm --filter datawrapper-mcp test`            |
+| Release verification       | `pnpm run test:release`                         |
+| Lint                       | `pnpm run lint`                                 |
+| Manual formatting check    | `pnpm run format:check`                         |
+| Check a documentation file | `pnpm exec prettier --check AGENTS.md`          |
 
 Berlin's build installs Chrome through Puppeteer before compiling. Dependency installation also depends on the versioned SheetJS CDN tarball recorded in the lockfile. Account for these network requirements when diagnosing setup failures.
 

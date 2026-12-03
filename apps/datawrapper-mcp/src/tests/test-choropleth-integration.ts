@@ -44,7 +44,9 @@ async function testChoroplethMap() {
     console.log(`   Primary level: ${detection.primaryLevel?.label}`);
     console.log(`   Region column: ${detection.regionColumn}`);
     console.log(`   Value column: ${detection.valueColumn}`);
-    console.log(`   Match rate: ${detection.matchedRows}/${detection.totalRows}`);
+    console.log(
+      `   Match rate: ${detection.matchedRows}/${detection.totalRows}`,
+    );
 
     if (!detection.detected) {
       throw new Error('Failed to detect LOR level');
@@ -53,7 +55,11 @@ async function testChoroplethMap() {
     // Step 2: Determine basemap settings
     console.log('\n2. Configuring basemap...');
     const level = detection.primaryLevel!;
-    const usingIds = matcher.isUsingIds(bezirkeData, detection.regionColumn, level);
+    const usingIds = matcher.isUsingIds(
+      bezirkeData,
+      detection.regionColumn,
+      level,
+    );
     const keyAttr = usingIds ? level.idKey : level.nameKey;
     console.log(`   Basemap: ${level.basemap}`);
     console.log(`   Using: ${usingIds ? 'IDs' : 'names'}`);
@@ -63,11 +69,13 @@ async function testChoroplethMap() {
     console.log('\n3. Processing data...');
     let processedData = bezirkeData;
     if (usingIds && level.basemap === 'berlin-boroughs') {
-      processedData = bezirkeData.map(row => ({
+      processedData = bezirkeData.map((row) => ({
         ...row,
-        BEZ_ID: matcher.padBezirkId(String(row.BEZ_ID))
+        BEZ_ID: matcher.padBezirkId(String(row.BEZ_ID)),
       }));
-      console.log(`   Padded BEZ_ID: ${bezirkeData[0].BEZ_ID} → ${processedData[0].BEZ_ID}`);
+      console.log(
+        `   Padded BEZ_ID: ${bezirkeData[0].BEZ_ID} → ${processedData[0].BEZ_ID}`,
+      );
     }
 
     // Step 4: Create chart
@@ -80,12 +88,12 @@ async function testChoroplethMap() {
       },
       axes: {
         keys: detection.regionColumn,
-        values: detection.valueColumn
+        values: detection.valueColumn,
       },
       publish: {
         'embed-width': 600,
-        'embed-height': 600
-      }
+        'embed-height': 600,
+      },
     };
     console.log(`   Metadata:`, JSON.stringify(metadata, null, 2));
 
@@ -95,7 +103,9 @@ async function testChoroplethMap() {
     // Step 5: Upload data
     console.log('\n5. Uploading CSV data...');
     const csvData = builder.formatForDatawrapper(processedData);
-    console.log(`   CSV preview:\n${csvData.split('\n').slice(0, 3).join('\n')}`);
+    console.log(
+      `   CSV preview:\n${csvData.split('\n').slice(0, 3).join('\n')}`,
+    );
     await client.uploadData(chart.id, csvData);
     console.log('   Data uploaded');
     const editUrl = client.getEditUrl(chart.id);
@@ -110,7 +120,9 @@ async function testChoroplethMap() {
     console.log('\n❌ FAILED!');
     console.log(`   Error: ${error.message}`);
     if (error.response) {
-      console.log(`   Response: ${JSON.stringify(error.response.data, null, 2)}`);
+      console.log(
+        `   Response: ${JSON.stringify(error.response.data, null, 2)}`,
+      );
     }
     return { success: false, error: error.message };
   }
