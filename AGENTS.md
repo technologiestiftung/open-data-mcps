@@ -8,7 +8,7 @@
 This pnpm workspace contains two independently runnable TypeScript MCP servers:
 
 - `apps/berlin-open-data-mcp`: Berlin dataset search, fetching, sampling, aggregation, and geodata processing. API/query logic, format readers, WFS support, and Puppeteer browser fetching live in `src/`; lookup datasets live in `data/`.
-- `apps/datawrapper-mcp`: Datawrapper chart and map creation, inspection, updates, publishing, deletion, and PNG export. Tool handlers, schemas, API client, chart builder, and styling live in `src/`; geographic lookup data lives in `data/`.
+- `apps/datawrapper-mcp`: Datawrapper chart and map creation, inspection, updates, deletion, and PNG export. Tool handlers, schemas, API client, chart builder, and styling live in `src/`; geographic lookup data lives in `data/`.
 - Each app has `src/tests/`, `tsconfig.json`, a README, and a Dockerfile. Compiled output goes to its `dist/` directory.
 - Root configuration owns workspace tooling, formatting, linting, hooks, and releases. `scripts/` contains release orchestration and its tests; `.github/workflows/test.yml` defines CI and image publication.
 
@@ -51,7 +51,7 @@ Add dependencies with pnpm and `--save-exact`; keep the workspace lockfile consi
 - Tool registration and handlers live in each app's `src/index.ts`; input validation lives in `src/schemas.ts`. HTTP transport entrypoints are `src/http-server.ts`.
 - Berlin supports stdio via its `start`/`dev` scripts. Keep stdout reserved for MCP protocol messages in stdio mode; send diagnostics to stderr. Datawrapper's supported start script is HTTP, not stdio.
 - HTTP uses Streamable HTTP at `/mcp`, with `/health` for health checks. Initialization creates a session; subsequent requests use `mcp-session-id`. GET `/mcp` returns 405: do not assume an SSE endpoint exists.
-- Datawrapper tools accept `api_key` per call, not a server-wide API token. Preserve the tool workflow requiring user confirmation before publishing charts.
+- Datawrapper tools accept `api_key` per call, not a server-wide API token. Chart publishing is manual in Datawrapper; the MCP server does not expose a publishing tool.
 
 Build first, then start HTTP servers in separate terminals:
 
