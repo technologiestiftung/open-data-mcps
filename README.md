@@ -27,7 +27,6 @@ MCP server for creating data visualizations using the Datawrapper API. Enables a
 - Line charts (single and multi-series)
 - Maps (GeoJSON visualization with automatic Berlin bounds)
 - Smart defaults for titles, labels, and axes
-- Provenance tracking with source dataset links
 
 See [apps/datawrapper-mcp/README.md](apps/datawrapper-mcp/README.md) for setup and API token configuration.
 

@@ -2,14 +2,11 @@
 // ABOUTME: Covers ChartBuilder.geoJSONToRows, buildSymbolColumnSettings and the create/update tool flows
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import * as os from 'node:os';
-import path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { DatawrapperMCPServer } from '../index.ts';
 import { DatawrapperClient } from '../datawrapper-client.ts';
 import { ChartBuilder } from '../chart-builder.ts';
-import { ChartLogger } from '../chart-logger.ts';
 import { buildSymbolColumnSettings, parseDelimited } from '../style-options.ts';
 import type { DatawrapperChart, GeoJSON } from '../types.ts';
 
@@ -219,13 +216,10 @@ describe('symbol map tools', () => {
 
   beforeEach(async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    vi.spyOn(ChartLogger.prototype, 'logChart').mockResolvedValue();
     vi.spyOn(DatawrapperClient.prototype, 'exportPng').mockResolvedValue(
       Buffer.from('89504e47', 'hex'),
     );
-    const server = new DatawrapperMCPServer(
-      path.join(os.tmpdir(), `dw-sym-test-${Date.now()}.ndjson`),
-    );
+    const server = new DatawrapperMCPServer();
     const [clientTransport, serverTransport] =
       InMemoryTransport.createLinkedPair();
     await server.connect(serverTransport);

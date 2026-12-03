@@ -10,7 +10,6 @@ import {
   DatawrapperClient,
 } from './datawrapper-client.ts';
 import { ChartBuilder } from './chart-builder.ts';
-import { ChartLogger } from './chart-logger.ts';
 import type {
   CreateVisualizationParams,
   PublishVisualizationParams,
@@ -338,13 +337,9 @@ Found columns: ${Object.keys(detection.totalRows > 0 ? {} : {}).join(', ') || 'n
 export class DatawrapperMCPServer {
   private server: McpServer;
   private chartBuilder: ChartBuilder;
-  private chartLogger: ChartLogger;
   private basemapMatcher: BasemapMatcher;
 
-  constructor(chartLogPath?: string) {
-    const logPath =
-      chartLogPath || process.env.CHART_LOG_PATH || './charts-log.json';
-
+  constructor() {
     this.server = new McpServer(
       {
         name: 'datawrapper-mcp',
@@ -358,7 +353,6 @@ export class DatawrapperMCPServer {
     );
 
     this.chartBuilder = new ChartBuilder();
-    this.chartLogger = new ChartLogger(logPath);
     this.basemapMatcher = new BasemapMatcher();
 
     this.setupHandlers();
@@ -747,27 +741,6 @@ export class DatawrapperMCPServer {
       // Get edit URL (chart is not published yet)
       const editUrl = datawrapperClient.getEditUrl(chart.id);
 
-      // Log chart creation asynchronously
-      void (async () => {
-        try {
-          await this.chartLogger.logChart({
-            chartId: chart.id,
-            editUrl,
-            chartType: chart_type,
-            title: config.title,
-            createdAt: new Date().toISOString(),
-            sourceDatasetId: source_dataset_id,
-            sourceDatasetUrl: source_dataset_id
-              ? `https://daten.berlin.de/datensaetze/${source_dataset_id}`
-              : undefined,
-            dataRowCount: rowCount,
-            published: false,
-          });
-        } catch (error) {
-          console.error('Background logging failed:', error);
-        }
-      })();
-
       // Format response - chart is ready for review but not published
       let responseText = `✅ Chart created (not yet published)
 
@@ -983,27 +956,6 @@ ${JSON.stringify(sampleFeature, null, 2)}
     // Get edit URL (chart is not published yet)
     const editUrl = datawrapperClient.getEditUrl(chart.id);
 
-    // Log chart creation
-    void (async () => {
-      try {
-        await this.chartLogger.logChart({
-          chartId: chart.id,
-          editUrl,
-          chartType: 'map',
-          title: chartTitle,
-          createdAt: new Date().toISOString(),
-          sourceDatasetId: source_dataset_id,
-          sourceDatasetUrl: source_dataset_id
-            ? `https://daten.berlin.de/datensaetze/${source_dataset_id}`
-            : undefined,
-          dataRowCount: processedData.length,
-          published: false,
-        });
-      } catch (error) {
-        console.error('Background logging failed:', error);
-      }
-    })();
-
     // Format response - chart is ready for review but not published
     let responseText = `✅ Choropleth map created (not yet published)
 
@@ -1054,22 +1006,6 @@ ${JSON.stringify(sampleFeature, null, 2)}
         datawrapperClient.getPublicUrl(publicId);
       const editUrl = datawrapperClient.getEditUrl(chart_id);
       const embedCode = datawrapperClient.getEmbedCode(publicId);
-
-      // Update log entry with published info
-      void (async () => {
-        try {
-          await this.chartLogger.logChart({
-            chartId: chart_id,
-            url: publicUrl,
-            embedCode,
-            editUrl,
-            publishedAt: new Date().toISOString(),
-            published: true,
-          });
-        } catch (error) {
-          console.error('Background logging failed:', error);
-        }
-      })();
 
       const versionInfo = version === undefined ? '' : ` (version ${version})`;
       const responseText = `✅ Chart published${versionInfo}!
