@@ -24,7 +24,6 @@ MCP server for creating and managing data visualizations using the Datawrapper A
   - **Delete** charts (moved to the Datawrapper trash for 30 days)
 - 🖼️ **Previews**: `create_visualization`, `update_visualization` and `publish_visualization` attach a PNG preview of the chart, so the assistant can check that a change (e.g. a color) actually shows. `export_visualization_png` exports high-resolution PNGs on request
 - **Smart Defaults**: Automatic titles, labels, and axes from data structure
-- **Provenance Tracking**: JSON log of created charts with source dataset links
 
 ## Setup
 
@@ -96,7 +95,7 @@ Create a data visualization using Datawrapper.
 - `visualize_overrides` (optional): Advanced Datawrapper `metadata.visualize` overrides
 - `title` (optional): Chart title (auto-generated if omitted)
 - `description` (optional): Chart description/byline
-- `source_dataset_id` (optional): Berlin dataset ID for tracking
+- `source_dataset_id` (optional): Berlin dataset ID for the chart's source attribution
 - Styling options (optional): see [Styling options](#styling-options)
 - `preview` (optional): Attach a PNG preview to the response (default `true`, see [Previews](#previews))
 
@@ -401,7 +400,6 @@ apps/datawrapper-mcp/
 │   ├── chart-builder.ts      # Smart defaults engine & validation
 │   ├── style-options.ts      # Maps colors/number formats to per-chart-type Datawrapper settings
 │   ├── basemap-matcher.ts    # LOR region detection for choropleth maps
-│   ├── chart-logger.ts       # Chart provenance logging
 │   ├── schemas.ts            # Zod input schemas for all tools
 │   └── types.ts              # TypeScript interfaces
 ├── src/tests/
