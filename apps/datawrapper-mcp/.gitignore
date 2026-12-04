@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+basemaps-list.json
+CLAUDE.md
+*.log
+.DS_Store

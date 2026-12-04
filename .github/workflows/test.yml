@@ -1,0 +1,217 @@
+# ABOUTME: Tests applications and builds production images on pull requests and pushes.
+# ABOUTME: Publishes verified images on main and Git tags, with live API tests independent.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+    tags:
+      - '*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  lockfile:
+    name: Action lockfile
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install lockfile verifier
+        run: gh extension install github/gh-actions-lock --pin v0.5.1
+      - name: Verify action lockfile
+        run: gh actions-lock --verify
+
+  test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@v5.4.0
+      - name: Install workspace dependencies
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: "true"
+        run: pnpm install --frozen-lockfile
+      - name: Build applications
+        run: pnpm run build
+      - name: Run regular tests
+        run: pnpm test
+      - name: Verify release versioning
+        run: pnpm run test:release
+
+  eslint:
+    name: ESLint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@v5.4.0
+      - name: Install workspace dependencies
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: 'true'
+        run: pnpm install --frozen-lockfile
+      - name: Lint source files
+        run: pnpm run lint
+
+  integration:
+    name: Live Berlin API (non-blocking)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@v5.4.0
+      - name: Install workspace dependencies
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: "true"
+        run: pnpm install --frozen-lockfile
+      - name: Run live Berlin API tests
+        run: pnpm --filter berlin-opendata-mcp-server run test:integration
+
+  docker:
+    name: Docker (${{ matrix.app }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [berlin-open-data-mcp, datawrapper-mcp]
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@v4.4.1
+      - name: Build production image
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: .
+          file: apps/${{ matrix.app }}/Dockerfile
+          platforms: linux/amd64
+          push: false
+          outputs: type=cacheonly
+          cache-from: type=gha,scope=${{ matrix.app }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.app }}
+
+  docker-gate:
+    name: Docker builds
+    needs: docker
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every image build to succeed
+        env:
+          RESULT: ${{ needs.docker.result }}
+        run: test "$RESULT" = success
+
+  release:
+    name: Semantic release
+    needs: [lockfile, test, eslint, docker-gate]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      sha: ${{ steps.release.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: jdx/mise-action@v5.4.0
+      - name: Install workspace dependencies
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: 'true'
+        run: pnpm install --frozen-lockfile
+      - name: Create semantic release
+        id: release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: pnpm run release
+
+  publish:
+    name: Publish (${{ matrix.app }})
+    needs: [lockfile, test, eslint, docker-gate, release]
+    if: >-
+      ${{ !cancelled() &&
+          needs.lockfile.result == 'success' && needs.test.result == 'success' &&
+          needs.eslint.result == 'success' &&
+          needs.docker-gate.result == 'success' &&
+          github.event_name == 'push' &&
+          ((github.ref == 'refs/heads/main' && needs.release.result == 'success') ||
+           (startsWith(github.ref, 'refs/tags/') && needs.release.result == 'skipped')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [berlin-open-data-mcp, datawrapper-mcp]
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ needs.release.outputs.sha || github.sha }}
+      - uses: docker/setup-buildx-action@v4.4.1
+      - name: Resolve registry namespace
+        id: registry
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == tag && ( "$GITHUB_REF_NAME" == main || "$GITHUB_REF_NAME" == latest || "$GITHUB_REF_NAME" == sha-* ) ]]; then
+            echo "::error::Git tag conflicts with reserved image tags"
+            exit 1
+          fi
+          echo "namespace=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+      - name: Prepare image tags and labels
+        id: metadata
+        uses: docker/metadata-action@v6.2.0
+        with:
+          images: ghcr.io/${{ steps.registry.outputs.namespace }}/${{ matrix.app }}
+          flavor: latest=false
+          labels: |
+            org.opencontainers.image.revision=${{ needs.release.outputs.sha || github.sha }}
+          tags: |
+            type=raw,value=${{ needs.release.outputs.tag || github.ref_name }},enable=${{ needs.release.outputs.tag != '' }},priority=1000
+            type=raw,value=main,enable=${{ github.ref == 'refs/heads/main' }}
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+            type=ref,event=tag
+            type=raw,value=sha-${{ needs.release.outputs.sha || github.sha }}
+      - name: Authenticate to GHCR
+        uses: docker/login-action@v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish verified image
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: .
+          file: apps/${{ matrix.app }}/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.metadata.outputs.tags }}
+          labels: ${{ steps.metadata.outputs.labels }}
+          annotations: ${{ steps.metadata.outputs.annotations }}
+          cache-from: type=gha,scope=${{ matrix.app }}
