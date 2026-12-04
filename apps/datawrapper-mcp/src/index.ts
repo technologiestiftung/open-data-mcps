@@ -601,7 +601,7 @@ export class DatawrapperMCPServer {
 ✏️ **Edit & Preview**: ${editUrl}
 🆔 **Chart ID**: ${chart.id}
 
-Open the edit link to review the chart and publish it manually in Datawrapper.`;
+**IMPORTANT: Do NOT publish automatically.** Present this edit link to the user and ask: "Would you like me to publish this chart, or do you want to make changes first?"`;
 
       if (style.warnings.length > 0) {
         responseText += `\n\n⚠️ **Warnings:**\n${style.warnings.map(w => `- ${w}`).join('\n')}`;
@@ -805,7 +805,7 @@ ${JSON.stringify(sampleFeature, null, 2)}
 📈 **Value column**: ${valueCol}
 📦 **Regions**: ${processedData.length}
 
-Open the edit link to review the map and publish it manually in Datawrapper.`;
+**IMPORTANT: Do NOT publish automatically.** Present this edit link to the user and ask: "Would you like me to publish this map, or do you want to make changes first?"`;
 
     if (style.warnings.length > 0) {
       responseText += `\n\n⚠️ **Warnings:**\n${style.warnings.map(w => `- ${w}`).join('\n')}`;
