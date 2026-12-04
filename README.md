@@ -261,16 +261,16 @@ Add this to your Claude Desktop configuration file:
 
 ```json
 {
-  "mcpServers": {
-    "berlin-data": {
-      "command": "npx",
-      "args": ["mcp-remote", "https://berlin-open-data-mcp.onrender.com/mcp"]
-    },
-    "datawrapper": {
-      "command": "npx",
-      "args": ["mcp-remote", "https://datawrapper-mcp.onrender.com/mcp"]
-    }
-  }
+	"mcpServers": {
+		"berlin-data": {
+			"command": "npx",
+			"args": ["mcp-remote", "https://berlin-open-data-mcp.onrender.com/mcp"]
+		},
+		"datawrapper": {
+			"command": "npx",
+			"args": ["mcp-remote", "https://datawrapper-mcp.onrender.com/mcp"]
+		}
+	}
 }
 ```
 
