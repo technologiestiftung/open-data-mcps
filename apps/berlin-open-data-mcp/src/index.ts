@@ -1462,9 +1462,11 @@ ${JSON.stringify(sample.sampleRows, null, 2)}
 	}
 }
 
-const server = new BerlinOpenDataMCPServer();
-try {
-	await server.run();
-} catch (error) {
-	console.error(error);
+if (import.meta.main) {
+	const server = new BerlinOpenDataMCPServer();
+	try {
+		await server.run();
+	} catch (error) {
+		console.error(error);
+	}
 }
