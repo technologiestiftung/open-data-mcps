@@ -18,7 +18,7 @@ export class BrowserFetcher {
       return;
     }
 
-    console.error('[Browser] Launching headless browser...');
+    console.info('[Browser] Launching headless browser...');
     this.browser = await puppeteer.launch({
       headless: true,
       args: [
