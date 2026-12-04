@@ -177,9 +177,9 @@ A GeoJSON with drinking fountains:
 
 ```json
 {
-  "type": "Feature",
-  "geometry": { "type": "Point", "coordinates": [13.4, 52.5] },
-  "properties": { "name": "Trinkbrunnen", "category": "public" }
+	"type": "Feature",
+	"geometry": { "type": "Point", "coordinates": [13.4, 52.5] },
+	"properties": { "name": "Trinkbrunnen", "category": "public" }
 }
 ```
 
@@ -285,10 +285,10 @@ For common user terms that don't appear in portal metadata (e.g., English terms 
 
 ```typescript
 const SEED_MAPPINGS: Record<string, string[]> = {
-  miete: ['mietspiegel'],
-  wohnung: ['wohnen', 'wohn'],
-  apartment: ['wohnen', 'wohn'], // English support
-  // ... add new mappings here
+	miete: ["mietspiegel"],
+	wohnung: ["wohnen", "wohn"],
+	apartment: ["wohnen", "wohn"], // English support
+	// ... add new mappings here
 };
 ```
 
