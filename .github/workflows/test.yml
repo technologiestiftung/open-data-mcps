@@ -9,7 +9,7 @@ on:
     branches:
       - main
     tags:
-      - '*'
+      - "*"
 
 permissions:
   contents: read
@@ -65,10 +65,12 @@ jobs:
       - uses: jdx/mise-action@v5.4.0
       - name: Install workspace dependencies
         env:
-          PUPPETEER_SKIP_DOWNLOAD: 'true'
+          PUPPETEER_SKIP_DOWNLOAD: "true"
         run: pnpm install --frozen-lockfile
       - name: Lint source files
         run: pnpm run lint
+      - name: Check formatting
+        run: pnpm run format:check
 
   integration:
     name: Live Berlin API (non-blocking)
@@ -142,7 +144,7 @@ jobs:
       - uses: jdx/mise-action@v5.4.0
       - name: Install workspace dependencies
         env:
-          PUPPETEER_SKIP_DOWNLOAD: 'true'
+          PUPPETEER_SKIP_DOWNLOAD: "true"
         run: pnpm install --frozen-lockfile
       - name: Create semantic release
         id: release

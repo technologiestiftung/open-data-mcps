@@ -28,18 +28,18 @@ mise exec -- pnpm install --frozen-lockfile
 
 Mise loads the root `.env`, including for commands run from app directories. The applications do not load environment files themselves; production runtimes must supply environment variables. Keep credentials out of tracked files.
 
-| Task                        | Command after `mise exec --`                    |
-| --------------------------- | ----------------------------------------------- |
-| Build both apps             | `pnpm run build`                                |
-| Build Berlin only           | `pnpm run build:bod-mcp`                        |
-| Build Datawrapper only      | `pnpm run build:datawrapper`                    |
-| Regular app tests           | `pnpm test`                                     |
-| Berlin regular tests        | `pnpm --filter berlin-opendata-mcp-server test` |
-| Datawrapper regular tests   | `pnpm --filter datawrapper-mcp test`            |
-| Release verification        | `pnpm run test:release`                         |
-| Lint                        | `pnpm run lint`                                 |
-| Manual formatting check     | `pnpm run format:check`                         |
-| Check a documentation file  | `pnpm exec prettier --check AGENTS.md`          |
+| Task                       | Command after `mise exec --`                    |
+| -------------------------- | ----------------------------------------------- |
+| Build both apps            | `pnpm run build`                                |
+| Build Berlin only          | `pnpm run build:bod-mcp`                        |
+| Build Datawrapper only     | `pnpm run build:datawrapper`                    |
+| Regular app tests          | `pnpm test`                                     |
+| Berlin regular tests       | `pnpm --filter berlin-opendata-mcp-server test` |
+| Datawrapper regular tests  | `pnpm --filter datawrapper-mcp test`            |
+| Release verification       | `pnpm run test:release`                         |
+| Lint                       | `pnpm run lint`                                 |
+| Formatting check           | `pnpm run format:check`                         |
+| Check a documentation file | `pnpm exec prettier --check AGENTS.md`          |
 
 Berlin's build installs Chrome through Puppeteer before compiling. Dependency installation also depends on the versioned SheetJS CDN tarball recorded in the lockfile. Account for these network requirements when diagnosing setup failures.
 
@@ -68,12 +68,12 @@ Both default to port 3000 outside containers; use `PORT` to avoid conflicts. For
 - Run live Berlin tests explicitly with `mise exec -- pnpm --filter berlin-opendata-mcp-server run test:integration`. They call the real portal and run in a separate, non-blocking CI job because availability and firewall behavior can vary.
 - Standalone Datawrapper API checks such as `src/tests/test-choropleth-integration.ts` are outside the regular test pattern, require `DATAWRAPPER_API_TOKEN`, and can create real charts. They are not routine credential-free tests.
 - For executable changes, reproduce failures and run focused tests, then the relevant build, regular tests, and lint checks. Run `test:release` when changing release behavior. Documentation-only changes need direct accuracy review, not application suites or tests asserting document contents.
-- Preserve surrounding formatting and avoid unrelated reformatting. Prettier remains available for manually selected files using the root configuration (two spaces, single quotes, semicolons); it is not an automatic commit or CI gate. ESLint uses Unicorn's unopinionated preset and Babel for TypeScript parsing; app builds perform TypeScript checking.
-- Local installs enable Husky's pre-commit hook, which runs non-mutating ESLint checks on staged JavaScript and TypeScript through lint-staged and mise. Keep hooks enabled.
+- Preserve surrounding formatting and avoid unrelated reformatting. Prettier uses the root configuration (two spaces, single quotes, semicolons), formats supported staged files, and runs as a blocking CI check. ESLint uses Unicorn's unopinionated preset and Babel for TypeScript parsing; app builds perform TypeScript checking.
+- Local installs enable Husky's pre-commit hook, which runs Prettier formatting on supported staged files followed by non-mutating ESLint checks on staged JavaScript and TypeScript through lint-staged and mise. Keep hooks enabled.
 
 ## CI and releases
 
-CI checks action locking, builds, regular tests, release verification, lint, and both production Docker images. If changing workflow action references, regenerate `.github/workflows/actions.lock` with `gh actions-lock` and verify with `gh actions-lock --verify`.
+CI checks action locking, builds, regular tests, release verification, lint, formatting, and both production Docker images. If changing workflow action references, regenerate `.github/workflows/actions.lock` with `gh actions-lock` and verify with `gh actions-lock --verify`.
 
 Use Conventional Commits. After blocking CI checks on `main`, semantic-release determines one repository-wide version: `fix` produces a patch, `feat` a minor, and breaking changes a major. Documentation/chore commits alone do not release; documentation-only commits use `[skip ci]`.
 

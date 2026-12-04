@@ -22,7 +22,7 @@ MCP server for creating and managing data visualizations using the Datawrapper A
   - **Inspect** a chart's metadata, embed code and data
   - **Update** charts in place (colors, title, description, source, type, data) without getting a new chart ID
   - **Delete** charts (moved to the Datawrapper trash for 30 days)
-- 🖼️ **Previews**: `create_visualization`, and  `update_visualization` attach a PNG preview of the chart, so the assistant can check that a change (e.g. a color) actually shows. `export_visualization_png` exports high-resolution PNGs on request
+- 🖼️ **Previews**: `create_visualization`, and `update_visualization` attach a PNG preview of the chart, so the assistant can check that a change (e.g. a color) actually shows. `export_visualization_png` exports high-resolution PNGs on request
 - **Smart Defaults**: Automatic titles, labels, and axes from data structure
 
 ## Setup
@@ -44,6 +44,7 @@ mise exec -- pnpm run build:datawrapper
 ### Running the Server
 
 **HTTP mode only** (for remote access via Claude/ChatGPT/etc.), from the repository root:
+
 ```bash
 mise exec -- pnpm run start:datawrapper
 ```
@@ -52,10 +53,12 @@ Mise loads the root `.env`. Production runtimes must supply environment variable
 directly; the server does not load environment files.
 
 The HTTP server exposes:
+
 - `/mcp` - MCP endpoint (Streamable HTTP transport)
 - `/health` - Health check endpoint
 
 **Environment variables for HTTP mode:**
+
 - `PORT` (optional): Server port (default: 3000)
 
 **Deployed instance**: https://datawrapper-mcp.up.railway.app
@@ -80,6 +83,7 @@ These scopes cover all tools: listing and reading charts need `chart:read`, and 
 Create a data visualization using Datawrapper.
 
 **Parameters**:
+
 - `api_key` (required): Your Datawrapper API token
 - `data` (required): Array of objects or GeoJSON FeatureCollection
 - `chart_type` (required): Type of visualization (see below)
@@ -99,21 +103,21 @@ Grouped and stacked column charts are created with transposed data, so the first
 
 **Supported Chart Types**:
 
-| Type | Variants | Description |
-|------|----------|-------------|
-| `bar` | basic, stacked, split | Horizontal bar charts |
-| `column` | basic, grouped, stacked | Vertical column charts |
-| `line` | - | Line charts |
-| `area` | - | Area charts |
-| `scatter` | - | Scatter plots (requires 2+ numeric columns) |
-| `dot` | - | Dot plots with legend |
-| `range` | - | Range plots (requires 2 numeric columns) |
-| `arrow` | - | Arrow plots (requires 2 numeric columns) |
-| `pie` | - | Pie charts |
-| `donut` | - | Donut charts |
-| `election-donut` | - | Election/parliament donut charts |
-| `table` | - | Data tables |
-| `map` | - | GeoJSON maps (requires map_type) |
+| Type             | Variants                | Description                                 |
+| ---------------- | ----------------------- | ------------------------------------------- |
+| `bar`            | basic, stacked, split   | Horizontal bar charts                       |
+| `column`         | basic, grouped, stacked | Vertical column charts                      |
+| `line`           | -                       | Line charts                                 |
+| `area`           | -                       | Area charts                                 |
+| `scatter`        | -                       | Scatter plots (requires 2+ numeric columns) |
+| `dot`            | -                       | Dot plots with legend                       |
+| `range`          | -                       | Range plots (requires 2 numeric columns)    |
+| `arrow`          | -                       | Arrow plots (requires 2 numeric columns)    |
+| `pie`            | -                       | Pie charts                                  |
+| `donut`          | -                       | Donut charts                                |
+| `election-donut` | -                       | Election/parliament donut charts            |
+| `table`          | -                       | Data tables                                 |
+| `map`            | -                       | GeoJSON maps (requires map_type)            |
 
 **Examples**:
 
@@ -172,6 +176,7 @@ Grouped and stacked column charts are created with transposed data, so the first
 List the charts in your Datawrapper account (read-only).
 
 **Parameters**:
+
 - `api_key` (required): Your Datawrapper API token
 - `search` (optional): Search term (matches the title and some descriptive fields)
 - `folder_id` (optional): Only charts in this folder
@@ -199,6 +204,7 @@ Each entry shows ID, title, type, publish status with public URL, edit URL, last
 Get the details of one chart (read-only).
 
 **Parameters**:
+
 - `api_key` (required): Your Datawrapper API token
 - `chart_id` (required): The chart ID
 - `include_data` (optional): Also return the current dataset as CSV (at most 50 lines / 5,000 characters)
@@ -219,6 +225,7 @@ Returns title, type, edit URL, created/modified timestamps, folder, publish stat
 Modify an existing chart in place. The chart keeps its ID, edit URL and embed codes, so small changes no longer require creating a new chart.
 
 **Parameters**:
+
 - `api_key` (required): Your Datawrapper API token
 - `chart_id` (required): The chart ID
 - At least one of:
@@ -287,19 +294,19 @@ Maps created with earlier versions of this server only stored `name`, `latitude`
 
 Shared by `create_visualization` and `update_visualization`. Datawrapper reads colors from different settings per chart type; the tools write them to the right place:
 
-| Option | Effect |
-|---|---|
-| `base_color` | Main color. On symbol maps it colors the points (`symbol-color`); on choropleth maps it creates a light-to-dark gradient of this color (`colorscale`), unless `color_scale` is given. Tables ignore it |
-| `secondary_color` | Range plots: color of the range end (`base-color2`). Ignored with a warning for other types |
-| `color_scale` | Choropleth maps: 2+ hex colors from lowest to highest value, e.g. `["#fff7ec", "#fc8d59", "#7f0000"]` |
-| `visualize_overrides` → `custom-colors` | Color single categories or series, e.g. `{ "Mitte": "#FF6B00" }` (bar, column, line, area, pie, donut, election donut, dot, arrow, scatter) |
-| `language` | Chart locale, e.g. `"de-DE"` for German number formatting (`397.000,5`) and German footer texts. Datawrapper defaults to `"en-US"` |
-| `notes` | Notes shown below the chart |
-| `number_prepend`, `number_append`, `number_divisor` | Text before/after numbers and a power-of-ten divisor (`3` = thousands). Datawrapper only applies these per column, so they are set for `number_columns` (default: all numeric columns) |
-| `color_column` | Symbol maps: property that colors the points. A text column (e.g. `typ`) colors by category and shows a legend; a numeric column gets a gradient (`color_scale` or `base_color`) |
-| `category_colors` | Symbol maps: color per category of a text `color_column`, e.g. `{ "Feuerwache": "#e41a1c" }`. Other categories get the default palette. Without `color_column` in an update, it recolors the map's current color column |
-| `size_column` | Symbol maps: numeric property that scales the point size |
-| `folder_id` | Put the chart into a Datawrapper folder (and into that folder's team, if it belongs to one). The ID is the number at the end of the folder URL in the archive, e.g. `455751` in `app.datawrapper.de/…/archive/455751`. Unknown or inaccessible folders return a clear error and nothing is changed |
+| Option                                              | Effect                                                                                                                                                                                                                                                                                             |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `base_color`                                        | Main color. On symbol maps it colors the points (`symbol-color`); on choropleth maps it creates a light-to-dark gradient of this color (`colorscale`), unless `color_scale` is given. Tables ignore it                                                                                             |
+| `secondary_color`                                   | Range plots: color of the range end (`base-color2`). Ignored with a warning for other types                                                                                                                                                                                                        |
+| `color_scale`                                       | Choropleth maps: 2+ hex colors from lowest to highest value, e.g. `["#fff7ec", "#fc8d59", "#7f0000"]`                                                                                                                                                                                              |
+| `visualize_overrides` → `custom-colors`             | Color single categories or series, e.g. `{ "Mitte": "#FF6B00" }` (bar, column, line, area, pie, donut, election donut, dot, arrow, scatter)                                                                                                                                                        |
+| `language`                                          | Chart locale, e.g. `"de-DE"` for German number formatting (`397.000,5`) and German footer texts. Datawrapper defaults to `"en-US"`                                                                                                                                                                 |
+| `notes`                                             | Notes shown below the chart                                                                                                                                                                                                                                                                        |
+| `number_prepend`, `number_append`, `number_divisor` | Text before/after numbers and a power-of-ten divisor (`3` = thousands). Datawrapper only applies these per column, so they are set for `number_columns` (default: all numeric columns)                                                                                                             |
+| `color_column`                                      | Symbol maps: property that colors the points. A text column (e.g. `typ`) colors by category and shows a legend; a numeric column gets a gradient (`color_scale` or `base_color`)                                                                                                                   |
+| `category_colors`                                   | Symbol maps: color per category of a text `color_column`, e.g. `{ "Feuerwache": "#e41a1c" }`. Other categories get the default palette. Without `color_column` in an update, it recolors the map's current color column                                                                            |
+| `size_column`                                       | Symbol maps: numeric property that scales the point size                                                                                                                                                                                                                                           |
+| `folder_id`                                         | Put the chart into a Datawrapper folder (and into that folder's team, if it belongs to one). The ID is the number at the end of the folder URL in the archive, e.g. `455751` in `app.datawrapper.de/…/archive/455751`. Unknown or inaccessible folders return a clear error and nothing is changed |
 
 ```javascript
 // German number format in thousands, with notes
@@ -323,6 +330,7 @@ Shared by `create_visualization` and `update_visualization`. Datawrapper reads c
 Export a chart as a PNG image, e.g. for slides or print. Needs only the `chart:read` scope.
 
 **Parameters**:
+
 - `api_key` (required): Your Datawrapper API token
 - `chart_id` (required): The chart ID
 - `width`, `height` (optional): Image size in pixels (default: the chart's embed width, automatic height)
@@ -345,6 +353,7 @@ Export a chart as a PNG image, e.g. for slides or print. Needs only the `chart:r
 Delete a chart. The tool description tells the assistant to show the chart title and ID and get explicit confirmation from the user before calling it.
 
 **Parameters**:
+
 - `api_key` (required): Your Datawrapper API token
 - `chart_id` (required): The chart ID
 
