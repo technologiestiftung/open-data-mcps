@@ -18,6 +18,8 @@ Read the root README and the relevant app README for feature details. Check actu
 
 Run from the repository root unless stated otherwise. `mise.toml` pins Node.js `26.14.0` and pnpm `12.25.1`; use those tools rather than a system runtime.
 
+Render deployments use the application package metadata to select Node.js. Keep the `engines.node` and `engines.pnpm` fields in both application `package.json` files aligned with the root package and `mise.toml` whenever updating the toolchain.
+
 ```sh
 mise trust
 mise install
