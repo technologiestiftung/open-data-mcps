@@ -1,6 +1,6 @@
 {
 	"name": "@technologiestiftung/berlin-open-data-mcps",
-	"version": "1.0.4",
+	"version": "1.1.0",
 	"description": "Berlin Simple Open Data (Soda)",
 	"private": true,
 	"type": "module",

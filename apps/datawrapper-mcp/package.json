@@ -1,6 +1,6 @@
 {
 	"name": "@technologiestiftung/datawrapper-mcp",
-	"version": "1.0.4",
+	"version": "1.1.0",
 	"description": "MCP server for creating data visualizations using the Datawrapper API.",
 	"main": "dist/index.js",
 	"directories": {
