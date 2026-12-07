@@ -75,7 +75,7 @@ are supplied per tool call, not as server configuration.
 
 ### Continuous integration
 
-Pull requests, pushes to `main`, and Git tags run the application builds, regular
+Pull requests, pushes to `main` or `staging`, and Git tags run the application builds, regular
 tests, ESLint, Prettier formatting checks, and both production Docker builds. The `Docker builds`
 check fails if either
 image fails to build. Repository maintainers can require this check for merging;
@@ -148,7 +148,7 @@ mise exec -- pnpm run test:release
 
 CI builds both images for Linux AMD64. Pull requests never publish images. After
 tests, lint, action-lock verification, and both image builds succeed,
-pushes to `main`
+pushes to `main`, `staging`,
 or Git tags publish to:
 
 - `ghcr.io/<repository-owner>/berlin-open-data-mcp`
@@ -157,12 +157,27 @@ or Git tags publish to:
 The namespace follows the repository owner, so forks and the upstream repository
 publish to their own GHCR packages. Main pushes publish `main`, `latest`, and
 `sha-<full-commit>` tags, plus `vX.Y.Z` when a semantic release is created.
+Staging pushes publish `staging` and `sha-<full-commit>` without creating a
+semantic release or moving `main` or `latest`. A staging run whose commit is no
+longer the branch head fails publication rather than moving the alias backwards.
 Git tags publish their Docker-normalized name and
-`sha-<full-commit>` without moving `latest`. Git tags named `main`, `latest`, or
-starting with `sha-` are reserved and rejected. Publishing reuses the successful
+`sha-<full-commit>` without moving `latest`. Git tags named `main`, `staging`,
+`latest`, or starting with `sha-` are reserved and rejected. Publishing reuses the successful
 builds' GitHub Actions caches and authenticates with `GITHUB_TOKEN`; release
 failures block main-branch publishing. No registry
 credentials are supplied to pull-request builds.
+
+Deploy these image tags to test the verified staging branch independently of
+production:
+
+```text
+ghcr.io/technologiestiftung/berlin-open-data-mcp:staging
+ghcr.io/technologiestiftung/datawrapper-mcp:staging
+```
+
+The `staging` alias moves as verified commits are published. Use each image's
+`sha-<full-commit>` tag to pin a test deployment to an exact revision. Both
+containers listen on port 8080 and expose the MCP endpoint at `/mcp`.
 
 Build each service with the repository root as the Docker build context:
 

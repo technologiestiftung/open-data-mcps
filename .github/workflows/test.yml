@@ -1,5 +1,5 @@
 # ABOUTME: Tests applications and builds production images on pull requests and pushes.
-# ABOUTME: Publishes verified images on main and Git tags, with live API tests independent.
+# ABOUTME: Publishes verified images on main, staging, and Git tags, with live API tests independent.
 
 name: CI
 
@@ -8,6 +8,7 @@ on:
   push:
     branches:
       - main
+      - staging
     tags:
       - "*"
 
@@ -162,6 +163,7 @@ jobs:
           needs.docker-gate.result == 'success' &&
           github.event_name == 'push' &&
           ((github.ref == 'refs/heads/main' && needs.release.result == 'success') ||
+           (github.ref == 'refs/heads/staging' && needs.release.result == 'skipped') ||
            (startsWith(github.ref, 'refs/tags/') && needs.release.result == 'skipped')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -177,11 +179,22 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ needs.release.outputs.sha || github.sha }}
+      - name: Require current staging commit
+        if: github.ref == 'refs/heads/staging'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_SHA: ${{ github.sha }}
+        run: |
+          staging_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/staging" --jq '.object.sha')
+          if [[ "$staging_sha" != "$EXPECTED_SHA" ]]; then
+            echo "::error::staging advanced; publish from the current workflow"
+            exit 1
+          fi
       - uses: docker/setup-buildx-action@v4.4.1
       - name: Resolve registry namespace
         id: registry
         run: |
-          if [[ "$GITHUB_REF_TYPE" == tag && ( "$GITHUB_REF_NAME" == main || "$GITHUB_REF_NAME" == latest || "$GITHUB_REF_NAME" == sha-* ) ]]; then
+          if [[ "$GITHUB_REF_TYPE" == tag && ( "$GITHUB_REF_NAME" == main || "$GITHUB_REF_NAME" == staging || "$GITHUB_REF_NAME" == latest || "$GITHUB_REF_NAME" == sha-* ) ]]; then
             echo "::error::Git tag conflicts with reserved image tags"
             exit 1
           fi
@@ -198,6 +211,7 @@ jobs:
             type=raw,value=${{ needs.release.outputs.tag || github.ref_name }},enable=${{ needs.release.outputs.tag != '' }},priority=1000
             type=raw,value=main,enable=${{ github.ref == 'refs/heads/main' }}
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+            type=raw,value=staging,enable=${{ github.ref == 'refs/heads/staging' }}
             type=ref,event=tag
             type=raw,value=sha-${{ needs.release.outputs.sha || github.sha }}
       - name: Authenticate to GHCR
