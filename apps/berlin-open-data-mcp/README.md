@@ -125,11 +125,7 @@ The server supports server-side aggregations to enable analysis of large dataset
 
 ### Running the Server
 
-Run these commands from `apps/berlin-open-data-mcp`. Mise loads the repository's
-root `.env`; production runtimes must supply environment variables directly.
-Set `PORT` to override the default HTTP port of 3000. Public HTTP deployments
-must set `MCP_ALLOWED_HOSTS` to their own comma-separated server hostnames,
-without schemes or ports. Localhost names are always accepted.
+Run these commands from `apps/berlin-open-data-mcp`. Mise loads the repository's root `.env`; production runtimes must supply environment variables directly. Set `PORT` to override the default HTTP port of 3000. Public HTTP deployments must set `MCP_ALLOWED_HOSTS` to their own comma-separated server hostnames, without schemes or ports. Localhost names are always accepted.
 
 **Stdio mode** (for a client supporting MCP `2026-07-28`):
 
@@ -148,12 +144,7 @@ The HTTP server exposes:
 - `/mcp` - Stateless Streamable HTTP POST endpoint; OPTIONS handles browser preflight
 - `/health` - Health check endpoint
 
-Requests use MCP `2026-07-28` metadata and matching HTTP headers, without
-initialization or session IDs. GET, DELETE, and PUT on `/mcp` return 405.
-Browsers may call from any HTTP or HTTPS origin without cross-origin cookies;
-no caller-Origin allowlist is required. See the workspace's
-[protocol and client compatibility](../../README.md#protocol-and-client-compatibility)
-reference for headers, security settings, and verified client versions.
+Requests use MCP `2026-07-28` metadata and matching HTTP headers, without initialization or session IDs. GET, DELETE, and PUT on `/mcp` return 405. Browsers may call from any HTTP or HTTPS origin without cross-origin cookies; no caller-Origin allowlist is required. See the workspace's [protocol and client compatibility](../../README.md#protocol-and-client-compatibility) reference for headers, security settings, and verified client versions.
 
 **Deployed instance**:
 
@@ -235,11 +226,7 @@ Connects to Berlin's open data portal at `daten.berlin.de` using the CKAN API:
 
 ## MCP Client Compatibility
 
-Both HTTP and stdio require MCP `2026-07-28`; initialization-based clients
-using `2025-11-25` or earlier are rejected. Local HTTP tests cover the real
-BärGPT client package `@ai-sdk/mcp@2.0.91`; deployed team acceptance is separate.
-The client-specific observations below describe query behavior and do not
-certify the protocol support of current client releases.
+Both HTTP and stdio require MCP `2026-07-28`; initialization-based clients using `2025-11-25` or earlier are rejected. Local HTTP tests cover the real BärGPT client package `@ai-sdk/mcp@2.0.91`; deployed team acceptance is separate. The client-specific observations below describe query behavior and do not certify the protocol support of current client releases.
 
 ### Claude.ai
 

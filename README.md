@@ -120,13 +120,7 @@ repository-wide version from Conventional Commits: `fix:` produces a patch,
 `feat:` a minor, and `!` or a `BREAKING CHANGE` footer a major release. Commits
 such as `chore:` and `docs:` do not trigger a release on their own.
 
-The release commit synchronizes the root and both app `package.json` versions
-and is tagged `vX.Y.Z`; release notes are published on GitHub. Nothing is
-published to npm. Each MCP server advertises its app's package version in protocol discovery
-and response metadata, in both source and compiled execution.
-The workflow uses `GITHUB_TOKEN` with `contents: write` only for the release job;
-issue comments and labels are disabled. The token must be allowed to push the
-version commit to `main`. No branch-protection bypass is configured.
+The release commit synchronizes the root and both app `package.json` versions and is tagged `vX.Y.Z`; release notes are published on GitHub. Nothing is published to npm. Each MCP server advertises its app's package version in protocol discovery and response metadata, in both source and compiled execution. The workflow uses `GITHUB_TOKEN` with `contents: write` only for the release job; issue comments and labels are disabled. The token must be allowed to push the version commit to `main`. No branch-protection bypass is configured.
 
 The release job passes its tag and commit directly to image publishing in the
 same workflow. This does not depend on bot-created tags triggering another run.
@@ -211,18 +205,9 @@ The MCP servers are deployed independently and can be used in multiple ways:
 
 ### Protocol and client compatibility
 
-Both servers support MCP `2026-07-28` only. Clients must use per-request
-metadata and, over HTTP, the matching `MCP-Protocol-Version`, `Mcp-Method`,
-and tool-call `Mcp-Name` headers. The endpoints support `server/discover`
-and direct `tools/list` requests without an initialization handshake or
-session ID. Initialization-based clients using `2025-11-25` or earlier
-are rejected with an unsupported-version error.
+Both servers support MCP `2026-07-28` only. Clients must use per-request metadata and, over HTTP, the matching `MCP-Protocol-Version`, `Mcp-Method`, and tool-call `Mcp-Name` headers. The endpoints support `server/discover` and direct `tools/list` requests without an initialization handshake or session ID. Initialization-based clients using `2025-11-25` or earlier are rejected with an unsupported-version error.
 
-The application HTTP tests use the real `@ai-sdk/mcp@2.0.91` client
-identified in BärGPT. Berlin stdio is tested with
-`@modelcontextprotocol/client@2.4.0`. These local checks do not certify
-other client versions or deployed BärGPT environments. The chat-client
-setup examples below require a client or bridge supporting this protocol.
+The application HTTP tests use the real `@ai-sdk/mcp@2.0.91` client identified in BärGPT. Berlin stdio is tested with `@modelcontextprotocol/client@2.4.0`. These local checks do not certify other client versions or deployed BärGPT environments. The chat-client setup examples below require a client or bridge supporting this protocol.
 
 For example, with the tested `@ai-sdk/mcp` version installed in a client project:
 
@@ -240,27 +225,15 @@ try {
 }
 ```
 
-Browser callers may connect from any HTTP or HTTPS website. `OPTIONS /mcp`
-returns a CORS preflight response allowing MCP POST headers; POST responses,
-including protocol errors, allow cross-origin reads. Cross-origin cookies
-and credentialed fetches are not supported. Datawrapper API keys remain
-explicit `api_key` tool arguments. Malformed and opaque (`null`) origins
-are rejected. GET, DELETE, and PUT on `/mcp` return 405; there is no
-standalone GET SSE endpoint.
+Browser callers may connect from any HTTP or HTTPS website. `OPTIONS /mcp` returns a CORS preflight response allowing MCP POST headers; POST responses, including protocol errors, allow cross-origin reads. Cross-origin cookies and credentialed fetches are not supported. Datawrapper API keys remain explicit `api_key` tool arguments. Malformed and opaque (`null`) origins are rejected. GET, DELETE, and PUT on `/mcp` return 405; there is no standalone GET SSE endpoint.
 
-For each public deployment, set `MCP_ALLOWED_HOSTS` to a comma-separated
-list of **that MCP server's own hostnames**, without schemes or ports.
-Localhost names remain accepted for health checks and local use. Host
-validation protects against DNS rebinding; callers do not register their
-own hostnames or browser origins. For example:
+For each public deployment, set `MCP_ALLOWED_HOSTS` to a comma-separated list of **that MCP server's own hostnames**, without schemes or ports. Localhost names remain accepted for health checks and local use. Host validation protects against DNS rebinding; callers do not register their own hostnames or browser origins. For example:
 
 ```text
 MCP_ALLOWED_HOSTS=berlin-open-data-mcp.onrender.com
 ```
 
-Team acceptance uses separately deployed staging endpoints, preferably
-pinned to immutable image SHA tags. Publishing a staging image is not
-proof of client compatibility.
+Team acceptance uses separately deployed staging endpoints, preferably pinned to immutable image SHA tags. Publishing a staging image is not proof of client compatibility.
 
 ## Getting started — Set up
 
