@@ -1,15 +1,14 @@
-// ABOUTME: Exercises listener startup and environment-based deployment host settings.
+// ABOUTME: Exercises listener startup and public access through deployment hostnames.
 // ABOUTME: Verifies the shared entrypoint using real HTTP requests and captured diagnostics.
 
 import { once } from "node:events";
-import { request } from "node:http";
+import { request, type IncomingHttpHeaders } from "node:http";
 import { McpServer } from "@modelcontextprotocol/server";
 import { expect, test, vi } from "vitest";
 import { startHttpServer } from "../http-server.ts";
 
-test("startup applies the configured port and deployment hostnames", async () => {
+test("startup applies the configured port without requiring hostname configuration", async () => {
 	vi.stubEnv("PORT", "0");
-	vi.stubEnv("MCP_ALLOWED_HOSTS", " first.example, , second.example ");
 	const diagnostics = vi.spyOn(console, "info").mockImplementation(() => {});
 	const server = startHttpServer({
 		serviceName: "startup-test",
@@ -27,33 +26,86 @@ test("startup applies the configured port and deployment hostnames", async () =>
 			status: "ok",
 			service: "startup-test",
 		});
-		for (const [host, expectedStatus] of [
-			["first.example", 204],
-			["second.example:8080", 204],
-			["attacker.example", 403],
-		] as const) {
-			const status = await new Promise<number | undefined>(
-				(resolve, reject) => {
+		const protocolVersion = "2026-07-28";
+		const body = JSON.stringify({
+			jsonrpc: "2.0",
+			id: 1,
+			method: "server/discover",
+			params: {
+				_meta: {
+					"io.modelcontextprotocol/protocolVersion": protocolVersion,
+					"io.modelcontextprotocol/clientCapabilities": {},
+					"io.modelcontextprotocol/clientInfo": {
+						name: "startup-test",
+						version: "1.0.0",
+					},
+				},
+			},
+		});
+		for (const host of [
+			"generated.onrender.com",
+			"generated.vercel.app",
+			"generated.scw.cloud",
+			"custom.example:8443",
+		]) {
+			for (const method of ["OPTIONS", "POST"]) {
+				const response = await new Promise<{
+					status: number | undefined;
+					headers: IncomingHttpHeaders;
+					body: string;
+				}>((resolve, reject) => {
 					const req = request(
 						`${origin}/mcp`,
 						{
-							method: "OPTIONS",
+							method,
 							headers: {
 								host,
 								origin: "https://independent.example",
+								accept: "application/json, text/event-stream",
+								"content-type": "application/json",
+								"mcp-protocol-version": protocolVersion,
+								"mcp-method": "server/discover",
 								"access-control-request-method": "POST",
 							},
 						},
 						(res) => {
-							res.resume();
-							res.on("end", () => resolve(res.statusCode));
+							let result = "";
+							res.setEncoding("utf8");
+							res.on("data", (chunk: string) => {
+								result += chunk;
+							});
+							res.on("error", reject);
+							res.on("end", () =>
+								resolve({
+									status: res.statusCode,
+									headers: res.headers,
+									body: result,
+								}),
+							);
 						},
 					);
 					req.on("error", reject);
-					req.end();
-				},
-			);
-			expect(status).toBe(expectedStatus);
+					req.end(method === "POST" ? body : undefined);
+				});
+				expect(response.status, `${method} ${host}`).toBe(
+					method === "POST" ? 200 : 204,
+				);
+				expect(response.headers["access-control-allow-origin"]).toBe("*");
+				expect(
+					response.headers["access-control-allow-credentials"],
+				).toBeUndefined();
+				if (method === "POST") {
+					expect(JSON.parse(response.body)).toMatchObject({
+						result: {
+							_meta: {
+								"io.modelcontextprotocol/serverInfo": { name: "startup-test" },
+							},
+						},
+					});
+				} else {
+					expect(response.body).toBe("");
+				}
+			}
 		}
 		expect(diagnostics.mock.calls).toEqual([
 			["startup-test HTTP server running on port 0"],

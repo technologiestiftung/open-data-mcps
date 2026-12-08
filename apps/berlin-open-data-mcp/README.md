@@ -125,7 +125,7 @@ The server supports server-side aggregations to enable analysis of large dataset
 
 ### Running the Server
 
-Run these commands from `apps/berlin-open-data-mcp`. Mise loads the repository's root `.env`; production runtimes must supply environment variables directly. Set `PORT` to override the default HTTP port of 3000. Public HTTP deployments must set `MCP_ALLOWED_HOSTS` to their own comma-separated server hostnames, without schemes or ports. Localhost names are always accepted.
+Run these commands from `apps/berlin-open-data-mcp`. Mise loads the repository's root `.env`; production runtimes must supply environment variables directly. Set `PORT` to override the default HTTP port of 3000. Generated deployment URLs and custom domains require no hostname configuration. The application does not restrict destination Host headers, including for local HTTP runs.
 
 **Stdio mode** (for a client supporting MCP `2026-07-28`):
 

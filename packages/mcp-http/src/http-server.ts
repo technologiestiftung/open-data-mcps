@@ -1,24 +1,17 @@
 // ABOUTME: Serves modern-only MCP over stateless HTTP with public browser access.
-// ABOUTME: Handles preflight, validates origins and hosts, and exposes health checks.
+// ABOUTME: Handles preflight, validates origins, and exposes health checks.
 
 import express from "express";
 import { createServer } from "node:http";
-import { hostHeaderValidation } from "@modelcontextprotocol/express";
 import { toNodeHandler } from "@modelcontextprotocol/node";
-import {
-	createMcpHandler,
-	localhostAllowedHostnames,
-	type McpServer,
-} from "@modelcontextprotocol/server";
+import { createMcpHandler, type McpServer } from "@modelcontextprotocol/server";
 
 export function createHttpServer({
 	serviceName,
 	createMcpServer,
-	allowedHosts = [],
 }: {
 	serviceName: string;
 	createMcpServer: () => McpServer;
-	allowedHosts?: string[];
 }) {
 	const handler = createMcpHandler(createMcpServer, {
 		legacy: "reject",
@@ -53,10 +46,6 @@ export function createHttpServer({
 		);
 		next();
 	});
-	app.use(
-		"/mcp",
-		hostHeaderValidation([...localhostAllowedHostnames(), ...allowedHosts]),
-	);
 	app.options("/mcp", (_req, res) => {
 		res.status(204).end();
 	});
@@ -101,9 +90,6 @@ export function startHttpServer({
 	const server = createHttpServer({
 		serviceName,
 		createMcpServer,
-		allowedHosts: process.env.MCP_ALLOWED_HOSTS?.split(",")
-			.map((host) => host.trim())
-			.filter(Boolean),
 	});
 	server.listen(port, () => {
 		console.info(`${serviceName} HTTP server running on port ${port}`);

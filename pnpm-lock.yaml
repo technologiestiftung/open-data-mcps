@@ -369,9 +369,6 @@ importers:
 
   packages/mcp-http:
     dependencies:
-      "@modelcontextprotocol/express":
-        specifier: 2.0.2
-        version: 2.0.2(@modelcontextprotocol/server@2.4.0)(express@5.3.0(supports-color@7.2.0))
       "@modelcontextprotocol/node":
         specifier: 2.1.2
         version: 2.1.2(@modelcontextprotocol/server@2.4.0)
@@ -761,16 +758,6 @@ packages:
         integrity: sha512-z8QBKqdfXLPzkLQuG4xp8hrVEMm1PZ1IgxMN2sMbJiFiAKOWXnAzogXn2W4aqIBlP1ea6U5yiqVquvUNM1Cj6Q==,
       }
     engines: { node: ">=20" }
-
-  "@modelcontextprotocol/express@2.0.2":
-    resolution:
-      {
-        integrity: sha512-lUvfV7gT/tgP8nLRs0ajUtgL+MlMNWWHAls5c9cf4PyBexq3EgmhWWrS4irQOC9OoKuUsHHcNjUw9urhHz542g==,
-      }
-    engines: { node: ">=20" }
-    peerDependencies:
-      "@modelcontextprotocol/server": ^2.3.0
-      express: ^4.18.0 || ^5.0.0
 
   "@modelcontextprotocol/node@2.1.2":
     resolution:
@@ -2064,13 +2051,6 @@ packages:
       {
         integrity: sha512-ZQBvi1DcpJ4GDqanjucZ2Hj3wEO5pZDS89BWbkcrvdxksJorwUDDZamX9ldFkp9aw2lmBDLgkObEA4DWNJ9FYQ==,
       }
-
-  cors@2.8.6:
-    resolution:
-      {
-        integrity: sha512-tJtZBBHA6vjIAaF6EnIaq6laBBP9aq/Y3ouVJjEfoHbRBcHBAHYcMh/w8LDrk2PvIMMq8gmopa5D4V8RmbrxGw==,
-      }
-    engines: { node: ">= 0.10" }
 
   cosmiconfig@10.0.1:
     resolution:
@@ -5354,12 +5334,6 @@ snapshots:
     dependencies:
       zod: 4.6.7
 
-  "@modelcontextprotocol/express@2.0.2(@modelcontextprotocol/server@2.4.0)(express@5.3.0(supports-color@7.2.0))":
-    dependencies:
-      "@modelcontextprotocol/server": 2.4.0
-      cors: 2.8.6
-      express: 5.3.0(supports-color@7.2.0)
-
   "@modelcontextprotocol/node@2.1.2(@modelcontextprotocol/server@2.4.0)":
     dependencies:
       "@hono/node-server": 2.1.11(hono@4.13.23)
@@ -6113,11 +6087,6 @@ snapshots:
       browserslist: 4.29.6
 
   core-util-is@1.0.3: {}
-
-  cors@2.8.6:
-    dependencies:
-      object-assign: 4.1.1
-      vary: 1.1.2
 
   cosmiconfig@10.0.1:
     dependencies:

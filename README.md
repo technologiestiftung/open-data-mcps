@@ -32,7 +32,7 @@ See [apps/datawrapper-mcp/README.md](apps/datawrapper-mcp/README.md) for setup a
 
 ### `/packages/mcp-http`
 
-Private workspace package shared by both applications. It owns HTTP startup, MCP transport handling, browser preflight/CORS, Host validation, and health responses. The transport contract is tested once here; each application retains a real-client smoke test for its own tools and identity.
+Private workspace package shared by both applications. It owns HTTP startup, MCP transport handling, browser preflight/CORS, and health responses. The transport contract is tested once here; each application retains a real-client smoke test for its own tools and identity.
 
 ## Local development
 
@@ -233,11 +233,7 @@ try {
 
 Browser callers may connect from any HTTP or HTTPS website. `OPTIONS /mcp` returns a CORS preflight response allowing MCP POST headers; POST responses, including protocol errors, allow cross-origin reads. Cross-origin cookies and credentialed fetches are not supported. Datawrapper API keys remain explicit `api_key` tool arguments. Malformed and opaque (`null`) origins are rejected. GET, DELETE, and PUT on `/mcp` return 405; there is no standalone GET SSE endpoint.
 
-For each public deployment, set `MCP_ALLOWED_HOSTS` to a comma-separated list of **that MCP server's own hostnames**, without schemes or ports. Localhost names remain accepted for health checks and local use. Host validation protects against DNS rebinding; callers do not register their own hostnames or browser origins. For example:
-
-```text
-MCP_ALLOWED_HOSTS=berlin-open-data-mcp.onrender.com
-```
+HTTP endpoints accept any destination hostname, so generated deployment URLs and custom domains require no hostname configuration. The application does not filter Host headers or provide Host-based DNS-rebinding protection, including when running locally. Use deployment or network access controls if the service must not be public.
 
 Team acceptance uses separately deployed staging endpoints, preferably pinned to immutable image SHA tags. Publishing a staging image is not proof of client compatibility.
 

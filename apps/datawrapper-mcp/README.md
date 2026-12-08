@@ -64,7 +64,8 @@ Local application tests cover the real BärGPT client package `@ai-sdk/mcp@2.0.9
 **Environment variables for HTTP mode:**
 
 - `PORT` (optional): Server port (default: 3000)
-- `MCP_ALLOWED_HOSTS`: Comma-separated MCP server hostnames, without schemes or ports; required for public deployments. Localhost names are always accepted. This validates the destination server, not callers' hostnames or browser origins.
+
+Generated deployment URLs and custom domains require no hostname configuration. The application does not restrict destination Host headers, including for local HTTP runs.
 
 **Deployed instance**: https://datawrapper-mcp.up.railway.app
 

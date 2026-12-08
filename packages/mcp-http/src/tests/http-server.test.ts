@@ -2,7 +2,6 @@
 // ABOUTME: Verifies discovery, tool results, browser access, and request validation.
 
 import { once } from "node:events";
-import { request } from "node:http";
 import { createMCPClient } from "@ai-sdk/mcp";
 import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
@@ -23,7 +22,6 @@ const server = createHttpServer({
 		);
 		return mcp;
 	},
-	allowedHosts: ["mcp.example"],
 });
 const protocolVersion = "2026-07-28";
 let origin: URL;
@@ -253,33 +251,6 @@ test("malformed and opaque browser origins are rejected", async () => {
 		await response.text();
 	}
 });
-
-test.each([
-	{ host: "mcp.example", status: 204 },
-	{ host: "attacker.example", status: 403 },
-])(
-	"preflight validates the destination Host: $host",
-	async ({ host, status }) => {
-		const statusCode = await new Promise<number | undefined>(
-			(resolve, reject) => {
-				const req = request(
-					new URL("/mcp", origin),
-					{
-						method: "OPTIONS",
-						headers: { host, origin: "https://independent.example" },
-					},
-					(res) => {
-						res.resume();
-						res.on("end", () => resolve(res.statusCode));
-					},
-				);
-				req.on("error", reject);
-				req.end();
-			},
-		);
-		expect(statusCode).toBe(status);
-	},
-);
 
 test("health succeeds and MCP rejects GET, DELETE, and PUT", async () => {
 	const health = await fetch(new URL("/health", origin));
