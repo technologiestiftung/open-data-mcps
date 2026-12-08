@@ -153,6 +153,50 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: pnpm run release
 
+  backmerge:
+    name: Backmerge release into staging
+    needs: release
+    if: needs.release.outputs.tag != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GIT_AUTHOR_NAME: github-actions[bot]
+      GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+      GIT_COMMITTER_NAME: github-actions[bot]
+      GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ needs.release.outputs.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: jdx/mise-action@v5.4.0
+      - name: Backmerge released commit
+        id: backmerge
+        env:
+          RELEASE_SHA: ${{ needs.release.outputs.sha }}
+        run: |
+          gh auth setup-git
+          node scripts/backmerge.mjs
+      - name: Open conflict resolution PR
+        if: steps.backmerge.outputs.conflict == 'true'
+        run: |
+          existing=$(gh pr list --base staging --head main --state open --json number --jq '.[0].number')
+          if [[ -n "$existing" ]]; then
+            echo "Backmerge PR #$existing already exists"
+          else
+            gh pr create \
+              --base staging \
+              --head main \
+              --title "chore: backmerge main into staging" \
+              --body "Automatic backmerge after a release on main encountered conflicts. Resolve them manually, then merge with a merge commit to preserve both branch histories." \
+              --reviewer ff6347
+          fi
+
   publish:
     name: Publish (${{ matrix.app }})
     needs: [lockfile, test, eslint, docker-gate, release]
