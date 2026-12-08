@@ -8,7 +8,10 @@ import { DatawrapperMCPServer } from "./index.ts";
 try {
 	startHttpServer({
 		serviceName: "datawrapper-mcp",
-		createMcpServer: () => new DatawrapperMCPServer().server,
+		createMcpServer: () => {
+			const application = new DatawrapperMCPServer();
+			return application.server;
+		},
 	});
 } catch (error) {
 	console.error(error);

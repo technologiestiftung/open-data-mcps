@@ -8,7 +8,10 @@ import { BerlinOpenDataMCPServer } from "./index.ts";
 try {
 	startHttpServer({
 		serviceName: "berlin-open-data-mcp",
-		createMcpServer: () => new BerlinOpenDataMCPServer().server,
+		createMcpServer: () => {
+			const application = new BerlinOpenDataMCPServer();
+			return application.server;
+		},
 	});
 } catch (error) {
 	console.error(error);

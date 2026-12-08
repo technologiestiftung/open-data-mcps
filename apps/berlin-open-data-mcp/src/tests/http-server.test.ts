@@ -11,7 +11,10 @@ test("the shared HTTP server exposes Berlin tools and discovery prompts", async 
 	const diagnostics = vi.spyOn(console, "error").mockImplementation(() => {});
 	const server = createHttpServer({
 		serviceName: "berlin-open-data-mcp",
-		createMcpServer: () => new BerlinOpenDataMCPServer().server,
+		createMcpServer: () => {
+			const application = new BerlinOpenDataMCPServer();
+			return application.server;
+		},
 	});
 	try {
 		const listening = once(server, "listening");

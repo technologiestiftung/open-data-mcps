@@ -11,7 +11,10 @@ test("the shared HTTP server exposes Datawrapper tools and per-call key validati
 	const diagnostics = vi.spyOn(console, "error").mockImplementation(() => {});
 	const server = createHttpServer({
 		serviceName: "datawrapper-mcp",
-		createMcpServer: () => new DatawrapperMCPServer().server,
+		createMcpServer: () => {
+			const application = new DatawrapperMCPServer();
+			return application.server;
+		},
 	});
 	try {
 		const listening = once(server, "listening");
