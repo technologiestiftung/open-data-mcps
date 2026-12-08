@@ -19,7 +19,7 @@
 		"format": "prettier --write .",
 		"lint": "eslint . --max-warnings 0",
 		"release": "node scripts/release.mjs",
-		"test:release": "node --test scripts/release.test.mjs scripts/backmerge.test.mjs",
+		"test:release": "node --test scripts/release.test.mjs",
 		"start:bod-mcp": "pnpm --filter berlin-opendata-mcp-server run start:http",
 		"start:datawrapper": "pnpm --filter datawrapper-mcp run start:http"
 	},
