@@ -43,7 +43,7 @@ mise exec -- pnpm run build:datawrapper
 
 ### Running the Server
 
-**HTTP mode only** (for remote access via Claude/ChatGPT/etc.), from the repository root:
+**HTTP mode only** (for clients supporting MCP `2026-07-28`), from the repository root:
 
 ```bash
 mise exec -- pnpm run start:datawrapper
@@ -54,12 +54,26 @@ directly; the server does not load environment files.
 
 The HTTP server exposes:
 
-- `/mcp` - MCP endpoint (Streamable HTTP transport)
+- `/mcp` - Stateless Streamable HTTP POST endpoint; OPTIONS handles browser preflight
 - `/health` - Health check endpoint
+
+Only MCP `2026-07-28` is supported. Requests carry per-request metadata and
+matching HTTP headers, without initialization or session IDs. Initialization-based
+clients using `2025-11-25` or earlier are rejected. GET, DELETE, and PUT on `/mcp`
+return 405. Browsers may call from any HTTP or HTTPS origin without cross-origin
+cookies; API keys remain explicit `api_key` arguments.
+
+Local application tests cover the real BärGPT client package `@ai-sdk/mcp@2.0.91`;
+deployed team acceptance is separate. See the workspace's
+[protocol and client compatibility](../../README.md#protocol-and-client-compatibility)
+reference for the wire contract and verification scope.
 
 **Environment variables for HTTP mode:**
 
 - `PORT` (optional): Server port (default: 3000)
+- `MCP_ALLOWED_HOSTS`: Comma-separated MCP server hostnames, without schemes or
+  ports; required for public deployments. Localhost names are always accepted.
+  This validates the destination server, not callers' hostnames or browser origins.
 
 **Deployed instance**: https://datawrapper-mcp.up.railway.app
 

@@ -2,8 +2,11 @@
 // ABOUTME: DatawrapperClient methods are stubbed, so no real Datawrapper API calls are made
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import {
+	Client,
+	StreamableHTTPClientTransport,
+} from "@modelcontextprotocol/client";
+import { createMcpHandler } from "@modelcontextprotocol/server";
 import { DatawrapperMCPServer } from "../index.ts";
 import {
 	DatawrapperApiError,
@@ -15,13 +18,23 @@ const API_KEY = "test-token";
 // Tiny stand-in for an exported PNG (preview images are attached to create/update responses)
 const PNG_BYTES = Buffer.from("89504e470d0a1a0a", "hex");
 
+let handler: ReturnType<typeof createMcpHandler>;
+
 async function setup(): Promise<Client> {
-	const server = new DatawrapperMCPServer();
-	const [clientTransport, serverTransport] =
-		InMemoryTransport.createLinkedPair();
-	await server.connect(serverTransport);
-	const client = new Client({ name: "test", version: "0.0.0" });
-	await client.connect(clientTransport);
+	handler = createMcpHandler(() => new DatawrapperMCPServer().server, {
+		legacy: "reject",
+	});
+	const transport = new StreamableHTTPClientTransport(
+		new URL("http://test.local/mcp"),
+		{
+			fetch: (url, init) => handler.fetch(new Request(url, init)),
+		},
+	);
+	const client = new Client(
+		{ name: "test", version: "0.0.0" },
+		{ versionNegotiation: { mode: "auto" } },
+	);
+	await client.connect(transport);
 	return client;
 }
 
@@ -83,6 +96,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
 	await client.close();
+	await handler.close();
 	vi.restoreAllMocks();
 });
 

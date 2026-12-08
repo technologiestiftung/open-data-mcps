@@ -9,7 +9,10 @@ const PORT = process.env.PORT || 3000;
 
 try {
 	const server = createHttpServer({
-		createMcpServer: () => new BerlinOpenDataMCPServer(),
+		createMcpServer: () => new BerlinOpenDataMCPServer().server,
+		allowedHosts: process.env.MCP_ALLOWED_HOSTS?.split(",")
+			.map((host) => host.trim())
+			.filter(Boolean),
 	});
 	server.listen(PORT, () => {
 		console.info(`Berlin Open Data MCP HTTP server running on port ${PORT}`);

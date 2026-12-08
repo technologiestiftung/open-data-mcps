@@ -9,7 +9,10 @@ const PORT = process.env.PORT || 3000;
 
 try {
 	const server = createHttpServer({
-		createMcpServer: () => new DatawrapperMCPServer(),
+		createMcpServer: () => new DatawrapperMCPServer().server,
+		allowedHosts: process.env.MCP_ALLOWED_HOSTS?.split(",")
+			.map((host) => host.trim())
+			.filter(Boolean),
 	});
 	server.listen(PORT, () => {
 		console.info(`Datawrapper MCP HTTP server running on port ${PORT}`);

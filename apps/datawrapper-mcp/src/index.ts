@@ -3,8 +3,7 @@
 // ABOUTME: Exposes tools to create, list, inspect, update and delete charts via the Datawrapper API
 
 import { createRequire } from "node:module";
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { McpServer, type CallToolResult } from "@modelcontextprotocol/server";
 import {
 	DatawrapperApiError,
 	DatawrapperClient,
@@ -335,7 +334,7 @@ Found columns: ${Object.keys(detection.totalRows > 0 ? {} : {}).join(", ") || "n
 }
 
 export class DatawrapperMCPServer {
-	private server: McpServer;
+	readonly server: McpServer;
 	private chartBuilder: ChartBuilder;
 	private basemapMatcher: BasemapMatcher;
 
@@ -1898,9 +1897,5 @@ Datawrapper moves deleted charts to the trash and deletes them permanently after
 			console.error("Error exporting visualization:", error);
 			return errorResult(error.message);
 		}
-	}
-
-	async connect(transport: any) {
-		await this.server.connect(transport);
 	}
 }

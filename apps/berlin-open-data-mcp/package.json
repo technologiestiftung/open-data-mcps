@@ -20,7 +20,9 @@
 		"test:integration": "vitest run --reporter=verbose src/tests/search.integration.test.ts"
 	},
 	"dependencies": {
-		"@modelcontextprotocol/sdk": "1.32.2",
+		"@modelcontextprotocol/express": "2.0.2",
+		"@modelcontextprotocol/node": "2.1.2",
+		"@modelcontextprotocol/server": "2.4.0",
 		"@tmcw/togeojson": "7.1.4",
 		"@xmldom/xmldom": "0.9.12",
 		"axios": "1.21.1",
@@ -32,6 +34,8 @@
 		"zod": "4.6.7"
 	},
 	"devDependencies": {
+		"@ai-sdk/mcp": "2.0.91",
+		"@modelcontextprotocol/client": "2.4.0",
 		"@types/express": "5.0.6",
 		"@types/geojson": "7946.0.16",
 		"@types/node": "26.6.11",

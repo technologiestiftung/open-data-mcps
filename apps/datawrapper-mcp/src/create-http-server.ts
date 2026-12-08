@@ -1,77 +1,74 @@
-// ABOUTME: Creates the Datawrapper MCP server for Streamable HTTP.
-// ABOUTME: Registers the MCP and health routes without opening a listening socket.
+// ABOUTME: Serves modern-only MCP over stateless HTTP with public browser access.
+// ABOUTME: Handles preflight, validates origins and hosts, and exposes health checks.
 
 import express from "express";
 import { createServer } from "node:http";
-import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import { hostHeaderValidation } from "@modelcontextprotocol/express";
+import { toNodeHandler } from "@modelcontextprotocol/node";
+import {
+	createMcpHandler,
+	localhostAllowedHostnames,
+	type McpServer,
+} from "@modelcontextprotocol/server";
 
 export function createHttpServer({
 	createMcpServer,
+	allowedHosts = [],
 }: {
-	createMcpServer: () => {
-		connect(transport: StreamableHTTPServerTransport): Promise<void>;
-	};
+	createMcpServer: () => McpServer;
+	allowedHosts?: string[];
 }) {
+	const handler = createMcpHandler(createMcpServer, {
+		legacy: "reject",
+	});
+	const nodeHandler = toNodeHandler(handler);
 	const app = express();
+
+	app.use("/mcp", (req, res, next) => {
+		const origin = req.headers.origin;
+		if (origin !== undefined) {
+			const parsed = URL.canParse(origin) ? new URL(origin) : undefined;
+			if (
+				!parsed ||
+				!["http:", "https:"].includes(parsed.protocol) ||
+				parsed.origin !== origin
+			) {
+				res.status(403).json({ error: "Invalid Origin" });
+				return;
+			}
+		}
+
+		// Public data and explicit per-call API keys do not use browser credentials.
+		res.setHeader("Access-Control-Allow-Origin", "*");
+		res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+		res.setHeader(
+			"Access-Control-Allow-Headers",
+			"Content-Type, MCP-Protocol-Version, Mcp-Method, Mcp-Name",
+		);
+		res.setHeader(
+			"Access-Control-Expose-Headers",
+			"MCP-Protocol-Version, Allow",
+		);
+		next();
+	});
+	app.use(
+		"/mcp",
+		hostHeaderValidation([...localhostAllowedHostnames(), ...allowedHosts]),
+	);
+	app.options("/mcp", (_req, res) => {
+		res.status(204).end();
+	});
 	app.use(express.json());
 
 	// Health check endpoint
-	app.get("/health", (req, res) => {
+	app.get("/health", (_req, res) => {
 		res.json({ status: "ok", service: "datawrapper-mcp" });
 	});
 
 	// MCP endpoint
 	app.all("/mcp", async (req, res) => {
-		console.log(`Received ${req.method} request to /mcp`);
-
-		if (req.method === "GET") {
-			res.setHeader("Allow", "POST");
-			res.status(405).json({
-				jsonrpc: "2.0",
-				error: {
-					code: -32_000,
-					message:
-						"Method Not Allowed: SSE streams not supported. Use POST HTTP transport.",
-				},
-				id: null,
-			});
-			return;
-		}
-
 		try {
-			if (req.method !== "POST") {
-				res.setHeader("Allow", "POST");
-
-				res.status(405).json({
-					jsonrpc: "2.0",
-					error: {
-						code: -32_000,
-						message: "Method Not Allowed: use POST HTTP transport.",
-					},
-					id: null,
-				});
-				return;
-			}
-
-			const newTransport = new StreamableHTTPServerTransport({
-				sessionIdGenerator: undefined,
-				enableJsonResponse: true,
-			});
-
-			let cleanupStarted = false;
-			const cleanUpHandler = () => {
-				if (cleanupStarted) return;
-				cleanupStarted = true;
-				void newTransport.close().catch((error: unknown) => {
-					console.error("Error closing MCP transport:", error);
-				});
-			};
-			res.once("finish", cleanUpHandler);
-			res.once("close", cleanUpHandler);
-
-			const mcpServer = createMcpServer();
-			await mcpServer.connect(newTransport);
-			await newTransport.handleRequest(req, res, req.body);
+			await nodeHandler(req, res, req.body);
 		} catch (error) {
 			console.error("Error handling MCP request:", error);
 			if (!res.headersSent) {
@@ -86,5 +83,7 @@ export function createHttpServer({
 		}
 	});
 
-	return createServer(app);
+	const server = createServer(app);
+	server.once("close", () => void handler.close());
+	return server;
 }

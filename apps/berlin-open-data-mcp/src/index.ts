@@ -3,9 +3,8 @@
 // ABOUTME: Handles tool registration and request routing for dataset discovery and data fetching
 
 import { createRequire } from "node:module";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
+import { McpServer, type CallToolResult } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { BerlinOpenDataAPI } from "./berlin-api.ts";
 import { QueryProcessor } from "./query-processor.ts";
@@ -34,7 +33,7 @@ const { version } = createRequire(import.meta.url)("../package.json");
 export interface BerlinOpenDataMCPServerOptions {}
 
 export class BerlinOpenDataMCPServer {
-	private server: McpServer;
+	readonly server: McpServer;
 	private api: BerlinOpenDataAPI;
 	private queryProcessor: QueryProcessor;
 	private dataFetcher: DataFetcher;
@@ -196,7 +195,7 @@ export class BerlinOpenDataMCPServer {
 			{
 				description:
 					"Help discover relevant Berlin open datasets based on user needs",
-				argsSchema: {
+				argsSchema: z.object({
 					topic: z
 						.string()
 						.describe("The topic or domain you are interested in"),
@@ -204,7 +203,7 @@ export class BerlinOpenDataMCPServer {
 						.string()
 						.optional()
 						.describe("What you plan to do with the data"),
-				},
+				}),
 			},
 			async ({ topic, use_case }) => {
 				const promptText =
@@ -1451,14 +1450,10 @@ ${JSON.stringify(sample.sampleRows, null, 2)}
 		}
 	}
 
-	async connect(transport: any) {
-		await this.server.connect(transport);
-	}
-
-	async run() {
-		const transport = new StdioServerTransport();
-		await this.server.connect(transport);
+	run() {
+		const handle = serveStdio(() => this.server, { legacy: "reject" });
 		console.error("Berlin Open Data MCP Server running on stdio");
+		return handle;
 	}
 }
 
