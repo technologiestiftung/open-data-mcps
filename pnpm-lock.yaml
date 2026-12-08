@@ -314,9 +314,6 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
     devDependencies:
-      "@ai-sdk/mcp":
-        specifier: 2.0.91
-        version: 2.0.91(zod@4.6.7)
       "@modelcontextprotocol/client":
         specifier: 2.4.0
         version: 2.4.0
@@ -351,9 +348,6 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
     devDependencies:
-      "@ai-sdk/mcp":
-        specifier: 2.0.91
-        version: 2.0.91(zod@4.6.7)
       "@modelcontextprotocol/client":
         specifier: 2.4.0
         version: 2.4.0

@@ -8,6 +8,10 @@
 		".": {
 			"types": "./dist/http-server.d.ts",
 			"default": "./dist/http-server.js"
+		},
+		"./testing": {
+			"types": "./dist/tests/application.d.ts",
+			"default": "./dist/tests/application.js"
 		}
 	},
 	"scripts": {

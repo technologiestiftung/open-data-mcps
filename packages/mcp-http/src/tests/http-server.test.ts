@@ -110,7 +110,7 @@ test("tools/list works on a fresh request without initialization", async () => {
 	});
 });
 
-test("BärGPT's client discovers tools and receives successful and error results", async () => {
+test("the AI SDK client discovers tools and receives successful and error results", async () => {
 	const client = await createMCPClient({
 		transport: { type: "http", url: new URL("/mcp", origin).href },
 	});

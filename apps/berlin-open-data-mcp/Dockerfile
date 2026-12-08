@@ -23,13 +23,13 @@ RUN --mount=type=cache,id=open-data-pnpm,target=/pnpm/store,sharing=locked \
 FROM dependencies AS build
 COPY packages/mcp-http/tsconfig.json ./packages/mcp-http/
 COPY packages/mcp-http/src ./packages/mcp-http/src
-RUN pnpm --filter @technologiestiftung/mcp-http run build && rm -rf packages/mcp-http/dist/tests
+RUN pnpm --filter @technologiestiftung/mcp-http run build
 ENV PUPPETEER_CACHE_DIR=/opt/puppeteer
 WORKDIR /app/apps/berlin-open-data-mcp
 RUN pnpm exec puppeteer browsers install chrome
 COPY apps/berlin-open-data-mcp/tsconfig.json ./
 COPY apps/berlin-open-data-mcp/src ./src
-RUN pnpm run build
+RUN pnpm run build && rm -rf dist/tests /app/packages/mcp-http/dist/tests
 
 FROM tooling AS production-dependencies
 RUN --mount=type=cache,id=open-data-pnpm,target=/pnpm/store,sharing=locked \
