@@ -213,7 +213,7 @@ The MCP servers are deployed independently and can be used in multiple ways:
 
 Both servers support MCP `2026-07-28` only. Clients must use per-request metadata and, over HTTP, the matching `MCP-Protocol-Version`, `Mcp-Method`, and tool-call `Mcp-Name` headers. The endpoints support `server/discover` and direct `tools/list` requests without an initialization handshake or session ID. Initialization-based clients using `2025-11-25` or earlier are rejected with an unsupported-version error.
 
-The shared transport tests and application HTTP smoke tests use the real `@ai-sdk/mcp@2.0.91` client identified in BärGPT. Berlin stdio is tested with `@modelcontextprotocol/client@2.4.0`. These local checks do not certify other client versions or deployed BärGPT environments. The chat-client setup examples below require a client or bridge supporting this protocol.
+HTTP interoperability is tested with `@ai-sdk/mcp@2.0.91`; Berlin stdio is tested with `@modelcontextprotocol/client@2.4.0`. These checks cover the tested client libraries and versions, not every client or deployment. The chat-client setup examples below require a client or bridge supporting this protocol.
 
 For example, with the tested `@ai-sdk/mcp` version installed in a client project:
 
@@ -349,10 +349,6 @@ Connect from [Claude.ai](https://claude.ai/) using Custom Connectors:
 4. Click **Add** to save
 5. Open a new chat, click **+**, select **Connectors**, and enable the connectors you want to use
 6. When Claude asks to use a tool, click **Allow** (or **Always allow**)
-
-### 🐻 BärGPT
-
-The Open Data MCP and the Datawrapper MCP are fully integrated into BärGPT and can be added by select it from the list of available connectors.
 
 ### VS Code
 

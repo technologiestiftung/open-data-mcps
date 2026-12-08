@@ -59,7 +59,7 @@ The HTTP server exposes:
 
 Only MCP `2026-07-28` is supported. Requests carry per-request metadata and matching HTTP headers, without initialization or session IDs. Initialization-based clients using `2025-11-25` or earlier are rejected. GET, DELETE, and PUT on `/mcp` return 405. Browsers may call from any HTTP or HTTPS origin without cross-origin cookies; API keys remain explicit `api_key` arguments.
 
-Local application tests cover the real BärGPT client package `@ai-sdk/mcp@2.0.91`; deployed team acceptance is separate. See the workspace's [protocol and client compatibility](../../README.md#protocol-and-client-compatibility) reference for the wire contract and verification scope.
+HTTP interoperability is tested with `@ai-sdk/mcp@2.0.91`. These checks cover the tested library version, not every client or deployment. See the workspace's [protocol and client compatibility](../../README.md#protocol-and-client-compatibility) reference for the wire contract and verification scope.
 
 **Environment variables for HTTP mode:**
 
