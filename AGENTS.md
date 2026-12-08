@@ -81,7 +81,7 @@ Use Conventional Commits. After blocking CI checks on `main`, semantic-release d
 
 Release configuration lives in `release.config.mjs` and `scripts/release*.mjs`. Releases synchronize the root and both app package versions, create a `vX.Y.Z` tag, and publish GitHub release notes, not npm packages. `pnpm run release` requires GitHub Actions context; use `test:release` for local verification instead.
 
-PRs build images without publishing them. Verified main/tag pushes publish both images to GHCR; main updates `main`/`latest` aliases. Docker builds use the repository root as context, both runtime images listen on port 8080, and Berlin's Chrome image targets Linux AMD64. See the root README for build commands and publishing/retry details.
+PRs build images without publishing them. Verified main/staging/tag pushes publish both images to GHCR; main updates `main`/`latest` aliases, and staging updates `staging`. Docker builds use the repository root as context, both runtime images listen on port 8080, and Berlin's Chrome image targets Linux AMD64. See the root README for build commands and publishing/retry details.
 
 ## Private agent workflow state
 
