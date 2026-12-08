@@ -8,6 +8,10 @@
 !pnpm-workspace.yaml
 !.husky/install.mjs
 
+!packages/mcp-http/package.json
+!packages/mcp-http/tsconfig.json
+!packages/mcp-http/src/**
+
 !apps/berlin-open-data-mcp/package.json
 !apps/berlin-open-data-mcp/tsconfig.json
 !apps/berlin-open-data-mcp/src/**

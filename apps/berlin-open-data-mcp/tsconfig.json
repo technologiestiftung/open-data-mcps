@@ -4,6 +4,7 @@
 		"module": "NodeNext",
 		"lib": ["ESNext"],
 		"moduleResolution": "NodeNext",
+		"types": ["node"],
 		"outDir": "./dist",
 		"rootDir": "./src",
 		"strict": true,

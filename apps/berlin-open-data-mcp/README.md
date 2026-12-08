@@ -253,10 +253,13 @@ Both HTTP and stdio require MCP `2026-07-28`; initialization-based clients using
 
 ## Development
 
+Build from the repository root so the shared HTTP package is compiled before the application:
+
 ```bash
-mise exec -- pnpm run dev  # Run TypeScript directly with Node.js
-mise exec -- pnpm run build  # Production build
+mise exec -- pnpm run build:bod-mcp
 ```
+
+Then use `mise exec -- pnpm run dev` or `mise exec -- pnpm run dev:http` from the app directory. Rebuild from the root after editing `packages/mcp-http`.
 
 ## Maintenance
 

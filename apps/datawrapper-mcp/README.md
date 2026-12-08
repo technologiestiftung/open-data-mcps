@@ -373,6 +373,8 @@ The tool looks the chart up first, so the response names the deleted chart, and 
 
 ## Testing
 
+Build with `mise exec -- pnpm run build:datawrapper` from the repository root before running app tests. This compiles the shared HTTP package as well. Protocol and browser-access tests live in `packages/mcp-http`; this app keeps a real-client HTTP smoke test for its own tools.
+
 ```bash
 # Run unit tests from apps/datawrapper-mcp
 mise exec -- pnpm test
@@ -387,7 +389,7 @@ mise exec -- pnpm run build && mise exec -- node dist/tests/test-chart-types.js
 apps/datawrapper-mcp/
 ├── src/
 │   ├── index.ts              # MCP server and tool handlers
-│   ├── http-server.ts        # HTTP server for remote access
+│   ├── http-server.ts        # Application wiring for the shared HTTP server
 │   ├── datawrapper-client.ts # Datawrapper API wrapper
 │   ├── chart-builder.ts      # Smart defaults engine & validation
 │   ├── style-options.ts      # Maps colors/number formats to per-chart-type Datawrapper settings

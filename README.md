@@ -30,6 +30,10 @@ MCP server for creating data visualizations using the Datawrapper API. Enables a
 
 See [apps/datawrapper-mcp/README.md](apps/datawrapper-mcp/README.md) for setup and API token configuration.
 
+### `/packages/mcp-http`
+
+Private workspace package shared by both applications. It owns HTTP startup, MCP transport handling, browser preflight/CORS, Host validation, and health responses. The transport contract is tested once here; each application retains a real-client smoke test for its own tools and identity.
+
 ## Local development
 
 Install [mise](https://mise.jdx.dev/getting-started.html), then run from the repository root:
@@ -48,6 +52,8 @@ including commands run from their subdirectories. Applications read variables
 from the environment; they do not load `.env` files. With mise activated in your
 shell, you can run `pnpm` directly instead of prefixing commands with `mise exec --`.
 Production deployments must supply environment variables through their runtime.
+
+Build before running application tests or source HTTP entrypoints: the apps import the shared package's compiled output. Root builds compile it before the applications. For an application-specific build including its shared dependency, use `pnpm run build:bod-mcp` or `pnpm run build:datawrapper` from the repository root. Rebuild after editing the shared HTTP source.
 
 Local dependency installs configure a Husky pre-commit hook. Before each commit,
 lint-staged formats supported staged files with Prettier and checks staged
@@ -207,7 +213,7 @@ The MCP servers are deployed independently and can be used in multiple ways:
 
 Both servers support MCP `2026-07-28` only. Clients must use per-request metadata and, over HTTP, the matching `MCP-Protocol-Version`, `Mcp-Method`, and tool-call `Mcp-Name` headers. The endpoints support `server/discover` and direct `tools/list` requests without an initialization handshake or session ID. Initialization-based clients using `2025-11-25` or earlier are rejected with an unsupported-version error.
 
-The application HTTP tests use the real `@ai-sdk/mcp@2.0.91` client identified in BärGPT. Berlin stdio is tested with `@modelcontextprotocol/client@2.4.0`. These local checks do not certify other client versions or deployed BärGPT environments. The chat-client setup examples below require a client or bridge supporting this protocol.
+The shared transport tests and application HTTP smoke tests use the real `@ai-sdk/mcp@2.0.91` client identified in BärGPT. Berlin stdio is tested with `@modelcontextprotocol/client@2.4.0`. These local checks do not certify other client versions or deployed BärGPT environments. The chat-client setup examples below require a client or bridge supporting this protocol.
 
 For example, with the tested `@ai-sdk/mcp` version installed in a client project:
 

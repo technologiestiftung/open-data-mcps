@@ -12,9 +12,11 @@ import {
 } from "@modelcontextprotocol/server";
 
 export function createHttpServer({
+	serviceName,
 	createMcpServer,
 	allowedHosts = [],
 }: {
+	serviceName: string;
 	createMcpServer: () => McpServer;
 	allowedHosts?: string[];
 }) {
@@ -62,7 +64,7 @@ export function createHttpServer({
 
 	// Health check endpoint
 	app.get("/health", (_req, res) => {
-		res.json({ status: "ok", service: "berlin-open-data-mcp" });
+		res.json({ status: "ok", service: serviceName });
 	});
 
 	// MCP endpoint
@@ -85,5 +87,28 @@ export function createHttpServer({
 
 	const server = createServer(app);
 	server.once("close", () => void handler.close());
+	return server;
+}
+
+export function startHttpServer({
+	serviceName,
+	createMcpServer,
+}: {
+	serviceName: string;
+	createMcpServer: () => McpServer;
+}) {
+	const port = process.env.PORT || 3000;
+	const server = createHttpServer({
+		serviceName,
+		createMcpServer,
+		allowedHosts: process.env.MCP_ALLOWED_HOSTS?.split(",")
+			.map((host) => host.trim())
+			.filter(Boolean),
+	});
+	server.listen(port, () => {
+		console.info(`${serviceName} HTTP server running on port ${port}`);
+		console.info(`MCP endpoint: http://localhost:${port}/mcp`);
+		console.info(`Health check: http://localhost:${port}/health`);
+	});
 	return server;
 }
