@@ -30,9 +30,9 @@ import {
 
 const { version } = createRequire(import.meta.url)("../package.json");
 
-export interface BerlinOpenDataMCPServerOptions {}
+export interface BerlinOpenDataApplicationOptions {}
 
-export class BerlinOpenDataMCPServer {
+export class BerlinOpenDataApplication {
 	readonly server: McpServer;
 	private api: BerlinOpenDataAPI;
 	private queryProcessor: QueryProcessor;
@@ -42,7 +42,7 @@ export class BerlinOpenDataMCPServer {
 	private lorLookup: LORLookupService;
 	private wfsClient: WFSClient;
 
-	constructor(options: BerlinOpenDataMCPServerOptions = {}) {
+	constructor(options: BerlinOpenDataApplicationOptions = {}) {
 		this.server = new McpServer(
 			{
 				name: "berlin-opendata-mcp-server",
@@ -1458,9 +1458,9 @@ ${JSON.stringify(sample.sampleRows, null, 2)}
 }
 
 if (import.meta.main) {
-	const server = new BerlinOpenDataMCPServer();
+	const application = new BerlinOpenDataApplication();
 	try {
-		await server.run();
+		await application.run();
 	} catch (error) {
 		console.error(error);
 	}

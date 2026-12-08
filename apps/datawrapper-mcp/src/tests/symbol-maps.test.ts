@@ -7,7 +7,7 @@ import {
 	StreamableHTTPClientTransport,
 } from "@modelcontextprotocol/client";
 import { createMcpHandler } from "@modelcontextprotocol/server";
-import { DatawrapperMCPServer } from "../index.ts";
+import { DatawrapperApplication } from "../index.ts";
 import { DatawrapperClient } from "../datawrapper-client.ts";
 import { ChartBuilder } from "../chart-builder.ts";
 import { buildSymbolColumnSettings, parseDelimited } from "../style-options.ts";
@@ -223,9 +223,15 @@ describe("symbol map tools", () => {
 		vi.spyOn(DatawrapperClient.prototype, "exportPng").mockResolvedValue(
 			Buffer.from("89504e47", "hex"),
 		);
-		handler = createMcpHandler(() => new DatawrapperMCPServer().server, {
-			legacy: "reject",
-		});
+		handler = createMcpHandler(
+			() => {
+				const application = new DatawrapperApplication();
+				return application.server;
+			},
+			{
+				legacy: "reject",
+			},
+		);
 		const transport = new StreamableHTTPClientTransport(
 			new URL("http://test.local/mcp"),
 			{

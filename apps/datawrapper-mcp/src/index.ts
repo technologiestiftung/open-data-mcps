@@ -333,7 +333,7 @@ Found columns: ${Object.keys(detection.totalRows > 0 ? {} : {}).join(", ") || "n
 	return response;
 }
 
-export class DatawrapperMCPServer {
+export class DatawrapperApplication {
 	readonly server: McpServer;
 	private chartBuilder: ChartBuilder;
 	private basemapMatcher: BasemapMatcher;

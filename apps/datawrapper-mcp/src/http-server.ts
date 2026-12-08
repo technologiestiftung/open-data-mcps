@@ -3,13 +3,13 @@
 // ABOUTME: Supplies the application tools to the shared HTTP listener.
 
 import { startHttpServer } from "@technologiestiftung/mcp-http";
-import { DatawrapperMCPServer } from "./index.ts";
+import { DatawrapperApplication } from "./index.ts";
 
 try {
 	startHttpServer({
 		serviceName: "datawrapper-mcp",
 		createMcpServer: () => {
-			const application = new DatawrapperMCPServer();
+			const application = new DatawrapperApplication();
 			return application.server;
 		},
 	});

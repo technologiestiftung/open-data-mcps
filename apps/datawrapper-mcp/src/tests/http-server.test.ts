@@ -5,14 +5,14 @@ import { once } from "node:events";
 import { createMCPClient } from "@ai-sdk/mcp";
 import { createHttpServer } from "@technologiestiftung/mcp-http";
 import { expect, test, vi } from "vitest";
-import { DatawrapperMCPServer } from "../index.ts";
+import { DatawrapperApplication } from "../index.ts";
 
 test("the shared HTTP server exposes Datawrapper tools and per-call key validation", async () => {
 	const diagnostics = vi.spyOn(console, "error").mockImplementation(() => {});
 	const server = createHttpServer({
 		serviceName: "datawrapper-mcp",
 		createMcpServer: () => {
-			const application = new DatawrapperMCPServer();
+			const application = new DatawrapperApplication();
 			return application.server;
 		},
 	});

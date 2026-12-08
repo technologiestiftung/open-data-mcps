@@ -5,14 +5,14 @@ import { once } from "node:events";
 import { createMCPClient } from "@ai-sdk/mcp";
 import { createHttpServer } from "@technologiestiftung/mcp-http";
 import { expect, test, vi } from "vitest";
-import { BerlinOpenDataMCPServer } from "../index.ts";
+import { BerlinOpenDataApplication } from "../index.ts";
 
 test("the shared HTTP server exposes Berlin tools and discovery prompts", async () => {
 	const diagnostics = vi.spyOn(console, "error").mockImplementation(() => {});
 	const server = createHttpServer({
 		serviceName: "berlin-open-data-mcp",
 		createMcpServer: () => {
-			const application = new BerlinOpenDataMCPServer();
+			const application = new BerlinOpenDataApplication();
 			return application.server;
 		},
 	});

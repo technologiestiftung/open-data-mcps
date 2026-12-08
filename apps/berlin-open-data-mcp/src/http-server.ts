@@ -3,13 +3,13 @@
 // ABOUTME: Supplies the application tools to the shared HTTP listener.
 
 import { startHttpServer } from "@technologiestiftung/mcp-http";
-import { BerlinOpenDataMCPServer } from "./index.ts";
+import { BerlinOpenDataApplication } from "./index.ts";
 
 try {
 	startHttpServer({
 		serviceName: "berlin-open-data-mcp",
 		createMcpServer: () => {
-			const application = new BerlinOpenDataMCPServer();
+			const application = new BerlinOpenDataApplication();
 			return application.server;
 		},
 	});
