@@ -12,6 +12,7 @@
 	"scripts": {
 		"prepare": "node .husky/install.mjs",
 		"build": "pnpm -r run build",
+		"typecheck": "pnpm -r run typecheck",
 		"build:bod-mcp": "pnpm --filter berlin-opendata-mcp-server... run build",
 		"build:datawrapper": "pnpm --filter datawrapper-mcp... run build",
 		"test": "pnpm -r run test",

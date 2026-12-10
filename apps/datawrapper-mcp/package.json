@@ -7,8 +7,9 @@
 		"doc": "docs"
 	},
 	"scripts": {
-		"build": "tsc",
-		"watch": "tsc --watch",
+		"build": "tsc -p tsconfig.build.json",
+		"typecheck": "tsc --noEmit",
+		"watch": "tsc -p tsconfig.build.json --watch",
 		"test": "vitest run",
 		"test:watch": "vitest",
 		"test:map": "pnpm run build && node dist/tests/test-map-creation.js",

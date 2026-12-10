@@ -6,7 +6,7 @@
 		"moduleResolution": "NodeNext",
 		"types": ["node"],
 		"outDir": "./dist",
-		"rootDir": "./src",
+		"noEmit": true,
 		"strict": true,
 		"rewriteRelativeImportExtensions": true,
 		"verbatimModuleSyntax": true,
@@ -19,5 +19,5 @@
 		"sourceMap": true
 	},
 	"include": ["src/**/*"],
-	"exclude": ["node_modules", "dist", "src/**/*.test.ts"]
+	"exclude": ["node_modules", "dist"]
 }

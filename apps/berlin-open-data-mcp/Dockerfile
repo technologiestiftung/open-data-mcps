@@ -21,15 +21,15 @@ RUN --mount=type=cache,id=open-data-pnpm,target=/pnpm/store,sharing=locked \
     PUPPETEER_SKIP_DOWNLOAD=true pnpm install --store-dir /pnpm/store --frozen-lockfile
 
 FROM dependencies AS build
-COPY packages/mcp-http/tsconfig.json ./packages/mcp-http/
+COPY packages/mcp-http/tsconfig.json packages/mcp-http/tsconfig.build.json ./packages/mcp-http/
 COPY packages/mcp-http/src ./packages/mcp-http/src
 RUN pnpm --filter @technologiestiftung/mcp-http run build
 ENV PUPPETEER_CACHE_DIR=/opt/puppeteer
 WORKDIR /app/apps/berlin-open-data-mcp
 RUN pnpm exec puppeteer browsers install chrome
-COPY apps/berlin-open-data-mcp/tsconfig.json ./
+COPY apps/berlin-open-data-mcp/tsconfig.json apps/berlin-open-data-mcp/tsconfig.build.json ./
 COPY apps/berlin-open-data-mcp/src ./src
-RUN pnpm run build && rm -rf dist/tests /app/packages/mcp-http/dist/tests
+RUN pnpm run build
 
 FROM tooling AS production-dependencies
 RUN --mount=type=cache,id=open-data-pnpm,target=/pnpm/store,sharing=locked \

@@ -44,6 +44,7 @@ mise install
 cp .env.example .env
 mise exec -- pnpm install --frozen-lockfile
 mise exec -- pnpm run build
+mise exec -- pnpm run typecheck
 mise exec -- pnpm test
 ```
 
@@ -53,7 +54,9 @@ from the environment; they do not load `.env` files. With mise activated in your
 shell, you can run `pnpm` directly instead of prefixing commands with `mise exec --`.
 Production deployments must supply environment variables through their runtime.
 
-Build before running application tests or source HTTP entrypoints: the apps import the shared package's compiled output. Root builds compile it before the applications. For an application-specific build including its shared dependency, use `pnpm run build:bod-mcp` or `pnpm run build:datawrapper` from the repository root. Rebuild after editing the shared HTTP source.
+Build before running source HTTP entrypoints: the apps import the shared package's compiled output. Root builds compile it before the applications. For an application-specific build including its shared dependency, use `pnpm run build:bod-mcp` or `pnpm run build:datawrapper` from the repository root. Rebuild after editing the shared HTTP source.
+
+`pnpm run build` emits runtime code only. `pnpm run typecheck` checks source and tests without emitting files; Vitest loads the shared helper directly from TypeScript source.
 
 Local dependency installs configure a Husky pre-commit hook. Before each commit,
 lint-staged formats supported staged files with Prettier and checks staged
@@ -81,14 +84,7 @@ are supplied per tool call, not as server configuration.
 
 ### Continuous integration
 
-Pull requests, pushes to `main` or `staging`, and Git tags run the application builds, regular
-tests, ESLint, Prettier formatting checks, and both production Docker builds. The `Docker builds`
-check fails if either
-image fails to build. Repository maintainers can require this check for merging;
-the workflow does not configure branch protection.
-The live Berlin API tests run in a separate, non-blocking job because they depend
-on the portal's availability and firewall. No Datawrapper credentials are needed,
-and the tests do not create live charts.
+Pull requests, pushes to `main` or `staging`, and Git tags run the application builds, source/test type-checking, regular tests, ESLint, Prettier formatting checks, and both production Docker builds. The `Docker builds` check fails if either image fails to build. Repository maintainers can require this check for merging; the workflow does not configure branch protection. The live Berlin API tests run in a separate, non-blocking job because they depend on the portal's availability and firewall. No Datawrapper credentials are needed, and the tests do not create live charts.
 
 ESLint runs as a blocking check and uses Unicorn's
 `unopinionated` preset; Babel parses TypeScript syntax without loading another
@@ -98,6 +94,7 @@ Generated output is excluded, while source, tests, and scripts are linted.
 Run the quality checks locally:
 
 ```bash
+mise exec -- pnpm run typecheck
 mise exec -- pnpm run lint
 mise exec -- pnpm run format:check
 ```

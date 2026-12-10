@@ -10,15 +10,18 @@
 
 !packages/mcp-http/package.json
 !packages/mcp-http/tsconfig.json
+!packages/mcp-http/tsconfig.build.json
 !packages/mcp-http/src/**
 
 !apps/berlin-open-data-mcp/package.json
 !apps/berlin-open-data-mcp/tsconfig.json
+!apps/berlin-open-data-mcp/tsconfig.build.json
 !apps/berlin-open-data-mcp/src/**
 !apps/berlin-open-data-mcp/data/**
 
 !apps/datawrapper-mcp/package.json
 !apps/datawrapper-mcp/tsconfig.json
+!apps/datawrapper-mcp/tsconfig.build.json
 !apps/datawrapper-mcp/src/**
 !apps/datawrapper-mcp/data/**
 

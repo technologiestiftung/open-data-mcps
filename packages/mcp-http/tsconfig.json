@@ -5,7 +5,7 @@
 		"moduleResolution": "NodeNext",
 		"types": ["node"],
 		"outDir": "./dist",
-		"rootDir": "./src",
+		"noEmit": true,
 		"strict": true,
 		"rewriteRelativeImportExtensions": true,
 		"verbatimModuleSyntax": true,
