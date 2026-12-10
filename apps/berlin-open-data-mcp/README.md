@@ -125,7 +125,7 @@ The server supports server-side aggregations to enable analysis of large dataset
 
 ### Running the Server
 
-Run these commands from `apps/berlin-open-data-mcp`. Mise loads the repository's root `.env`; production runtimes must supply environment variables directly. Set `PORT` to override the default HTTP port of 3000. Generated deployment URLs and custom domains require no hostname configuration. The application does not restrict destination Host headers, including for local HTTP runs.
+Run these commands from `apps/berlin-open-data-mcp`. Mise loads the repository's root `.env`; production runtimes must supply environment variables directly. Set `PORT` to override the default HTTP port of 3000.
 
 **Stdio mode** (for a client supporting MCP `2026-07-28`):
 
@@ -144,7 +144,7 @@ The HTTP server exposes:
 - `/mcp` - Stateless Streamable HTTP POST endpoint; OPTIONS handles browser preflight
 - `/health` - Health check endpoint
 
-Requests use MCP `2026-07-28` metadata and matching HTTP headers, without initialization or session IDs. GET, DELETE, and PUT on `/mcp` return 405. Browsers may call from any HTTP or HTTPS origin without cross-origin cookies; no caller-Origin allowlist is required. See the workspace's [protocol and client compatibility](../../README.md#protocol-and-client-compatibility) reference for headers, security settings, and verified client versions.
+Requests use MCP `2026-07-28` metadata and matching HTTP headers, without initialization or session IDs. GET, DELETE, and PUT on `/mcp` return 405. Browsers may call from any HTTP or HTTPS origin without cross-origin cookies. See the workspace's [protocol and client compatibility](../../README.md#protocol-and-client-compatibility) reference for request headers and browser access.
 
 **Deployed instance**:
 

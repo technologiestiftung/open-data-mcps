@@ -56,7 +56,7 @@ Production deployments must supply environment variables through their runtime.
 
 Build before running source HTTP entrypoints: the apps import the shared package's compiled output. Root builds compile it before the applications. For an application-specific build including its shared dependency, use `pnpm run build:bod-mcp` or `pnpm run build:datawrapper` from the repository root. Rebuild after editing the shared HTTP source.
 
-`pnpm run build` emits runtime code only. `pnpm run typecheck` checks source and tests without emitting files; Vitest loads the shared helper directly from TypeScript source.
+Use `pnpm run build` for production builds and `pnpm run typecheck` to check source and tests.
 
 Local dependency installs configure a Husky pre-commit hook. Before each commit,
 lint-staged formats supported staged files with Prettier and checks staged
@@ -210,9 +210,7 @@ The MCP servers are deployed independently and can be used in multiple ways:
 
 Both servers support MCP `2026-07-28` only. Clients must use per-request metadata and, over HTTP, the matching `MCP-Protocol-Version`, `Mcp-Method`, and tool-call `Mcp-Name` headers. The endpoints support `server/discover` and direct `tools/list` requests without an initialization handshake or session ID. Initialization-based clients using `2025-11-25` or earlier are rejected with an unsupported-version error.
 
-HTTP interoperability is tested with `@ai-sdk/mcp@2.0.91`; Berlin stdio is tested with `@modelcontextprotocol/client@2.4.0`. These checks cover the tested client libraries and versions, not every client or deployment. The chat-client setup examples below require a client or bridge supporting this protocol.
-
-For example, with the tested `@ai-sdk/mcp` version installed in a client project:
+Use a client or bridge that supports this protocol. For example, with `@ai-sdk/mcp` installed in your client project:
 
 ```javascript
 import { createMCPClient } from "@ai-sdk/mcp";
@@ -228,11 +226,7 @@ try {
 }
 ```
 
-Browser callers may connect from any HTTP or HTTPS website. `OPTIONS /mcp` returns a CORS preflight response allowing MCP POST headers; POST responses, including protocol errors, allow cross-origin reads. Cross-origin cookies and credentialed fetches are not supported. Datawrapper API keys remain explicit `api_key` tool arguments. Malformed and opaque (`null`) origins are rejected. GET, DELETE, and PUT on `/mcp` return 405; there is no standalone GET SSE endpoint.
-
-HTTP endpoints accept any destination hostname, so generated deployment URLs and custom domains require no hostname configuration. The application does not filter Host headers or provide Host-based DNS-rebinding protection, including when running locally. Use deployment or network access controls if the service must not be public.
-
-Team acceptance uses separately deployed staging endpoints, preferably pinned to immutable image SHA tags. Publishing a staging image is not proof of client compatibility.
+Browser callers may connect from any HTTP or HTTPS website. `OPTIONS /mcp` returns a CORS preflight response allowing MCP POST headers; POST responses, including protocol errors, allow cross-origin reads. Cross-origin cookies and credentialed fetches are not supported. Datawrapper API keys remain explicit `api_key` tool arguments. Malformed and opaque (`null`) origins are rejected. GET, DELETE, and PUT on `/mcp` return 405.
 
 ## Getting started — Set up
 
