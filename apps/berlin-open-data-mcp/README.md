@@ -226,7 +226,7 @@ Connects to Berlin's open data portal at `daten.berlin.de` using the CKAN API:
 
 ## MCP Client Compatibility
 
-Both HTTP and stdio require MCP `2026-07-28`; initialization-based clients using `2025-11-25` or earlier are rejected. HTTP interoperability is tested with `@ai-sdk/mcp@2.0.91`, and stdio with `@modelcontextprotocol/client@2.4.0`. These checks cover the tested library versions, not every client or deployment. The client-specific observations below describe query behavior and do not certify the protocol support of current client releases.
+Both HTTP and stdio require MCP `2026-07-28`; initialization-based clients using `2025-11-25` or earlier are rejected.
 
 ### Claude.ai
 
