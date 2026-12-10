@@ -6,7 +6,7 @@ import unicorn from "eslint-plugin-unicorn";
 import globals from "globals";
 
 export default defineConfig([
-	globalIgnores(["**/dist/**", "**/node_modules/**"]),
+	globalIgnores(["**/dist/**", "**/node_modules/", "**/docs/deploy/**"]),
 	{
 		files: ["**/*.{js,cjs,mjs,ts}"],
 		extends: [unicorn.configs.unopinionated],

@@ -1,0 +1,18 @@
+{
+	"organizationId": "",
+	"projectId": "",
+	"region": "fr-par",
+	"namespaceId": "",
+	"namespaceName": "",
+	"containerName": "",
+	"image": "ghcr.io/technologiestiftung/<CONTAINER_NAME>:latest",
+	"privacy": "public",
+	"mvCpuLimit": 1000,
+	"memoryLimitBytes": 2048000000,
+	"port": 8080,
+	"minScale": 0,
+	"maxScale": 2,
+	"concurrentRequests": 1,
+	"timeoutSeconds": 120,
+	"healthPath": "/health"
+}
