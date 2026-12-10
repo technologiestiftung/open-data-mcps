@@ -83,6 +83,10 @@ Release configuration lives in `release.config.mjs` and `scripts/release*.mjs`. 
 
 PRs build images without publishing them. Verified main/staging/tag pushes publish both images to GHCR; main updates `main`/`latest` aliases, and staging updates `staging`. Docker builds use the repository root as context, both runtime images listen on port 8080, and Berlin's Chrome image targets Linux AMD64. See the root README for build commands and publishing/retry details.
 
+## Documentation
+
+Don't write documentation on your own! README.md should be written by humans.
+
 ## Private agent workflow state
 
 Store handoffs, journals, plans, memory, and other agent workflow state under the repository-root `.agents/` directory. This state is private/local and must not be committed or included in client-facing deliverables. Root `.gitignore` ignores `/.agents/`; do not force-add its contents. Keep human-facing documentation separate from agent workflow state.

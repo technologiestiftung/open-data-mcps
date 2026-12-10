@@ -125,6 +125,24 @@ such as `chore:` and `docs:` do not trigger a release on their own.
 
 The release commit synchronizes the root and both app `package.json` versions and is tagged `vX.Y.Z`; release notes are published on GitHub. Nothing is published to npm. Each MCP server advertises its app's package version in protocol discovery and response metadata, in both source and compiled execution. The workflow uses `GITHUB_TOKEN` with `contents: write` only for the release job; issue comments and labels are disabled. The token must be allowed to push the version commit to `main`. No branch-protection bypass is configured.
 
+
+After a successful release, a separate backmerge job merges the released `main`
+commit into the current `staging` branch, preserving staging-only commits.
+It follows the [backmerge POC](https://github.com/ff6347/semantic-release-backmerge-poc)
+without overriding package-version conflicts. Conflicts abort the merge and open
+one `main` → `staging` PR for manual resolution, requesting review from `ff6347`.
+Merge that PR with a merge commit, not squash or rebase. Rejected pushes and
+PR-creation failures fail the backmerge job without blocking production image
+publication or rolling back the release.
+
+Backmerging uses `GITHUB_TOKEN` with `contents: write` and `pull-requests: write`.
+Repository settings must allow GitHub Actions to create pull requests, and branch
+rules must permit the bot to push to `staging`; no bypass is configured. Direct
+pushes with this token do not trigger staging CI or rebuild staging images.
+According to [GitHub's token documentation](https://docs.github.com/en/actions/concepts/security/github_token#when-github_token-triggers-workflow-runs),
+workflow-created PR checks require approval. Unattended downstream workflows
+require a GitHub App token or an appropriately scoped personal access token.
+
 The release job passes its tag and commit directly to image publishing in the
 same workflow. This does not depend on bot-created tags triggering another run.
 Images are built from the release commit and receive its full SHA tag and OCI
