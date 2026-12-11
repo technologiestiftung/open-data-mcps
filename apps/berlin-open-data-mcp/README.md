@@ -18,7 +18,7 @@ A Model Context Protocol (MCP) server for natural language discovery of Berlin's
 - 🌐 **Browser Automation**: Optional Puppeteer support for JavaScript-rendered downloads (182 datasets, 6.9% of portal)
 - 🎯 **Smart Sampling**: Automatic data sampling with statistics to prevent context overflow
 - 🔗 **Direct API Integration**: Connects to Berlin's official CKAN-based data portal
-- 🤖 **Standalone Operation**: Works with any MCP client (Claude.ai, Le Chat, Claude Desktop) without additional infrastructure
+- 🤖 **Standalone Operation**: Runs independently with clients supporting MCP `2026-07-28`
 
 ## Installation
 
@@ -125,11 +125,9 @@ The server supports server-side aggregations to enable analysis of large dataset
 
 ### Running the Server
 
-Run these commands from `apps/berlin-open-data-mcp`. Mise loads the repository's
-root `.env`; production runtimes must supply environment variables directly.
-Set `PORT` to override the default HTTP port of 3000.
+Run these commands from `apps/berlin-open-data-mcp`. Mise loads the repository's root `.env`; production runtimes must supply environment variables directly. Set `PORT` to override the default HTTP port of 3000.
 
-**Stdio mode** (for Claude Desktop integration):
+**Stdio mode** (for a client supporting MCP `2026-07-28`):
 
 ```bash
 mise exec -- pnpm start
@@ -143,8 +141,10 @@ mise exec -- pnpm run start:http
 
 The HTTP server exposes:
 
-- `/mcp` - MCP endpoint (Streamable HTTP transport)
+- `/mcp` - Stateless Streamable HTTP POST endpoint; OPTIONS handles browser preflight
 - `/health` - Health check endpoint
+
+HTTP supports modern MCP requests and initialization-based Streamable HTTP clients in stateless mode. GET, DELETE, and PUT on `/mcp` return 405. Browsers may call from any HTTP or HTTPS origin without cross-origin cookies. See the workspace's [protocol and client compatibility](../../README.md#protocol-and-client-compatibility) reference for request headers and browser access.
 
 **Deployed instance**:
 
@@ -226,9 +226,9 @@ Connects to Berlin's open data portal at `daten.berlin.de` using the CKAN API:
 
 ## MCP Client Compatibility
 
-The server works with any MCP-compatible client, but client behaviors vary:
+HTTP clients can use modern MCP or initialization-based Streamable HTTP in stateless mode. Stdio clients must support MCP `2026-07-28`.
 
-### Claude.ai (Recommended)
+### Claude.ai
 
 - Passes user queries directly to search tools
 - Maintains stable interaction with MCP tools
@@ -253,10 +253,13 @@ The server works with any MCP-compatible client, but client behaviors vary:
 
 ## Development
 
+Build from the repository root so the shared HTTP package is compiled before the application:
+
 ```bash
-mise exec -- pnpm run dev  # Run TypeScript directly with Node.js
-mise exec -- pnpm run build  # Production build
+mise exec -- pnpm run build:bod-mcp
 ```
+
+Then use `mise exec -- pnpm run dev` or `mise exec -- pnpm run dev:http` from the app directory. Rebuild from the root after editing `packages/mcp-http`.
 
 ## Maintenance
 

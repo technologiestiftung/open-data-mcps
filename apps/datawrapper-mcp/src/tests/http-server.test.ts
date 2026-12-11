@@ -1,96 +1,41 @@
-// ABOUTME: Exercises Datawrapper's stateless MCP transport over loopback HTTP.
-// ABOUTME: Verifies SDK discovery and the public HTTP responses without upstream calls.
+// ABOUTME: Verifies the application's tools through the shared HTTP server.
+// ABOUTME: Exercises a real MCP client without calling upstream APIs.
 
-import { once } from "node:events";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { afterAll, beforeAll, expect, test } from "vitest";
-import { createHttpServer } from "../create-http-server.ts";
-import { DatawrapperMCPServer } from "../index.ts";
+import { withHttpApplication } from "@technologiestiftung/mcp-http/testing";
+import { expect, test } from "vitest";
+import { DatawrapperApplication } from "../index.ts";
 
-const server = createHttpServer({
-	createMcpServer: () => new DatawrapperMCPServer(),
-});
-let origin: URL;
-
-beforeAll(async () => {
-	const listening = once(server, "listening");
-	server.listen(0, "127.0.0.1");
-	await listening;
-	const address = server.address();
-	if (!address || typeof address === "string") {
-		throw new Error("Expected a TCP listener");
-	}
-	origin = new URL(`http://127.0.0.1:${address.port}`);
-});
-
-afterAll(async () => {
-	if (!server.listening) return;
-	await new Promise<void>((resolve, reject) => {
-		server.close((error) => (error ? reject(error) : resolve()));
-	});
-});
-
-test("an SDK client initializes without a session ID and can discover tools", async () => {
-	const client = new Client({
-		name: "datawrapper-http-test",
-		version: "1.0.0",
-	});
-	const transport = new StreamableHTTPClientTransport(new URL("/mcp", origin));
-
-	try {
-		await client.connect(transport);
-		expect(transport.sessionId).toBeUndefined();
-		expect(client.getServerVersion()).toMatchObject({
-			name: "datawrapper-mcp",
-			version: expect.any(String),
-		});
-		const { tools } = await client.listTools();
-		expect(tools.length).toBeGreaterThan(0);
-		await expect(client.ping()).resolves.toEqual({});
-	} finally {
-		await client.close();
-	}
-});
-
-test("initialization returns JSON without an MCP session header", async () => {
-	const response = await fetch(new URL("/mcp", origin), {
-		method: "POST",
-		headers: {
-			accept: "application/json, text/event-stream",
-			"content-type": "application/json",
-		},
-		body: JSON.stringify({
-			jsonrpc: "2.0",
-			id: 1,
-			method: "initialize",
-			params: {
-				protocolVersion: "2025-03-26",
-				capabilities: {},
-				clientInfo: { name: "datawrapper-http-test", version: "1.0.0" },
+test("the shared HTTP server exposes Datawrapper tools and per-call key validation", async () => {
+	const diagnostics = await withHttpApplication(
+		{
+			serviceName: "datawrapper-mcp",
+			createMcpServer: () => {
+				const application = new DatawrapperApplication();
+				return application.server;
 			},
-		}),
-	});
+		},
+		async (client) => {
+			expect(client.serverInfo.name).toBe("datawrapper-mcp");
+			const tools = await client.tools();
+			expect(tools).toHaveProperty("get_visualization");
 
-	const body: unknown = await response.json();
-	expect(response.status).toBe(200);
-	expect(response.headers.get("content-type")).toMatch(/^application\/json/);
-	expect(response.headers.has("mcp-session-id")).toBe(false);
-	expect(body).toMatchObject({ jsonrpc: "2.0", id: 1, result: {} });
-});
-
-test("health succeeds and MCP rejects GET, DELETE, and PUT", async () => {
-	const health = await fetch(new URL("/health", origin));
-	expect(health.status).toBe(200);
-	expect(await health.json()).toEqual({
-		status: "ok",
-		service: "datawrapper-mcp",
-	});
-
-	for (const method of ["GET", "DELETE", "PUT"]) {
-		const response = await fetch(new URL("/mcp", origin), { method });
-		await response.json();
-		expect(response.status).toBe(405);
-		expect(response.headers.get("allow")).toBe("POST");
-	}
+			const result = await client.callTool({
+				name: "get_visualization",
+				arguments: {},
+			});
+			expect(result.isError).toBe(true);
+			expect(result.content).toEqual(
+				expect.arrayContaining([
+					expect.objectContaining({
+						type: "text",
+						text: expect.stringMatching(/api_key/),
+					}),
+				]),
+			);
+		},
+	);
+	for (const call of diagnostics)
+		expect(call).toEqual([
+			"BasemapMatcher: Loaded LOR data with 12 Bezirke, 541 Planungsräume",
+		]);
 });

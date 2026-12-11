@@ -93,7 +93,7 @@ export class LORLookupService {
 			}
 
 			this.loaded = true;
-			console.log(
+			console.error(
 				`[LOR Lookup] Loaded ${this.bezirkMap.size} bezirke and ${this.lorMap.size} planungsräume`,
 			);
 		} catch (error) {

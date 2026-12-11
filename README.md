@@ -30,6 +30,10 @@ MCP server for creating data visualizations using the Datawrapper API. Enables a
 
 See [apps/datawrapper-mcp/README.md](apps/datawrapper-mcp/README.md) for setup and API token configuration.
 
+### `/packages/mcp-http`
+
+Private workspace package shared by both applications. It owns HTTP startup, MCP transport handling, browser preflight/CORS, and health responses. The transport contract is tested once here; each application retains a real-client smoke test for its own tools and identity.
+
 ## Local development
 
 Install [mise](https://mise.jdx.dev/getting-started.html), then run from the repository root:
@@ -40,6 +44,7 @@ mise install
 cp .env.example .env
 mise exec -- pnpm install --frozen-lockfile
 mise exec -- pnpm run build
+mise exec -- pnpm run typecheck
 mise exec -- pnpm test
 ```
 
@@ -48,6 +53,10 @@ including commands run from their subdirectories. Applications read variables
 from the environment; they do not load `.env` files. With mise activated in your
 shell, you can run `pnpm` directly instead of prefixing commands with `mise exec --`.
 Production deployments must supply environment variables through their runtime.
+
+Build before running source HTTP entrypoints: the apps import the shared package's compiled output. Root builds compile it before the applications. For an application-specific build including its shared dependency, use `pnpm run build:bod-mcp` or `pnpm run build:datawrapper` from the repository root. Rebuild after editing the shared HTTP source.
+
+Use `pnpm run build` for production builds and `pnpm run typecheck` to check source and tests.
 
 Local dependency installs configure a Husky pre-commit hook. Before each commit,
 lint-staged formats supported staged files with Prettier and checks staged
@@ -75,14 +84,7 @@ are supplied per tool call, not as server configuration.
 
 ### Continuous integration
 
-Pull requests, pushes to `main` or `staging`, and Git tags run the application builds, regular
-tests, ESLint, Prettier formatting checks, and both production Docker builds. The `Docker builds`
-check fails if either
-image fails to build. Repository maintainers can require this check for merging;
-the workflow does not configure branch protection.
-The live Berlin API tests run in a separate, non-blocking job because they depend
-on the portal's availability and firewall. No Datawrapper credentials are needed,
-and the tests do not create live charts.
+Pull requests, pushes to `main` or `staging`, and Git tags run the application builds, source/test type-checking, regular tests, ESLint, Prettier formatting checks, and both production Docker builds. The `Docker builds` check fails if either image fails to build. Repository maintainers can require this check for merging; the workflow does not configure branch protection. The live Berlin API tests run in a separate, non-blocking job because they depend on the portal's availability and firewall. No Datawrapper credentials are needed, and the tests do not create live charts.
 
 ESLint runs as a blocking check and uses Unicorn's
 `unopinionated` preset; Babel parses TypeScript syntax without loading another
@@ -92,6 +94,7 @@ Generated output is excluded, while source, tests, and scripts are linted.
 Run the quality checks locally:
 
 ```bash
+mise exec -- pnpm run typecheck
 mise exec -- pnpm run lint
 mise exec -- pnpm run format:check
 ```
@@ -120,17 +123,9 @@ repository-wide version from Conventional Commits: `fix:` produces a patch,
 `feat:` a minor, and `!` or a `BREAKING CHANGE` footer a major release. Commits
 such as `chore:` and `docs:` do not trigger a release on their own.
 
-The release commit synchronizes the root and both app `package.json` versions
-and is tagged `vX.Y.Z`; release notes are published on GitHub. Nothing is
-published to npm. Each MCP server advertises its app's package version during
-initialization, in both source and compiled execution.
-The release job uses `GITHUB_TOKEN` with `contents: write`;
-issue comments and labels are disabled. The token must be allowed to push the
-version commit to `main`. No branch-protection bypass is configured.
+The release commit synchronizes the root and both app `package.json` versions and is tagged `vX.Y.Z`; release notes are published on GitHub. Nothing is published to npm. Each MCP server advertises its app's package version in protocol discovery and response metadata, in both source and compiled execution. The workflow uses `GITHUB_TOKEN` with `contents: write` only for the release job; issue comments and labels are disabled. The token must be allowed to push the version commit to `main`. No branch-protection bypass is configured.
 
-After a successful release, a separate backmerge job merges the released `main`
-commit into the current `staging` branch, preserving staging-only commits.
-It follows the [backmerge POC](https://github.com/ff6347/semantic-release-backmerge-poc)
+After a successful release, a separate backmerge job merges the released `main` commit into the current `staging` branch, preserving staging-only commits.
 without overriding package-version conflicts. Conflicts abort the merge and open
 one `main` → `staging` PR for manual resolution, requesting review from `ff6347`.
 Merge that PR with a merge commit, not squash or rebase. Rejected pushes and
@@ -225,6 +220,28 @@ The MCP servers are deployed independently and can be used in multiple ways:
 | -------------------- | --------------------------------------------- | --------------------------- |
 | Berlin Open Data MCP | https://berlin-open-data-mcp.onrender.com/mcp | Dataset search and fetching |
 | Datawrapper MCP      | https://datawrapper-mcp.onrender.com/mcp      | Chart creation              |
+
+### Protocol and client compatibility
+
+Both HTTP servers support MCP `2026-07-28` and initialization-based Streamable HTTP clients in stateless mode. Modern clients use per-request metadata and matching `MCP-Protocol-Version`, `Mcp-Method`, and tool-call `Mcp-Name` headers, with `server/discover` for discovery. Berlin's stdio transport requires MCP `2026-07-28`.
+
+Use a client or bridge that supports this protocol. For example, with `@ai-sdk/mcp` installed in your client project:
+
+```javascript
+import { createMCPClient } from "@ai-sdk/mcp";
+
+const client = await createMCPClient({
+	transport: { type: "http", url: "http://localhost:3000/mcp" },
+});
+try {
+	const tools = await client.tools();
+	console.log(Object.keys(tools));
+} finally {
+	await client.close();
+}
+```
+
+Browser callers may connect from any HTTP or HTTPS website. `OPTIONS /mcp` returns a CORS preflight response allowing MCP POST headers; POST responses, including protocol errors, allow cross-origin reads. Cross-origin cookies and credentialed fetches are not supported. Datawrapper API keys remain explicit `api_key` tool arguments. Malformed and opaque (`null`) origins are rejected. GET, DELETE, and PUT on `/mcp` return 405.
 
 ## Getting started — Set up
 
@@ -339,7 +356,7 @@ Connect from [Claude.ai](https://claude.ai/) using Custom Connectors:
 5. Open a new chat, click **+**, select **Connectors**, and enable the connectors you want to use
 6. When Claude asks to use a tool, click **Allow** (or **Always allow**)
 
-### 🐻 BärGPT
+### 🐻 BärGPT
 
 The Open Data MCP and the Datawrapper MCP are fully integrated into BärGPT and can be added by select it from the list of available connectors.
 
