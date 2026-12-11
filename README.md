@@ -356,6 +356,10 @@ Connect from [Claude.ai](https://claude.ai/) using Custom Connectors:
 5. Open a new chat, click **+**, select **Connectors**, and enable the connectors you want to use
 6. When Claude asks to use a tool, click **Allow** (or **Always allow**)
 
+### 🐻 BärGPT
+
+The Open Data MCP and the Datawrapper MCP are fully integrated into BärGPT and can be added by select it from the list of available connectors.
+
 ### VS Code
 
 **Requirements:**
