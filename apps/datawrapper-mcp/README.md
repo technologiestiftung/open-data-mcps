@@ -43,7 +43,7 @@ mise exec -- pnpm run build:datawrapper
 
 ### Running the Server
 
-**HTTP mode only** (for clients supporting MCP `2026-07-28`), from the repository root:
+**HTTP mode**, from the repository root:
 
 ```bash
 mise exec -- pnpm run start:datawrapper
@@ -57,7 +57,7 @@ The HTTP server exposes:
 - `/mcp` - Stateless Streamable HTTP POST endpoint; OPTIONS handles browser preflight
 - `/health` - Health check endpoint
 
-Only MCP `2026-07-28` is supported. Requests carry per-request metadata and matching HTTP headers, without initialization or session IDs. Initialization-based clients using `2025-11-25` or earlier are rejected. GET, DELETE, and PUT on `/mcp` return 405. Browsers may call from any HTTP or HTTPS origin without cross-origin cookies; API keys remain explicit `api_key` arguments.
+HTTP supports modern MCP requests and initialization-based Streamable HTTP clients in stateless mode. GET, DELETE, and PUT on `/mcp` return 405. Browsers may call from any HTTP or HTTPS origin without cross-origin cookies; API keys remain explicit `api_key` arguments.
 
 See the workspace's [protocol and client compatibility](../../README.md#protocol-and-client-compatibility) reference for request headers and browser access.
 

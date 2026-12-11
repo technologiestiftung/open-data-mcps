@@ -1,4 +1,4 @@
-// ABOUTME: Serves modern-only MCP over stateless HTTP with public browser access.
+// ABOUTME: Serves MCP over stateless HTTP with public browser access.
 // ABOUTME: Handles preflight, validates origins, and exposes health checks.
 
 import express from "express";
@@ -14,7 +14,7 @@ export function createHttpServer({
 	createMcpServer: () => McpServer;
 }) {
 	const handler = createMcpHandler(createMcpServer, {
-		legacy: "reject",
+		legacy: "stateless",
 	});
 	const nodeHandler = toNodeHandler(handler);
 	const app = express();

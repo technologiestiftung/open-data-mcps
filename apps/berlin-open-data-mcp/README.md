@@ -144,7 +144,7 @@ The HTTP server exposes:
 - `/mcp` - Stateless Streamable HTTP POST endpoint; OPTIONS handles browser preflight
 - `/health` - Health check endpoint
 
-Requests use MCP `2026-07-28` metadata and matching HTTP headers, without initialization or session IDs. GET, DELETE, and PUT on `/mcp` return 405. Browsers may call from any HTTP or HTTPS origin without cross-origin cookies. See the workspace's [protocol and client compatibility](../../README.md#protocol-and-client-compatibility) reference for request headers and browser access.
+HTTP supports modern MCP requests and initialization-based Streamable HTTP clients in stateless mode. GET, DELETE, and PUT on `/mcp` return 405. Browsers may call from any HTTP or HTTPS origin without cross-origin cookies. See the workspace's [protocol and client compatibility](../../README.md#protocol-and-client-compatibility) reference for request headers and browser access.
 
 **Deployed instance**:
 
@@ -226,7 +226,7 @@ Connects to Berlin's open data portal at `daten.berlin.de` using the CKAN API:
 
 ## MCP Client Compatibility
 
-Both HTTP and stdio require MCP `2026-07-28`; initialization-based clients using `2025-11-25` or earlier are rejected.
+HTTP clients can use modern MCP or initialization-based Streamable HTTP in stateless mode. Stdio clients must support MCP `2026-07-28`.
 
 ### Claude.ai
 

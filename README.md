@@ -223,7 +223,7 @@ The MCP servers are deployed independently and can be used in multiple ways:
 
 ### Protocol and client compatibility
 
-Both servers support MCP `2026-07-28` only. Clients must use per-request metadata and, over HTTP, the matching `MCP-Protocol-Version`, `Mcp-Method`, and tool-call `Mcp-Name` headers. The endpoints support `server/discover` and direct `tools/list` requests without an initialization handshake or session ID. Initialization-based clients using `2025-11-25` or earlier are rejected with an unsupported-version error.
+Both HTTP servers support MCP `2026-07-28` and initialization-based Streamable HTTP clients in stateless mode. Modern clients use per-request metadata and matching `MCP-Protocol-Version`, `Mcp-Method`, and tool-call `Mcp-Name` headers, with `server/discover` for discovery. Berlin's stdio transport requires MCP `2026-07-28`.
 
 Use a client or bridge that supports this protocol. For example, with `@ai-sdk/mcp` installed in your client project:
 

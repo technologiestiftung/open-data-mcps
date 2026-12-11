@@ -1,4 +1,4 @@
-// ABOUTME: Exercises the shared modern-only HTTP transport over real loopback connections.
+// ABOUTME: Exercises the shared stateless HTTP transport over real loopback connections.
 // ABOUTME: Verifies discovery, tool results, browser access, and request validation.
 
 import { once } from "node:events";
@@ -147,28 +147,23 @@ test("unsupported versions return the supported list and modern error code", asy
 	});
 });
 
-test("legacy initialization is rejected rather than negotiated", async () => {
-	const response = await fetch(new URL("/mcp", origin), {
-		method: "POST",
-		headers: {
-			accept: "application/json, text/event-stream",
-			"content-type": "application/json",
-		},
-		body: JSON.stringify({
-			jsonrpc: "2.0",
-			id: 1,
-			method: "initialize",
-			params: {
-				protocolVersion: "2025-11-25",
-				capabilities: {},
-				clientInfo: { name: "legacy-test", version: "1.0.0" },
-			},
-		}),
+test("initialization-based clients list and call tools over stateless HTTP", async () => {
+	const client = await createMCPClient({
+		transport: { type: "http", url: new URL("/mcp", origin).href },
+		protocolVersionDiscovery: false,
 	});
-	expect(response.status).toBe(400);
-	expect(await response.json()).toMatchObject({
-		error: { code: -32_022, data: { supported: [protocolVersion] } },
-	});
+	try {
+		expect(client.initializeResult.protocolVersion).toBe("2025-11-25");
+		expect(client.serverInfo.name).toBe("http-test");
+		expect(Object.keys(await client.tools())).toEqual(["echo"]);
+		const result = await client.callTool({
+			name: "echo",
+			arguments: { value: "accepted" },
+		});
+		expect(result.content).toEqual([{ type: "text", text: "accepted" }]);
+	} finally {
+		await client.close();
+	}
 });
 
 test("malformed and mismatched MCP headers are rejected with CORS headers", async () => {
