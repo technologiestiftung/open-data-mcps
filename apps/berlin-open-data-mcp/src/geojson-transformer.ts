@@ -25,13 +25,13 @@ export class GeoJSONTransformer {
 			fromCRS === "urn:ogc:def:crs:OGC:1.3:CRS84"
 		) {
 			// Already WGS84 - just clean up CRS property
-			console.error(
+			console.info(
 				"[GeoJSONTransformer] Already in WGS84, no transformation needed",
 			);
 			return this.cleanGeoJSON(geojson);
 		}
 
-		console.error(
+		console.info(
 			`[GeoJSONTransformer] Transforming from ${fromCRS} to EPSG:4326`,
 		);
 

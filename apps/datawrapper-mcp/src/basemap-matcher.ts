@@ -105,7 +105,7 @@ export class BasemapMatcher {
 			}
 
 			this.initialized = true;
-			console.error(
+			console.info(
 				`BasemapMatcher: Loaded LOR data with ${this.lorData.get("BEZ")?.size} Bezirke, ${this.lorData.get("PLR")?.size} Planungsräume`,
 			);
 		} catch (error) {

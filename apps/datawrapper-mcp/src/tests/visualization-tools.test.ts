@@ -1294,6 +1294,7 @@ describe("PNG previews", () => {
 	});
 
 	it("still succeeds with a note when the preview export fails", async () => {
+		const warning = vi.spyOn(console, "warn").mockImplementation(() => {});
 		vi.spyOn(DatawrapperClient.prototype, "getChartInfo").mockResolvedValue(
 			chart(),
 		);
@@ -1316,6 +1317,10 @@ describe("PNG previews", () => {
 		expect(textOf(result)).toContain("Chart updated in place");
 		expect(textOf(result)).toContain(
 			"No preview image: Failed to export chart as PNG",
+		);
+		expect(warning).toHaveBeenCalledExactlyOnceWith(
+			"Preview export failed for chart abc12:",
+			"Failed to export chart as PNG: timeout of 15000ms exceeded",
 		);
 	});
 

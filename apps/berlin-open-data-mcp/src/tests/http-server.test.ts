@@ -47,7 +47,9 @@ test("the shared HTTP server exposes Berlin tools and discovery prompts", async 
 			);
 		},
 	);
-	for (const call of diagnostics)
+	expect(diagnostics.errors).toEqual([]);
+	expect(diagnostics.info.length).toBeGreaterThan(0);
+	for (const call of diagnostics.info)
 		expect(call).toEqual([
 			expect.stringMatching(
 				/^\[LOR Lookup\] Loaded \d+ bezirke and \d+ planungsräume$/,

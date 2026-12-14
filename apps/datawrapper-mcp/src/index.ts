@@ -668,7 +668,7 @@ export class DatawrapperApplication {
 				chart_type === "map"
 					? `${map_type} map`
 					: `${chart_type}${variantLabel} chart`;
-			console.error(`Creating ${chartTypeLabel}...`);
+			console.info(`Creating ${chartTypeLabel}...`);
 			const chart = await (async () => {
 				try {
 					return await datawrapperClient.createChart(
@@ -713,7 +713,7 @@ export class DatawrapperApplication {
 				rowCount = dataArray.length;
 			}
 
-			console.error(`Uploading data (${rowCount} rows)...`);
+			console.info(`Uploading data (${rowCount} rows)...`);
 			await datawrapperClient.uploadData(chart.id, dataString);
 
 			// Get edit URL (chart is not published yet)
@@ -909,7 +909,7 @@ ${JSON.stringify(sampleFeature, null, 2)}
 		}
 
 		// Create chart
-		console.error(`Creating choropleth map with ${basemap}...`);
+		console.info(`Creating choropleth map with ${basemap}...`);
 		const chart = await (async () => {
 			try {
 				return await datawrapperClient.createChart(
@@ -928,7 +928,7 @@ ${JSON.stringify(sampleFeature, null, 2)}
 
 		// Convert data to CSV and upload
 		const csvData = this.chartBuilder.formatForDatawrapper(processedData);
-		console.error(`Uploading data (${processedData.length} rows)...`);
+		console.info(`Uploading data (${processedData.length} rows)...`);
 		await datawrapperClient.uploadData(chart.id, csvData);
 
 		// Get edit URL (chart is not published yet)
@@ -978,7 +978,7 @@ ${JSON.stringify(sampleFeature, null, 2)}
 			const limit = Math.min(Math.max(requestedLimit, 1), MAX_LIST_LIMIT);
 			const offset = Math.max(params.offset ?? 0, 0);
 
-			console.error(`Listing charts (limit ${limit}, offset ${offset})...`);
+			console.info(`Listing charts (limit ${limit}, offset ${offset})...`);
 			// The API only supports published=true; "unpublished only" is filtered locally below
 			const result = await (async () => {
 				try {
@@ -1103,7 +1103,7 @@ ${JSON.stringify(sampleFeature, null, 2)}
 				throw new Error("chart_id is required");
 			}
 
-			console.error(`Fetching chart ${chart_id}...`);
+			console.info(`Fetching chart ${chart_id}...`);
 			const chart = await datawrapperClient.getChartInfo(chart_id);
 			const metadata: DatawrapperChartMetadata = chart.metadata || {};
 			const editUrl = datawrapperClient.getEditUrl(chart.id || chart_id);
@@ -1205,7 +1205,7 @@ ${embedCode}
 			}
 
 			if (include_data) {
-				console.error(`Fetching data for chart ${chart_id}...`);
+				console.info(`Fetching data for chart ${chart_id}...`);
 				const rawData = await datawrapperClient.getChartData(chart_id);
 				const dataLines = rawData.split(/\r?\n/);
 				let shownData = dataLines.slice(0, MAX_DATA_LINES).join("\n");
@@ -1338,7 +1338,7 @@ ${embedCode}
 			}
 
 			// Fetch the current chart: needed for type checks, data validation and the publish status
-			console.error(`Fetching chart ${chart_id}...`);
+			console.info(`Fetching chart ${chart_id}...`);
 			const current = await datawrapperClient.getChartInfo(chart_id);
 			const currentMetadata: DatawrapperChartMetadata = current.metadata || {};
 
@@ -1557,7 +1557,7 @@ ${embedCode}
 			let updated: DatawrapperChart = current;
 			const patched = Object.keys(update).length > 0;
 			if (patched) {
-				console.error(`Updating chart ${chart_id}...`);
+				console.info(`Updating chart ${chart_id}...`);
 				// The chart itself was just fetched, so a 403/404 here points at folder_id when it is set
 				try {
 					updated =
@@ -1571,7 +1571,7 @@ ${embedCode}
 			}
 
 			if (dataUpload) {
-				console.error(
+				console.info(
 					`Uploading replacement data (${dataUpload.rowCount} rows)...`,
 				);
 				try {
@@ -1763,11 +1763,11 @@ ${changes.map((change) => `- ${change}`).join("\n")}`;
 			}
 
 			// Look the chart up first so the response can name what was deleted (and 404s surface clearly)
-			console.error(`Fetching chart ${chart_id} before deletion...`);
+			console.info(`Fetching chart ${chart_id} before deletion...`);
 			const chart = await datawrapperClient.getChartInfo(chart_id);
 			const chartTitle = chart.title?.trim() || "(untitled)";
 
-			console.error(`Deleting chart ${chart_id}...`);
+			console.info(`Deleting chart ${chart_id}...`);
 			await datawrapperClient.deleteChart(chart_id);
 
 			let responseText = `🗑️ Chart deleted: **${chartTitle}** (ID: ${chart_id})
@@ -1837,7 +1837,7 @@ Datawrapper moves deleted charts to the trash and deletes them permanently after
 				});
 			}
 		} catch (error: any) {
-			console.error(
+			console.warn(
 				`Preview export failed for chart ${chartId}:`,
 				error.message,
 			);
@@ -1869,7 +1869,7 @@ Datawrapper moves deleted charts to the trash and deletes them permanently after
 				throw new Error("chart_id is required");
 			}
 
-			console.error(`Exporting chart ${chart_id} as PNG...`);
+			console.info(`Exporting chart ${chart_id} as PNG...`);
 			const png = await datawrapperClient.exportPng(chart_id, {
 				width,
 				height,
