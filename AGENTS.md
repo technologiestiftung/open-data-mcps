@@ -54,11 +54,11 @@ Add dependencies with pnpm and `--save-exact`; keep the workspace lockfile consi
 - Both apps use stateless Streamable HTTP at `/mcp` and expose `/health` for health checks. Initialization-based clients can initialize without creating a session. GET `/mcp` returns 405: do not assume an SSE endpoint exists.
 - Datawrapper tools accept `api_key` per call, not a server-wide API token. Chart publishing is manual in Datawrapper; the MCP server does not expose a publishing tool.
 
-Build first, then start HTTP servers in separate terminals:
+Build first, then run `mise exec -- pnpm start` from an app directory or run these commands from the repository root in separate terminals:
 
 ```sh
-mise exec -- pnpm run start:bod-mcp
-mise exec -- env PORT=3001 pnpm run start:datawrapper
+mise exec -- pnpm --filter=berlin-opendata-mcp-server start
+mise exec -- env PORT=3001 pnpm --filter=datawrapper-mcp start
 ```
 
 Both default to port 3000 outside containers; use `PORT` to avoid conflicts. For Berlin source development, use `mise exec -- pnpm --filter berlin-opendata-mcp-server run dev`.
