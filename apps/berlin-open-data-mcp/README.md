@@ -216,7 +216,6 @@ Connects to Berlin's open data portal at `daten.berlin.de` using the CKAN API:
 - Tag and organization browsing
 - Autocomplete functionality
 
-
 ## Development
 
 Build from the repository root so the shared HTTP package is compiled before the application:
