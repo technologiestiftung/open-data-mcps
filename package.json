@@ -26,7 +26,7 @@
 	"lint-staged": {
 		"**/*.{js,cjs,mjs,ts}": [
 			"prettier --write",
-			"eslint --max-warnings 0"
+			"eslint --max-warnings 0 --no-warn-ignored"
 		],
 		"!(*.{js,cjs,mjs,ts})": "prettier --write --ignore-unknown"
 	},
