@@ -34,7 +34,9 @@ test("the shared HTTP server exposes Datawrapper tools and per-call key validati
 			);
 		},
 	);
-	for (const call of diagnostics)
+	expect(diagnostics.errors).toEqual([]);
+	expect(diagnostics.info.length).toBeGreaterThan(0);
+	for (const call of diagnostics.info)
 		expect(call).toEqual([
 			"BasemapMatcher: Loaded LOR data with 12 Bezirke, 541 Planungsräume",
 		]);

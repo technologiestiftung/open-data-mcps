@@ -223,7 +223,7 @@ The MCP servers are deployed independently and can be used in multiple ways:
 
 ### Protocol and client compatibility
 
-Both HTTP servers support MCP `2026-07-28` and initialization-based Streamable HTTP clients in stateless mode. Modern clients use per-request metadata and matching `MCP-Protocol-Version`, `Mcp-Method`, and tool-call `Mcp-Name` headers, with `server/discover` for discovery. Berlin's stdio transport requires MCP `2026-07-28`.
+Both HTTP servers support MCP `2026-07-28` and initialization-based Streamable HTTP clients in stateless mode. Modern clients use per-request metadata and matching `MCP-Protocol-Version`, `Mcp-Method`, and tool-call `Mcp-Name` headers, with `server/discover` for discovery.
 
 Use a client or bridge that supports this protocol. For example, with `@ai-sdk/mcp` installed in your client project:
 
@@ -382,18 +382,7 @@ Add to your User Settings or `.vscode/settings.json`:
 }
 ```
 
-**Using local installation:**
-
-```
-{
-  "mcpServers": {
-    "xxx": {
-      "command": "npx",
-      "args": ["xxx"]
-    }
-  }
-}
-```
+For a server running locally, use `http://localhost:3000/mcp` instead of the hosted URL. If you set `PORT` when starting the server, use that port.
 
 ## Having troubles? — FAQ and troubleshooting
 
