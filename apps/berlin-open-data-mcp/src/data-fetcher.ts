@@ -115,7 +115,7 @@ export class DataFetcher {
 				this.useBrowserAutomation &&
 				BrowserFetcher.isAvailable()
 			) {
-				console.error(
+				console.info(
 					"[DataFetcher] Direct fetch returned HTML, retrying with browser automation...",
 				);
 				const browserResult = await this.fetchWithBrowser(url, format);
@@ -596,9 +596,9 @@ export class DataFetcher {
 			}
 
 			// Parse the data using existing methods
-			console.error("[DataFetcher] Parsing downloaded CSV data...");
+			console.info("[DataFetcher] Parsing downloaded CSV data...");
 			const parsed = this.parseData(result.data, format, "text/csv");
-			console.error("[DataFetcher] CSV parsing complete");
+			console.info("[DataFetcher] CSV parsing complete");
 			return parsed;
 		} catch (error) {
 			if (error instanceof BrowserBusyError) throw error;
@@ -618,7 +618,7 @@ export class DataFetcher {
 			const { baseUrl, preservedParams } = wfsClient.parseWFSUrl(url);
 
 			// Get capabilities to discover feature types (with preserved params)
-			console.error("[DataFetcher] Getting WFS capabilities...");
+			console.info("[DataFetcher] Getting WFS capabilities...");
 			const capabilities = await wfsClient.getCapabilities(
 				baseUrl,
 				preservedParams,
@@ -636,7 +636,7 @@ export class DataFetcher {
 
 			// Use first feature type (most Berlin WFS services have only one)
 			const featureType = capabilities.featureTypes[0];
-			console.error(
+			console.info(
 				`[DataFetcher] Fetching features from type: ${featureType.name}`,
 			);
 
@@ -646,7 +646,7 @@ export class DataFetcher {
 				featureType.name,
 				preservedParams,
 			);
-			console.error(`[DataFetcher] Total features available: ${totalCount}`);
+			console.info(`[DataFetcher] Total features available: ${totalCount}`);
 
 			let allFeatures: any[] = [];
 
@@ -658,7 +658,7 @@ export class DataFetcher {
 				let startIndex = 0;
 
 				while (startIndex < featuresToFetch) {
-					console.error(
+					console.info(
 						`[DataFetcher] Fetching features ${startIndex} to ${Math.min(startIndex + batchSize, featuresToFetch)}...`,
 					);
 
@@ -678,12 +678,12 @@ export class DataFetcher {
 					}
 				}
 
-				console.error(
+				console.info(
 					`[DataFetcher] Received ${allFeatures.length} features (limit: ${maxDownloadFeatures})`,
 				);
 			} else if (totalCount <= 500) {
 				// For small datasets in analysis mode, fetch all features
-				console.error(
+				console.info(
 					`[DataFetcher] Small dataset (${totalCount} features), fetching all...`,
 				);
 
@@ -695,12 +695,12 @@ export class DataFetcher {
 				);
 
 				allFeatures = features.features;
-				console.error(
+				console.info(
 					`[DataFetcher] Received ${allFeatures.length} total features`,
 				);
 			} else {
 				// Large dataset with known count — fetch a representative sample
-				console.error(
+				console.info(
 					`[DataFetcher] Large dataset (${totalCount} features), fetching sample of 10...`,
 				);
 
@@ -712,7 +712,7 @@ export class DataFetcher {
 				);
 
 				allFeatures = sample.features;
-				console.error(
+				console.info(
 					`[DataFetcher] Received ${allFeatures.length} sample features`,
 				);
 			}

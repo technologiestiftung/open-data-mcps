@@ -1,0 +1,16 @@
+# ABOUTME: Pins Node and the Scaleway CLI for deployment.
+# ABOUTME: Exposes explicit check, create, and deploy tasks without Docker builds.
+[tools]
+scaleway = "2.68.0"
+node = "24.23.0"
+
+[env]
+_.file = ".env"
+
+[tasks.create]
+description = "Create missing namespace and container; preserve an existing container"
+run = "node deploy.ts create"
+
+[tasks.deploy]
+description = "Resolve the namespace and create or update the container"
+run = "node deploy.ts deploy"

@@ -9,8 +9,9 @@ import { createHttpServer } from "../http-server.ts";
 export async function withHttpApplication(
 	options: Parameters<typeof createHttpServer>[0],
 	check: (client: MCPClient) => Promise<void>,
-): Promise<unknown[][]> {
-	const diagnostics = vi.spyOn(console, "error").mockImplementation(() => {});
+) {
+	const info = vi.spyOn(console, "info").mockImplementation(() => {});
+	const errors = vi.spyOn(console, "error").mockImplementation(() => {});
 	try {
 		const server = createHttpServer(options);
 		try {
@@ -38,8 +39,9 @@ export async function withHttpApplication(
 				});
 			}
 		}
-		return [...diagnostics.mock.calls];
+		return { info: [...info.mock.calls], errors: [...errors.mock.calls] };
 	} finally {
-		diagnostics.mockRestore();
+		info.mockRestore();
+		errors.mockRestore();
 	}
 }

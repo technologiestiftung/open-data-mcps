@@ -11,9 +11,9 @@
 	"scripts": {
 		"build": "pnpm exec puppeteer browsers install chrome && tsc -p tsconfig.build.json",
 		"typecheck": "tsc --noEmit",
-		"start": "node dist/index.js",
+		"start": "node dist/http-server.js",
 		"start:http": "node dist/http-server.js",
-		"dev": "node src/index.ts",
+		"dev": "node src/http-server.ts",
 		"dev:http": "node src/http-server.ts",
 		"dev:browser": "node src/browser-fetcher.ts",
 		"test": "vitest run --reporter=verbose src/tests/ --exclude='**/search.integration.test.ts'",
@@ -33,7 +33,6 @@
 		"zod": "4.6.7"
 	},
 	"devDependencies": {
-		"@modelcontextprotocol/client": "2.4.0",
 		"@types/geojson": "7946.0.16",
 		"@types/node": "26.6.11",
 		"@types/papaparse": "5.5.2",

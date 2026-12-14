@@ -125,18 +125,10 @@ The server supports server-side aggregations to enable analysis of large dataset
 
 ### Running the Server
 
-Run these commands from `apps/berlin-open-data-mcp`. Mise loads the repository's root `.env`; production runtimes must supply environment variables directly. Set `PORT` to override the default HTTP port of 3000.
-
-**Stdio mode** (for a client supporting MCP `2026-07-28`):
+After building from the workspace root, run this command from `apps/berlin-open-data-mcp`. Mise loads the repository's root `.env`; production runtimes must supply environment variables directly. Set `PORT` to override the default HTTP port of 3000.
 
 ```bash
 mise exec -- pnpm start
-```
-
-**HTTP mode** (for remote access):
-
-```bash
-mise exec -- pnpm run start:http
 ```
 
 The HTTP server exposes:
@@ -224,32 +216,6 @@ Connects to Berlin's open data portal at `daten.berlin.de` using the CKAN API:
 - Tag and organization browsing
 - Autocomplete functionality
 
-## MCP Client Compatibility
-
-HTTP clients can use modern MCP or initialization-based Streamable HTTP in stateless mode. Stdio clients must support MCP `2026-07-28`.
-
-### Claude.ai
-
-- Passes user queries directly to search tools
-- Maintains stable interaction with MCP tools
-- Best results for data discovery and analysis
-
-### Le Chat (Mistral)
-
-- May reformulate queries before passing to tools
-- Examples observed:
-  - User: "Wie viele Einwohner hat Berlin?" → Tool receives: "Bevölkerungszahl Berliner Bezirke aktuell"
-  - User asks about population → Query modified to include "2026" (current year)
-- Query reformulation can affect search results since it changes the search terms
-- The server includes synonym expansion (e.g., "Bevölkerungszahl" → "Einwohnerinnen") to mitigate this
-
-### Claude Desktop
-
-- Direct MCP integration via stdio
-- Reliable query passthrough
-- See [Claude Desktop Setup Guide](docs/CLAUDE_DESKTOP_SETUP.md)
-
-**Note**: If search results seem unexpected, the client may have reformulated your query. Try rephrasing or using specific German dataset terminology like "Einwohnerinnen" instead of "Bevölkerung".
 
 ## Development
 
@@ -259,7 +225,7 @@ Build from the repository root so the shared HTTP package is compiled before the
 mise exec -- pnpm run build:bod-mcp
 ```
 
-Then use `mise exec -- pnpm run dev` or `mise exec -- pnpm run dev:http` from the app directory. Rebuild from the root after editing `packages/mcp-http`.
+Then use `mise exec -- pnpm run dev` from the app directory. Rebuild from the root after editing `packages/mcp-http`.
 
 ## Maintenance
 

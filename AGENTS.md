@@ -51,8 +51,7 @@ Add dependencies with pnpm and `--save-exact`; keep the workspace lockfile consi
 
 - Both apps use strict TypeScript with ESM/NodeNext. Relative source imports use `.ts`; compilation rewrites them to `.js`. Keep syntax compatible with Node's direct TypeScript execution and `erasableSyntaxOnly`.
 - Tool registration and handlers live in each app's `src/index.ts`; input validation lives in `src/schemas.ts`. HTTP transport entrypoints are `src/http-server.ts`.
-- Berlin supports stdio via its `start`/`dev` scripts. Keep stdout reserved for MCP protocol messages in stdio mode; send diagnostics to stderr. Datawrapper's supported start script is HTTP, not stdio.
-- HTTP uses Streamable HTTP at `/mcp`, with `/health` for health checks. Initialization creates a session; subsequent requests use `mcp-session-id`. GET `/mcp` returns 405: do not assume an SSE endpoint exists.
+- Both apps use stateless Streamable HTTP at `/mcp` and expose `/health` for health checks. Initialization-based clients can initialize without creating a session. GET `/mcp` returns 405: do not assume an SSE endpoint exists.
 - Datawrapper tools accept `api_key` per call, not a server-wide API token. Chart publishing is manual in Datawrapper; the MCP server does not expose a publishing tool.
 
 Build first, then start HTTP servers in separate terminals:
@@ -62,7 +61,7 @@ mise exec -- pnpm run start:bod-mcp
 mise exec -- env PORT=3001 pnpm run start:datawrapper
 ```
 
-Both default to port 3000 outside containers; use `PORT` to avoid conflicts. For Berlin source development, use `mise exec -- pnpm --filter berlin-opendata-mcp-server run dev:http` or `run dev` for stdio.
+Both default to port 3000 outside containers; use `PORT` to avoid conflicts. For Berlin source development, use `mise exec -- pnpm --filter berlin-opendata-mcp-server run dev`.
 
 ## Verification
 

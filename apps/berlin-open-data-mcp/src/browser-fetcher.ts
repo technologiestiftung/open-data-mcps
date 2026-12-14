@@ -51,8 +51,8 @@ export class BrowserFetcher {
 	private readonly DOWNLOAD_TIMEOUT = 30_000; // 30 seconds for browser operations (reduced from 60)
 
 	private async findDownloadUrl(url: string): Promise<string | null> {
-		console.error("[Browser] Starting browser automation for:", url);
-		console.error("[Browser] Launching headless browser...");
+		console.info("[Browser] Starting browser automation for:", url);
+		console.info("[Browser] Launching headless browser...");
 		const browser = await puppeteer.launch({
 			headless: true,
 			args: [
@@ -93,7 +93,7 @@ export class BrowserFetcher {
 						return;
 					}
 
-					console.error(
+					console.info(
 						"[Browser] Found file download URL:",
 						responseUrl,
 						"content-type:",
@@ -115,7 +115,7 @@ export class BrowserFetcher {
 			});
 
 			// Navigate to the URL to trigger the SPA
-			console.error("[Browser] Navigating to page...");
+			console.info("[Browser] Navigating to page...");
 			try {
 				await page.goto(url, {
 					waitUntil: "networkidle2",
@@ -131,7 +131,7 @@ export class BrowserFetcher {
 		} finally {
 			clearTimeout(captureTimer);
 			await browser.close();
-			console.error("[Browser] Closed headless browser");
+			console.info("[Browser] Closed headless browser");
 		}
 	}
 
@@ -149,7 +149,7 @@ export class BrowserFetcher {
 			// If we found the download URL, fetch it directly
 			if (downloadUrl) {
 				try {
-					console.error("[Browser] Downloading CSV from captured URL...");
+					console.info("[Browser] Downloading CSV from captured URL...");
 					const response = await fetch(downloadUrl);
 
 					if (!response.ok) {
@@ -157,7 +157,7 @@ export class BrowserFetcher {
 					}
 
 					const text = await response.text();
-					console.error(`[Browser] Downloaded ${text.length} characters`);
+					console.info(`[Browser] Downloaded ${text.length} characters`);
 
 					const trimmed = text.trim();
 					if (
@@ -166,7 +166,7 @@ export class BrowserFetcher {
 						trimmed.length > 0 &&
 						(trimmed.includes(",") || trimmed.includes(";"))
 					) {
-						console.error("[Browser] CSV download successful");
+						console.info("[Browser] CSV download successful");
 						return {
 							success: true,
 							data: text,

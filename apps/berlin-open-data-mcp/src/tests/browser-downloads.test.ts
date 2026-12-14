@@ -13,6 +13,7 @@ test("bounds browser downloads and admits another request after a failure", asyn
 	const log = (message: string) => {
 		diagnostics.push(message);
 	};
+	const info = vi.spyOn(console, "info").mockImplementation(log);
 	const errors = vi.spyOn(console, "error").mockImplementation(log);
 	const warnings = vi.spyOn(console, "warn").mockImplementation(log);
 	const server = createServer(async (request, response) => {
@@ -102,6 +103,7 @@ test("bounds browser downloads and admits another request after a failure", asyn
 		releaseNavigation.resolve();
 		await Promise.allSettled(calls);
 		await new Promise<void>((resolve) => server.close(() => resolve()));
+		info.mockRestore();
 		errors.mockRestore();
 		warnings.mockRestore();
 	}
