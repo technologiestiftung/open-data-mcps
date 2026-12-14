@@ -1,9 +1,7 @@
-#!/usr/bin/env node
 // ABOUTME: MCP server implementation for Berlin Open Data Portal
 // ABOUTME: Handles tool registration and request routing for dataset discovery and data fetching
 
 import { createRequire } from "node:module";
-import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { McpServer, type CallToolResult } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { BerlinOpenDataAPI } from "./berlin-api.ts";
@@ -1448,20 +1446,5 @@ ${JSON.stringify(sample.sampleRows, null, 2)}
 		} catch (error) {
 			return this.wfsErrorResult("fetch_geo_features", error);
 		}
-	}
-
-	run() {
-		const handle = serveStdio(() => this.server, { legacy: "reject" });
-		console.error("Berlin Open Data MCP Server running on stdio");
-		return handle;
-	}
-}
-
-if (import.meta.main) {
-	const application = new BerlinOpenDataApplication();
-	try {
-		await application.run();
-	} catch (error) {
-		console.error(error);
 	}
 }
