@@ -381,31 +381,3 @@ mise exec -- pnpm test
 # Run live API tests (creates actual charts in Datawrapper)
 mise exec -- pnpm run build && mise exec -- node dist/tests/test-chart-types.js
 ```
-
-## Project Structure
-
-```
-apps/datawrapper-mcp/
-├── src/
-│   ├── index.ts              # MCP server and tool handlers
-│   ├── http-server.ts        # Application wiring for the shared HTTP server
-│   ├── datawrapper-client.ts # Datawrapper API wrapper
-│   ├── chart-builder.ts      # Smart defaults engine & validation
-│   ├── style-options.ts      # Maps colors/number formats to per-chart-type Datawrapper settings
-│   ├── basemap-matcher.ts    # LOR region detection for choropleth maps
-│   ├── schemas.ts            # Zod input schemas for all tools
-│   └── types.ts              # TypeScript interfaces
-├── src/tests/
-│   ├── basemap-matcher.test.ts # Unit tests for basemap matcher
-│   ├── datawrapper-client.test.ts # API client tests (mocked axios)
-│   ├── style-options.test.ts # Styling helper tests
-│   ├── symbol-maps.test.ts   # Symbol map data conversion and color/size columns
-│   ├── visualization-tools.test.ts # list/get/update/delete tool tests (in-memory MCP client)
-│   └── test-choropleth-integration.ts # Choropleth integration tests
-├── dist/                     # Compiled JavaScript
-└── README.md
-```
-
-## License
-
-ISC
