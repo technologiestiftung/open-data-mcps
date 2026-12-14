@@ -16,9 +16,7 @@ export default defineConfig([
 			"unicorn/prefer-add-event-listener": [
 				"error",
 				{
-					excludedPackages: [
-						"@modelcontextprotocol/sdk/server/streamableHttp.js",
-					],
+					excludedPackages: ["@modelcontextprotocol/client"],
 				},
 			],
 		},

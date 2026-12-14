@@ -13,6 +13,7 @@ COPY package.json ./
 RUN npm install --global --allow-scripts=pnpm "$(node -p "require('./package.json').packageManager")"
 COPY pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY .husky/install.mjs ./.husky/
+COPY packages/mcp-http/package.json ./packages/mcp-http/
 COPY apps/berlin-open-data-mcp/package.json ./apps/berlin-open-data-mcp/
 
 FROM tooling AS dependencies
@@ -20,10 +21,13 @@ RUN --mount=type=cache,id=open-data-pnpm,target=/pnpm/store,sharing=locked \
     PUPPETEER_SKIP_DOWNLOAD=true pnpm install --store-dir /pnpm/store --frozen-lockfile
 
 FROM dependencies AS build
+COPY packages/mcp-http/tsconfig.json packages/mcp-http/tsconfig.build.json ./packages/mcp-http/
+COPY packages/mcp-http/src ./packages/mcp-http/src
+RUN pnpm --filter @technologiestiftung/mcp-http run build
 ENV PUPPETEER_CACHE_DIR=/opt/puppeteer
 WORKDIR /app/apps/berlin-open-data-mcp
 RUN pnpm exec puppeteer browsers install chrome
-COPY apps/berlin-open-data-mcp/tsconfig.json ./
+COPY apps/berlin-open-data-mcp/tsconfig.json apps/berlin-open-data-mcp/tsconfig.build.json ./
 COPY apps/berlin-open-data-mcp/src ./src
 RUN pnpm run build
 
@@ -70,6 +74,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 ENV NODE_ENV=production PORT=8080 PUPPETEER_CACHE_DIR=/opt/puppeteer
 COPY --from=production-dependencies /app/node_modules ./node_modules
+COPY --from=production-dependencies /app/packages/mcp-http ./packages/mcp-http
+COPY --from=build /app/packages/mcp-http/dist ./packages/mcp-http/dist
 COPY --from=production-dependencies /app/apps/berlin-open-data-mcp/node_modules ./apps/berlin-open-data-mcp/node_modules
 COPY --from=production-dependencies /app/apps/berlin-open-data-mcp/package.json ./apps/berlin-open-data-mcp/
 COPY --from=build /app/apps/berlin-open-data-mcp/dist ./apps/berlin-open-data-mcp/dist

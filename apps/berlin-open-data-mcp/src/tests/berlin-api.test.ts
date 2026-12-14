@@ -3,7 +3,7 @@ import { BerlinOpenDataAPI } from "../berlin-api.ts";
 
 describe("BerlinOpenDataAPI", () => {
 	it("uses WAF-safe edismax fields without Solr boost syntax", async () => {
-		const fetchMock = vi.fn(async () =>
+		const fetchMock = vi.fn<typeof fetch>(async () =>
 			Response.json(
 				{
 					success: true,

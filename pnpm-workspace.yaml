@@ -1,8 +1,9 @@
-# ABOUTME: Defines the independently runnable MCP applications.
+# ABOUTME: Defines the MCP applications and their shared HTTP package.
 # ABOUTME: Allows the dependency build scripts needed for browser automation and tests.
 
 packages:
   - "apps/*"
+  - "packages/*"
 
 saveExact: true
 

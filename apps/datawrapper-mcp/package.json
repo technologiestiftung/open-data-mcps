@@ -7,8 +7,9 @@
 		"doc": "docs"
 	},
 	"scripts": {
-		"build": "tsc",
-		"watch": "tsc --watch",
+		"build": "tsc -p tsconfig.build.json",
+		"typecheck": "tsc --noEmit",
+		"watch": "tsc -p tsconfig.build.json --watch",
 		"test": "vitest run",
 		"test:watch": "vitest",
 		"test:map": "pnpm run build && node dist/tests/test-map-creation.js",
@@ -20,13 +21,13 @@
 		"pnpm": "12.25.1"
 	},
 	"dependencies": {
-		"@modelcontextprotocol/sdk": "1.32.2",
+		"@modelcontextprotocol/server": "2.4.0",
+		"@technologiestiftung/mcp-http": "workspace:*",
 		"axios": "1.21.1",
-		"express": "5.3.0",
 		"zod": "4.6.7"
 	},
 	"devDependencies": {
-		"@types/express": "5.0.6",
+		"@modelcontextprotocol/client": "2.4.0",
 		"@types/node": "26.6.11",
 		"typescript": "7.0.2",
 		"vitest": "5.1.2"

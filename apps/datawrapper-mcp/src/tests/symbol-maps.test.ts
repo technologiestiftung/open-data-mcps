@@ -2,9 +2,12 @@
 // ABOUTME: Covers ChartBuilder.geoJSONToRows, buildSymbolColumnSettings and the create/update tool flows
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { DatawrapperMCPServer } from "../index.ts";
+import {
+	Client,
+	StreamableHTTPClientTransport,
+} from "@modelcontextprotocol/client";
+import { createMcpHandler } from "@modelcontextprotocol/server";
+import { DatawrapperApplication } from "../index.ts";
 import { DatawrapperClient } from "../datawrapper-client.ts";
 import { ChartBuilder } from "../chart-builder.ts";
 import { buildSymbolColumnSettings, parseDelimited } from "../style-options.ts";
@@ -213,22 +216,38 @@ function chart(overrides: Partial<DatawrapperChart> = {}): DatawrapperChart {
 
 describe("symbol map tools", () => {
 	let client: Client;
+	let handler: ReturnType<typeof createMcpHandler>;
 
 	beforeEach(async () => {
 		vi.spyOn(console, "error").mockImplementation(() => {});
 		vi.spyOn(DatawrapperClient.prototype, "exportPng").mockResolvedValue(
 			Buffer.from("89504e47", "hex"),
 		);
-		const server = new DatawrapperMCPServer();
-		const [clientTransport, serverTransport] =
-			InMemoryTransport.createLinkedPair();
-		await server.connect(serverTransport);
-		client = new Client({ name: "test", version: "0.0.0" });
-		await client.connect(clientTransport);
+		handler = createMcpHandler(
+			() => {
+				const application = new DatawrapperApplication();
+				return application.server;
+			},
+			{
+				legacy: "reject",
+			},
+		);
+		const transport = new StreamableHTTPClientTransport(
+			new URL("http://test.local/mcp"),
+			{
+				fetch: (url, init) => handler.fetch(new Request(url, init)),
+			},
+		);
+		client = new Client(
+			{ name: "test", version: "0.0.0" },
+			{ versionNegotiation: { mode: "auto" } },
+		);
+		await client.connect(transport);
 	});
 
 	afterEach(async () => {
 		await client.close();
+		await handler.close();
 		vi.restoreAllMocks();
 	});
 

@@ -50,6 +50,8 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Build applications
         run: pnpm run build
+      - name: Type-check source and tests
+        run: pnpm run typecheck
       - name: Run regular tests
         run: pnpm test
       - name: Verify release versioning
