@@ -173,6 +173,43 @@ Review the plan before confirming the apply. If the smoke check passes, use the 
 
 To roll back, revert the image change and merge the revert. Do not restore an older state file or rerun bootstrap.
 
+### Let Renovate propose image updates (optional)
+
+Enable [Renovate](https://docs.renovatebot.com/getting-started/installing-onboarding/) for your deployment repository and add this `renovate.json` at its root. It watches both image pins in `images.auto.tfvars` and proposes updates to `vX.Y.Z` tags after a **seven-day cooldown**. The cooldown starts at the upstream GitHub release because Renovate's Docker datasource does not read GHCR tag timestamps.
+
+```json
+{
+	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
+	"enabledManagers": ["custom.regex"],
+	"customManagers": [
+		{
+			"customType": "regex",
+			"managerFilePatterns": ["/^images\\.auto\\.tfvars$/"],
+			"matchStrings": [
+				"(?:^|\\r?\\n)[ \\t]*(?:berlin_image|datawrapper_image)[ \\t]*=[ \\t]*\"(?<depName>ghcr\\.io/technologiestiftung/(?:berlin-open-data-mcp|datawrapper-mcp)):(?<currentValue>[^\"@\\s]+)\""
+			],
+			"datasourceTemplate": "github-releases",
+			"packageNameTemplate": "technologiestiftung/open-data-mcps"
+		}
+	],
+	"packageRules": [
+		{
+			"matchDatasources": ["github-releases"],
+			"matchPackageNames": ["technologiestiftung/open-data-mcps"],
+			"matchFileNames": ["images.auto.tfvars"],
+			"allowedVersions": "/^v[0-9]+\\.[0-9]+\\.[0-9]+$/",
+			"minimumReleaseAge": "7 days",
+			"internalChecksFilter": "strict",
+			"automerge": false
+		}
+	]
+}
+```
+
+If you already have Renovate configured, add the custom manager and package rule to your config. If you restrict `enabledManagers`, add `custom.regex` alongside the existing managers.
+
+Renovate does not merge these updates. Before merging, check that the proposed tags are available in [GHCR](https://github.com/orgs/technologiestiftung/packages?repo_name=open-data-mcps): the GitHub release can exist even if image publication failed. Merging the PR into `main` triggers the deployment.
+
 ## Remove a deployment
 
 **Remove the MCPs:** With the deployment key active, run `mise run state -- deploy destroy -lock-timeout=5m` locally. Review the plan before confirming. This removes the domain bindings, containers, and namespace. Remove the unused CNAME records at your DNS provider. The bucket and project remain.
