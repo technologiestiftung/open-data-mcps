@@ -28,7 +28,9 @@ import {
 
 const { version } = createRequire(import.meta.url)("../package.json");
 
-export interface BerlinOpenDataApplicationOptions {}
+export interface BerlinOpenDataApplicationOptions {
+	api?: BerlinOpenDataAPI;
+}
 
 export class BerlinOpenDataApplication {
 	readonly server: McpServer;
@@ -54,7 +56,7 @@ export class BerlinOpenDataApplication {
 			},
 		);
 
-		this.api = new BerlinOpenDataAPI();
+		this.api = options.api ?? new BerlinOpenDataAPI();
 		this.queryProcessor = new QueryProcessor();
 		this.wfsClient = new WFSClient();
 		this.dataFetcher = new DataFetcher({
@@ -135,7 +137,7 @@ export class BerlinOpenDataApplication {
 					"VIEW dataset content in the chat for surface-level analysis. Returns a potentially truncated preview plus value distributions for all columns. Supports CSV, JSON, Excel (XLS/XLSX), GeoJSON, KML, and WFS formats. WFS data is automatically converted to tabular format. Does NOT support ZIP archives (provides direct download URL instead). Use when user wants to SEE data shape, not run full aggregations. For robust counts/totals/breakdowns, use `aggregate_dataset`.",
 				inputSchema: FetchDatasetDataSchema,
 			},
-			async (args) => this.handleFetchDatasetData(args),
+			async (args, ctx) => this.handleFetchDatasetData(args, ctx.mcpReq.signal),
 		);
 
 		this.server.registerTool(
@@ -145,7 +147,7 @@ export class BerlinOpenDataApplication {
 					"Run server-side aggregations on a dataset without sending full rows to the model. Use this for totals, counts, grouped breakdowns, and filtered summaries (e.g. Einwohner sum by BEZIRK_NAME).",
 				inputSchema: AggregateDatasetSchema,
 			},
-			async (args) => this.handleAggregateDataset(args),
+			async (args, ctx) => this.handleAggregateDataset(args, ctx.mcpReq.signal),
 		);
 
 		this.server.registerTool(
@@ -678,10 +680,11 @@ export class BerlinOpenDataApplication {
 
 	private async handleFetchDatasetData(
 		params: z.infer<typeof FetchDatasetDataSchema>,
+		signal: AbortSignal,
 	): Promise<CallToolResult> {
 		try {
 			const { dataset_id, resource_id, full_data } = params;
-			const dataset = await this.api.getDataset(dataset_id);
+			const dataset = await this.api.getDataset(dataset_id, signal);
 
 			if (!dataset.resources || dataset.resources.length === 0) {
 				return {
@@ -742,7 +745,7 @@ export class BerlinOpenDataApplication {
 			let fetchedData = await this.dataFetcher.fetchResource(
 				resource.url,
 				resource.format,
-				{ fullData: false },
+				{ fullData: false, signal },
 			);
 
 			if (fetchedData.error) {
@@ -780,7 +783,7 @@ export class BerlinOpenDataApplication {
 				fetchedData = await this.dataFetcher.fetchResource(
 					resource.url,
 					resource.format,
-					{ fullData: true },
+					{ fullData: true, signal },
 				);
 				if (fetchedData.error) {
 					return {
@@ -907,6 +910,7 @@ ${JSON.stringify(sample.sampleRows, null, 2)}
 
 			return { content: [{ type: "text", text: responseText }] };
 		} catch (error) {
+			signal.throwIfAborted();
 			return {
 				content: [
 					{
@@ -921,6 +925,7 @@ ${JSON.stringify(sample.sampleRows, null, 2)}
 
 	private async handleAggregateDataset(
 		params: z.infer<typeof AggregateDatasetSchema>,
+		signal: AbortSignal,
 	): Promise<CallToolResult> {
 		try {
 			const {
@@ -933,7 +938,7 @@ ${JSON.stringify(sample.sampleRows, null, 2)}
 				limit = 1000,
 			} = params;
 
-			const dataset = await this.api.getDataset(dataset_id);
+			const dataset = await this.api.getDataset(dataset_id, signal);
 			if (!dataset.resources || dataset.resources.length === 0) {
 				return {
 					content: [
@@ -990,7 +995,7 @@ ${JSON.stringify(sample.sampleRows, null, 2)}
 			const fetchedData = await this.dataFetcher.fetchResource(
 				resource.url,
 				resource.format,
-				{ fullData: true },
+				{ fullData: true, signal },
 			);
 			if (fetchedData.error) {
 				return {
@@ -1209,6 +1214,7 @@ ${JSON.stringify(sample.sampleRows, null, 2)}
 
 			return { content: [{ type: "text", text: responseText }] };
 		} catch (error) {
+			signal.throwIfAborted();
 			return {
 				content: [
 					{

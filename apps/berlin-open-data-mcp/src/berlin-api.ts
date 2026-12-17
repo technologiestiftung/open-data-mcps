@@ -1,6 +1,7 @@
 // ABOUTME: API client for Berlin Open Data Portal CKAN API
 // ABOUTME: Provides methods for searching, listing, and retrieving dataset metadata
 
+import { setTimeout as delay } from "node:timers/promises";
 import type {
 	BerlinDataset,
 	SearchResult,
@@ -76,6 +77,7 @@ export class BerlinOpenDataAPI {
 	private async makeRequest(
 		endpoint: string,
 		params: Record<string, any> = {},
+		signal?: AbortSignal,
 	): Promise<any> {
 		const url = new URL(`${BERLIN_CKAN_API_BASE}/${endpoint}`);
 
@@ -93,7 +95,7 @@ export class BerlinOpenDataAPI {
 		}
 
 		try {
-			let response = await this.get(url);
+			let response = await this.get(url, signal);
 			if (response.status === 429) {
 				// Rate limited: wait once, then retry
 				const retryAfterSeconds = Number(response.headers.get("retry-after"));
@@ -102,8 +104,9 @@ export class BerlinOpenDataAPI {
 					response.headers.get("retry-after") !== null
 						? Math.min(retryAfterSeconds * 1000, RATE_LIMIT_RETRY_MAX_MS)
 						: RATE_LIMIT_RETRY_DEFAULT_MS;
-				await new Promise((resolve) => setTimeout(resolve, delayMs));
-				response = await this.get(url);
+				await response.body?.cancel();
+				await delay(delayMs, undefined, { signal });
+				response = await this.get(url, signal);
 			}
 			const responseText = await response.text();
 			let data;
@@ -144,14 +147,16 @@ export class BerlinOpenDataAPI {
 
 			return data.result;
 		} catch (error) {
+			signal?.throwIfAborted();
 			// The URL contains the tool arguments, needed to see what triggered the portal's WAF
 			console.error(`Berlin API request failed: ${url.href}`, error);
 			throw error;
 		}
 	}
 
-	private get(url: URL) {
+	private get(url: URL, signal?: AbortSignal) {
 		return this.fetchImpl(url.href, {
+			signal,
 			headers: { "User-Agent": USER_AGENT, Accept: "application/json" },
 		});
 	}
@@ -284,8 +289,8 @@ export class BerlinOpenDataAPI {
 		return facets;
 	}
 
-	async getDataset(id: string): Promise<BerlinDataset> {
-		return await this.makeRequest("package_show", { id });
+	async getDataset(id: string, signal?: AbortSignal): Promise<BerlinDataset> {
+		return await this.makeRequest("package_show", { id }, signal);
 	}
 
 	async listDatasets(limit: number = 100): Promise<string[]> {

@@ -47,8 +47,10 @@ export class DataFetcher {
 	async fetchResource(
 		url: string,
 		format: string,
-		options?: { fullData?: boolean },
+		options?: { fullData?: boolean; signal?: AbortSignal },
 	): Promise<FetchedData> {
+		const signal = options?.signal;
+		signal?.throwIfAborted();
 		// Check if this is a WFS service
 		if (format.toUpperCase() === "WFS" || WFSClient.isWFSUrl(url)) {
 			return this.fetchWFS(url, options?.fullData ?? false);
@@ -56,27 +58,26 @@ export class DataFetcher {
 
 		// For non-file-extension URLs that require JS rendering, try browser first
 		if (this.shouldUseBrowser(url)) {
-			const browserResult = await this.fetchWithBrowser(url, format);
+			const browserResult = await this.fetchWithBrowser(url, format, signal);
 			if (browserResult) return browserResult;
 			// If browser fetch failed, fall through to regular fetch
 		}
 
+		signal?.throwIfAborted();
+		const controller = new AbortController();
+		const timeoutId = setTimeout(
+			() => controller.abort(),
+			this.REQUEST_TIMEOUT,
+		);
 		try {
-			// Download the resource with timeout
-			const controller = new AbortController();
-			const timeoutId = setTimeout(
-				() => controller.abort(),
-				this.REQUEST_TIMEOUT,
-			);
-
 			const response = await fetch(url, {
-				signal: controller.signal,
+				signal: signal
+					? AbortSignal.any([signal, controller.signal])
+					: controller.signal,
 				headers: {
 					"User-Agent": USER_AGENT,
 				},
 			});
-
-			clearTimeout(timeoutId);
 
 			if (!response.ok) {
 				throw new Error(`HTTP ${response.status}: ${response.statusText}`);
@@ -107,6 +108,7 @@ export class DataFetcher {
 
 			// For text formats (CSV, JSON), get as text
 			const text = await response.text();
+			signal?.throwIfAborted();
 
 			// If we got HTML back for a direct file URL, try browser automation as a fallback
 			const trimmed = text.trim().toLowerCase();
@@ -118,13 +120,14 @@ export class DataFetcher {
 				console.info(
 					"[DataFetcher] Direct fetch returned HTML, retrying with browser automation...",
 				);
-				const browserResult = await this.fetchWithBrowser(url, format);
+				const browserResult = await this.fetchWithBrowser(url, format, signal);
 				if (browserResult) return browserResult;
 			}
 
 			// Parse based on format
 			return this.parseData(text, format, contentType);
 		} catch (error) {
+			signal?.throwIfAborted();
 			if (error instanceof BrowserBusyError) throw error;
 			let errorMessage = "Unknown error";
 
@@ -151,6 +154,9 @@ export class DataFetcher {
 				columns: [],
 				error: errorMessage,
 			};
+		} finally {
+			clearTimeout(timeoutId);
+			controller.abort();
 		}
 	}
 
@@ -585,10 +591,12 @@ export class DataFetcher {
 	private async fetchWithBrowser(
 		url: string,
 		format: string,
+		signal?: AbortSignal,
 	): Promise<FetchedData | null> {
 		try {
 			const fetcher = new BrowserFetcher();
-			const result = await fetcher.fetchWithBrowser(url);
+			const result = await fetcher.fetchWithBrowser(url, signal);
+			signal?.throwIfAborted();
 
 			if (!result.success || !result.data) {
 				console.warn("Browser fetch failed:", result.error);
@@ -601,6 +609,7 @@ export class DataFetcher {
 			console.info("[DataFetcher] CSV parsing complete");
 			return parsed;
 		} catch (error) {
+			signal?.throwIfAborted();
 			if (error instanceof BrowserBusyError) throw error;
 			console.error("Browser fetch error:", error);
 			return null;

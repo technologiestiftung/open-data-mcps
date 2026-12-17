@@ -1,7 +1,8 @@
 // ABOUTME: Downloads files from JavaScript-rendered pages using headless browser
 // ABOUTME: Handles Single Page Applications that don't support direct file downloads
 
-import puppeteer from "puppeteer";
+import { addAbortListener } from "node:events";
+import puppeteer, { TimeoutError } from "puppeteer";
 
 const BROWSER_QUEUE_TIMEOUT_MS = 30_000;
 let browserInUse = false;
@@ -13,21 +14,32 @@ export class BrowserBusyError extends Error {
 	}
 }
 
-async function acquireBrowser(): Promise<boolean> {
+async function acquireBrowser(signal?: AbortSignal): Promise<boolean> {
+	signal?.throwIfAborted();
 	if (!browserInUse) {
 		browserInUse = true;
 		return true;
 	}
 	if (admitWaitingDownload) return false;
 
-	return new Promise((resolve) => {
-		const timer = setTimeout(() => {
+	return new Promise((resolve, reject) => {
+		const clearWaitingDownload = () => {
+			clearTimeout(timer);
+			abortListener?.[Symbol.dispose]();
 			admitWaitingDownload = undefined;
+		};
+		const timer = setTimeout(() => {
+			clearWaitingDownload();
 			resolve(false);
 		}, BROWSER_QUEUE_TIMEOUT_MS);
+		const abortListener =
+			signal &&
+			addAbortListener(signal, () => {
+				clearWaitingDownload();
+				reject(signal.reason);
+			});
 		admitWaitingDownload = () => {
-			clearTimeout(timer);
-			admitWaitingDownload = undefined;
+			clearWaitingDownload();
 			resolve(true);
 		};
 	});
@@ -50,9 +62,14 @@ export interface BrowserFetchResult {
 export class BrowserFetcher {
 	private readonly DOWNLOAD_TIMEOUT = 30_000; // 30 seconds for browser operations (reduced from 60)
 
-	private async findDownloadUrl(url: string): Promise<string | null> {
+	private async findDownloadUrl(
+		url: string,
+		signal?: AbortSignal,
+	): Promise<string | null> {
+		signal?.throwIfAborted();
 		console.info("[Browser] Starting browser automation for:", url);
 		console.info("[Browser] Launching headless browser...");
+		// Wait for launch to hand over the browser so cancellation can await its close.
 		const browser = await puppeteer.launch({
 			headless: true,
 			args: [
@@ -62,23 +79,23 @@ export class BrowserFetcher {
 			],
 		});
 
-		let captureTimer: ReturnType<typeof setTimeout> | undefined;
 		try {
-			const page = await browser.newPage();
+			signal?.throwIfAborted();
+			const { promise: aborted, reject } = Promise.withResolvers<never>();
+			using abortListener =
+				signal && addAbortListener(signal, () => reject(signal.reason));
+			const page = await Promise.race([browser.newPage(), aborted]);
+			signal?.throwIfAborted();
 
 			// Strategy: The statistik-berlin-brandenburg.de site is a Scrivito SPA. Every URL
 			// returns the same HTML shell; the SPA then fetches the actual file from the CDN
 			// (download.statistik-berlin-brandenburg.de) via XHR. We intercept that XHR response
 			// to capture the CDN URL, then fetch the file directly in memory.
-			const downloadUrlPromise = new Promise<string | null>((resolve) => {
-				let resolved = false;
-
-				page.on("response", (response) => {
-					if (resolved) return;
-
+			const download = page.waitForResponse(
+				(response) => {
 					const responseUrl = response.url();
 					// Skip the initial SPA shell request itself
-					if (responseUrl === url) return;
+					if (responseUrl === url) return false;
 
 					const contentType = response.headers()["content-type"] || "";
 					const looksLikeFile =
@@ -86,77 +103,76 @@ export class BrowserFetcher {
 						contentType.includes("application/csv") ||
 						contentType.includes("application/octet-stream") ||
 						contentType.includes("application/vnd") ||
-						(responseUrl.match(/\.(csv|xlsx?|json|geojson|kml)(\?.*)?$/i) &&
+						(/\.(csv|xlsx?|json|geojson|kml)(\?.*)?$/i.test(responseUrl) &&
 							!contentType.includes("text/html"));
 
-					if (!(looksLikeFile && response.status() === 200)) {
-						return;
-					}
-
+					if (!(looksLikeFile && response.status() === 200)) return false;
 					console.info(
 						"[Browser] Found file download URL:",
 						responseUrl,
 						"content-type:",
 						contentType,
 					);
-					resolved = true;
-					resolve(responseUrl);
-				});
-
-				captureTimer = setTimeout(() => {
-					if (resolved) {
-						return;
-					}
-
-					console.error("[Browser] Timeout waiting for download URL");
-					resolved = true;
-					resolve(null);
-				}, 20_000);
-			});
+					return true;
+				},
+				{ timeout: 20_000, signal },
+			);
 
 			// Navigate to the URL to trigger the SPA
 			console.info("[Browser] Navigating to page...");
-			try {
-				await page.goto(url, {
+			const [capture, navigation] = await Promise.allSettled([
+				download,
+				page.goto(url, {
 					waitUntil: "networkidle2",
 					timeout: this.DOWNLOAD_TIMEOUT,
-				});
-			} catch {
+					signal,
+				}),
+			]);
+			signal?.throwIfAborted();
+			if (navigation.status === "rejected") {
 				// Navigation might timeout, but we may have captured the download URL
 				console.error("[Browser] Navigation timeout (expected for SPAs)");
 			}
-
-			// Wait for download URL to be captured
-			return await downloadUrlPromise;
+			if (capture.status === "fulfilled") return capture.value.url();
+			if (!(capture.reason instanceof TimeoutError)) throw capture.reason;
+			console.error("[Browser] Timeout waiting for download URL");
+			return null;
 		} finally {
-			clearTimeout(captureTimer);
 			await browser.close();
 			console.info("[Browser] Closed headless browser");
 		}
 	}
 
-	async fetchWithBrowser(url: string): Promise<BrowserFetchResult> {
-		if (!(await acquireBrowser())) throw new BrowserBusyError();
+	async fetchWithBrowser(
+		url: string,
+		signal?: AbortSignal,
+	): Promise<BrowserFetchResult> {
+		if (!(await acquireBrowser(signal))) {
+			signal?.throwIfAborted();
+			throw new BrowserBusyError();
+		}
 
 		try {
 			let downloadUrl: string | null;
 			try {
-				downloadUrl = await this.findDownloadUrl(url);
+				downloadUrl = await this.findDownloadUrl(url, signal);
 			} finally {
 				releaseBrowser();
 			}
 
+			signal?.throwIfAborted();
 			// If we found the download URL, fetch it directly
 			if (downloadUrl) {
 				try {
 					console.info("[Browser] Downloading CSV from captured URL...");
-					const response = await fetch(downloadUrl);
+					const response = await fetch(downloadUrl, { signal });
 
 					if (!response.ok) {
 						throw new Error(`HTTP ${response.status}: ${response.statusText}`);
 					}
 
 					const text = await response.text();
+					signal?.throwIfAborted();
 					console.info(`[Browser] Downloaded ${text.length} characters`);
 
 					const trimmed = text.trim();
@@ -173,6 +189,7 @@ export class BrowserFetcher {
 						};
 					}
 				} catch (fetchError) {
+					signal?.throwIfAborted();
 					console.error("[Browser] Download failed:", fetchError);
 					return {
 						success: false,
@@ -187,6 +204,7 @@ export class BrowserFetcher {
 				error: "Could not capture download URL from JavaScript-rendered page.",
 			};
 		} catch (error) {
+			signal?.throwIfAborted();
 			return {
 				success: false,
 				error: error instanceof Error ? error.message : String(error),
