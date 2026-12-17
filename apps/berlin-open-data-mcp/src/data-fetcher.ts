@@ -78,6 +78,7 @@ export class DataFetcher {
 					"User-Agent": USER_AGENT,
 				},
 			});
+			clearTimeout(timeoutId);
 
 			if (!response.ok) {
 				throw new Error(`HTTP ${response.status}: ${response.statusText}`);
