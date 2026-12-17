@@ -1,7 +1,45 @@
 // ABOUTME: Downloads files from JavaScript-rendered pages using headless browser
 // ABOUTME: Handles Single Page Applications that don't support direct file downloads
 
-import puppeteer, { Browser, Page } from "puppeteer";
+import puppeteer from "puppeteer";
+
+const BROWSER_QUEUE_TIMEOUT_MS = 30_000;
+let browserInUse = false;
+let admitWaitingDownload: (() => void) | undefined;
+
+export class BrowserBusyError extends Error {
+	constructor() {
+		super("Browser downloads are busy. Retry shortly.");
+	}
+}
+
+async function acquireBrowser(): Promise<boolean> {
+	if (!browserInUse) {
+		browserInUse = true;
+		return true;
+	}
+	if (admitWaitingDownload) return false;
+
+	return new Promise((resolve) => {
+		const timer = setTimeout(() => {
+			admitWaitingDownload = undefined;
+			resolve(false);
+		}, BROWSER_QUEUE_TIMEOUT_MS);
+		admitWaitingDownload = () => {
+			clearTimeout(timer);
+			admitWaitingDownload = undefined;
+			resolve(true);
+		};
+	});
+}
+
+function releaseBrowser(): void {
+	if (admitWaitingDownload) {
+		admitWaitingDownload();
+	} else {
+		browserInUse = false;
+	}
+}
 
 export interface BrowserFetchResult {
 	success: boolean;
@@ -10,16 +48,12 @@ export interface BrowserFetchResult {
 }
 
 export class BrowserFetcher {
-	private browser: Browser | null = null;
 	private readonly DOWNLOAD_TIMEOUT = 30_000; // 30 seconds for browser operations (reduced from 60)
 
-	async initialize(): Promise<void> {
-		if (this.browser) {
-			return;
-		}
-
+	private async findDownloadUrl(url: string): Promise<string | null> {
+		console.info("[Browser] Starting browser automation for:", url);
 		console.info("[Browser] Launching headless browser...");
-		this.browser = await puppeteer.launch({
+		const browser = await puppeteer.launch({
 			headless: true,
 			args: [
 				"--no-sandbox",
@@ -27,16 +61,10 @@ export class BrowserFetcher {
 				"--disable-features=DownloadBubble,DownloadBubbleV2",
 			],
 		});
-	}
 
-	async fetchWithBrowser(url: string): Promise<BrowserFetchResult> {
-		let page: Page | null = null;
-
+		let captureTimer: ReturnType<typeof setTimeout> | undefined;
 		try {
-			console.info("[Browser] Starting browser automation for:", url);
-			await this.initialize();
-
-			page = await this.browser!.newPage();
+			const page = await browser.newPage();
 
 			// Strategy: The statistik-berlin-brandenburg.de site is a Scrivito SPA. Every URL
 			// returns the same HTML shell; the SPA then fetches the actual file from the CDN
@@ -45,7 +73,7 @@ export class BrowserFetcher {
 			const downloadUrlPromise = new Promise<string | null>((resolve) => {
 				let resolved = false;
 
-				page!.on("response", async (response) => {
+				page.on("response", (response) => {
 					if (resolved) return;
 
 					const responseUrl = response.url();
@@ -75,7 +103,7 @@ export class BrowserFetcher {
 					resolve(responseUrl);
 				});
 
-				setTimeout(() => {
+				captureTimer = setTimeout(() => {
 					if (resolved) {
 						return;
 					}
@@ -99,11 +127,24 @@ export class BrowserFetcher {
 			}
 
 			// Wait for download URL to be captured
-			const downloadUrl = await downloadUrlPromise;
+			return await downloadUrlPromise;
+		} finally {
+			clearTimeout(captureTimer);
+			await browser.close();
+			console.info("[Browser] Closed headless browser");
+		}
+	}
 
-			console.info("[Browser] Closing page...");
-			await page.close();
-			page = null;
+	async fetchWithBrowser(url: string): Promise<BrowserFetchResult> {
+		if (!(await acquireBrowser())) throw new BrowserBusyError();
+
+		try {
+			let downloadUrl: string | null;
+			try {
+				downloadUrl = await this.findDownloadUrl(url);
+			} finally {
+				releaseBrowser();
+			}
 
 			// If we found the download URL, fetch it directly
 			if (downloadUrl) {
@@ -146,28 +187,11 @@ export class BrowserFetcher {
 				error: "Could not capture download URL from JavaScript-rendered page.",
 			};
 		} catch (error) {
-			if (page) {
-				try {
-					await page.close();
-				} catch {
-					// Ignore close errors
-				}
-			}
-
 			return {
 				success: false,
 				error: error instanceof Error ? error.message : String(error),
 			};
 		}
-	}
-
-	async close(): Promise<void> {
-		if (!this.browser) {
-			return;
-		}
-
-		await this.browser.close();
-		this.browser = null;
 	}
 
 	// Check if Puppeteer is available

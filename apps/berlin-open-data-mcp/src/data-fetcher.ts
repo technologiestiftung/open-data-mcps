@@ -3,7 +3,7 @@
 
 import Papa from "papaparse";
 import * as XLSX from "xlsx";
-import { BrowserFetcher } from "./browser-fetcher.ts";
+import { BrowserBusyError, BrowserFetcher } from "./browser-fetcher.ts";
 import { DOMParser } from "@xmldom/xmldom";
 import * as toGeoJSON from "@tmcw/togeojson";
 import { WFSClient, isClientSafeWFSError } from "./wfs-client.ts";
@@ -125,6 +125,7 @@ export class DataFetcher {
 			// Parse based on format
 			return this.parseData(text, format, contentType);
 		} catch (error) {
+			if (error instanceof BrowserBusyError) throw error;
 			let errorMessage = "Unknown error";
 
 			if (error instanceof Error) {
@@ -588,7 +589,6 @@ export class DataFetcher {
 		try {
 			const fetcher = new BrowserFetcher();
 			const result = await fetcher.fetchWithBrowser(url);
-			await fetcher.close();
 
 			if (!result.success || !result.data) {
 				console.warn("Browser fetch failed:", result.error);
@@ -601,6 +601,7 @@ export class DataFetcher {
 			console.info("[DataFetcher] CSV parsing complete");
 			return parsed;
 		} catch (error) {
+			if (error instanceof BrowserBusyError) throw error;
 			console.error("Browser fetch error:", error);
 			return null;
 		}
