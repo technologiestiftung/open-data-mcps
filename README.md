@@ -71,11 +71,11 @@ SheetJS is installed from a versioned upstream CDN tarball, with its checksum
 recorded in the lockfile. Clean installs therefore depend on CDN availability;
 [#10](https://github.com/ff6347/open-data-mcps/issues/10) tracks evaluating vendoring.
 
-Start the HTTP servers in separate terminals:
+Run `mise exec -- pnpm start` from an app directory, or run these commands from the repository root in separate terminals:
 
 ```bash
-mise exec -- pnpm run start:bod-mcp
-mise exec -- env PORT=3001 pnpm run start:datawrapper
+mise exec -- pnpm --filter=berlin-opendata-mcp-server start
+mise exec -- env PORT=3001 pnpm --filter=datawrapper-mcp start
 ```
 
 Both servers default to port 3000. Use `PORT` to avoid conflicts; see

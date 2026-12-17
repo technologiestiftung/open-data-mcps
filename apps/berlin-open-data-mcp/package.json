@@ -12,7 +12,6 @@
 		"build": "pnpm exec puppeteer browsers install chrome && tsc -p tsconfig.build.json",
 		"typecheck": "tsc --noEmit",
 		"start": "node dist/http-server.js",
-		"start:http": "node dist/http-server.js",
 		"dev": "node src/http-server.ts",
 		"dev:http": "node src/http-server.ts",
 		"dev:browser": "node src/browser-fetcher.ts",

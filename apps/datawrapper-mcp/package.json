@@ -13,7 +13,7 @@
 		"test": "vitest run",
 		"test:watch": "vitest",
 		"test:map": "pnpm run build && node dist/tests/test-map-creation.js",
-		"start:http": "node dist/http-server.js"
+		"start": "node dist/http-server.js"
 	},
 	"type": "module",
 	"engines": {

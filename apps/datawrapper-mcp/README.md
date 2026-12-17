@@ -43,10 +43,10 @@ mise exec -- pnpm run build:datawrapper
 
 ### Running the Server
 
-**HTTP mode**, from the repository root:
+**HTTP mode**, from `apps/datawrapper-mcp`:
 
 ```bash
-mise exec -- pnpm run start:datawrapper
+mise exec -- pnpm start
 ```
 
 Mise loads the root `.env`. Production runtimes must supply environment variables
