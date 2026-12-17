@@ -1,0 +1,11 @@
+# ABOUTME: Keeps local Scaleway credentials and OpenTofu state out of the deployment repository.
+# ABOUTME: Keeps provider lock files tracked for reproducible initialization.
+.env
+.env.*
+!.env.example
+
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+/bootstrap/backend.tf

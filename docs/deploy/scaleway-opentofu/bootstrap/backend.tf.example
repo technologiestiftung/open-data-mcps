@@ -1,0 +1,9 @@
+# ABOUTME: Enables remote bootstrap state after the state bucket has been created.
+# ABOUTME: Keeps bootstrap state separate from the MCP deployment state.
+
+terraform {
+  backend "s3" {
+    key          = "bootstrap/terraform.tfstate"
+    use_lockfile = true
+  }
+}

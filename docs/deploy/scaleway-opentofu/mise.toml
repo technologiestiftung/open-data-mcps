@@ -1,0 +1,25 @@
+# ABOUTME: Pins OpenTofu for the Scaleway container deployment.
+# ABOUTME: Loads local Scaleway credentials and checks configuration without deploying.
+[tools]
+opentofu = "1.13.11"
+
+[env]
+_.file = ".env"
+
+[tasks.check]
+description = "Check both OpenTofu stacks without accessing their backends"
+run = [
+  "tofu fmt -check -diff -recursive",
+  "tofu init -backend=false -input=false -lockfile=readonly",
+  "tofu validate",
+  "tofu -chdir=bootstrap init -backend=false -input=false -lockfile=readonly",
+  "tofu -chdir=bootstrap validate",
+]
+
+[tasks.state]
+description = "Run OpenTofu with the Scaleway state credentials"
+run = "bash scripts/state.sh"
+
+[tasks.smoke]
+description = "Check health and MCP tool discovery on each deployed service"
+run = "bash scripts/smoke.sh"

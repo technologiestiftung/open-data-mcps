@@ -1,0 +1,63 @@
+# ABOUTME: Validates the MCP deployment configuration without cloud credentials on PRs.
+# ABOUTME: Deploys only the MCP stack when deployment files change on main or on request.
+
+name: Scaleway MCP deployment
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths:
+      - "*.tf"
+      - "*.tfvars"
+      - ".terraform.lock.hcl"
+      - "mise.toml"
+      - "scripts/**"
+      - ".github/workflows/scaleway.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+      - name: Validate deployment configuration
+        run: |
+          tofu fmt -check -diff
+          tofu init -backend=false -input=false -lockfile=readonly
+          tofu validate
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    environment: scaleway
+    timeout-minutes: 30
+    concurrency:
+      group: scaleway-mcp-deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # A queued or retried run deploys the current main branch.
+          ref: refs/heads/main
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+      - name: Plan, apply, and verify
+        env:
+          SCW_ACCESS_KEY: ${{ secrets.SCW_ACCESS_KEY }}
+          SCW_SECRET_KEY: ${{ secrets.SCW_SECRET_KEY }}
+          STATE_BUCKET: ${{ vars.STATE_BUCKET }}
+          TF_VAR_project_id: ${{ vars.SCW_PROJECT_ID }}
+          TF_VAR_region: ${{ vars.SCW_REGION || 'fr-par' }}
+        run: |
+          tofu fmt -check -diff
+          bash scripts/state.sh deploy init -input=false -lockfile=readonly
+          plan="$RUNNER_TEMP/deploy.tfplan"
+          trap 'rm -f -- "$plan"' EXIT
+          bash scripts/state.sh deploy plan -input=false -lock-timeout=5m -out="$plan"
+          bash scripts/state.sh deploy apply -input=false -lock-timeout=5m "$plan"
+          bash scripts/smoke.sh
